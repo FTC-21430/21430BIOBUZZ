@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.robot.subsystems;
 
 import com.broombots.sweep.Classes.Subsystem;
+import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -8,21 +9,17 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 public class TransferSystem implements Subsystem {
-    private HardwareMap hardwareMap = null;
     private Telemetry telemetry = null;
     private DcMotorEx transferSystem;
-    private final double constantMotorSpeedForward = 1;
-    private final double constantMotorSpeedBackwards = -1;
+    private final double constantMotorSpeed = 1;
     private double motorPower = 0;
-    private DcMotorSimple.Direction direction = DcMotorSimple.Direction.FORWARD;
-    private DcMotorSimple.Direction directionReverse = DcMotorSimple.Direction.REVERSE;
     private boolean isDisabled  = false;
 
     public TransferSystem(HardwareMap hardwareMap, Telemetry telemetry){
         this.telemetry = telemetry;
-        this.hardwareMap = hardwareMap;
-        this.transferSystem = hardwareMap.get(DcMotorEx.class, "transfer_system");
+        this.transferSystem = hardwareMap.get(DcMotorEx.class, "transferMotor");
         this.transferSystem.setDirection(DcMotorSimple.Direction.FORWARD);
+        this.transferSystem.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
     }
 
     @Override
@@ -30,10 +27,9 @@ public class TransferSystem implements Subsystem {
     public void update() {
         if(isDisabled){
             transferSystem.setPower(0);
-        }else
-            transferSystem.setPower(motorPower);
+        }
     }
-//This tells it what to happend when it is disabled
+//This is what happens when it is disabled
     @Override
     public void setDisabled(boolean disabled) {
         isDisabled = disabled;
@@ -41,16 +37,17 @@ public class TransferSystem implements Subsystem {
     }
     //It sets the direction forward
     public void spinForward(){
-      motorPower = constantMotorSpeedForward;
+      motorPower = constantMotorSpeed;
+      transferSystem.setPower(motorPower);
     }
     //It sets the direction reverse
     public void spinReverse(){
-        motorPower = constantMotorSpeedBackwards;
+        motorPower = -constantMotorSpeed;
+        transferSystem.setPower(motorPower);
     }
     //It stops the motor
     public void directionStop(){
         transferSystem.setPower(0);
-        motorPower = 0;
     }
     //It gives you the telemetry
     public void postTelemetry(){

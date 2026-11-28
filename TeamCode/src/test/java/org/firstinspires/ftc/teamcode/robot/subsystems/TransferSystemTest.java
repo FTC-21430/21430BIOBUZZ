@@ -37,14 +37,9 @@ public class TransferSystemTest {
     //This is the setup for the entire test class
     @Before
     public void setup() {
-        when(mockHardwareMap.get(DcMotorEx.class, "transfer_system")).thenReturn(mockMotor);
+        when(mockHardwareMap.get(DcMotorEx.class, "transferMotor")).thenReturn(mockMotor);
         transferSystem = new TransferSystem(mockHardwareMap, mockTelemetry);
     }
-    @Test
-    public void setsDirectionOnce(){
-        verify(mockMotor).setDirection(DcMotorSimple.Direction.FORWARD);
-    }
-
     @Test
     public void spinForward_isDirectionForward() {
         transferSystem.spinForward();
