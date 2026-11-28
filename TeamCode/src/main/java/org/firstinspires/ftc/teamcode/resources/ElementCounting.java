@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.resources;
 
+import com.broombots.sweep.Classes.Robot;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.teamcode.robot.subsystems.BeamBreakSensor;
@@ -14,19 +15,19 @@ public class ElementCounting {
     private double nectarTimeout = 250; //In milliseconds
     private int elementCount = 0; //Number of element in robot
     private boolean isPollen;
-    private boolean isRedAlliance;
     private boolean isEjecting = false;
 
     /**
      * @param hardwareMap gets hardwareMap for the param of BeamBrakeSensor.java
      */
-    public ElementCounting(HardwareMap hardwareMap, ColorSensor.COLORS colors, ElapsedTime runtime, boolean isRedAlliance) {
-        if (isRedAlliance){
-            avoidColor = ColorSensor.COLORS.BLUE;
-        } else {
-            avoidColor = ColorSensor.COLORS.RED;
+    public ElementCounting(HardwareMap hardwareMap, ElapsedTime runtime, Robot.Alliance alliance) {
+        switch(alliance) {
+            case RED:
+                avoidColor = ColorSensor.COLORS.BLUE;
+                break;
+            default:
+                avoidColor = ColorSensor.COLORS.RED;
         }
-        this.isRedAlliance = isRedAlliance;
         this.runtime=runtime;
         String hardwareAddress = "beamBreak";
         beamBreakSensor = new BeamBreakSensor(hardwareAddress,hardwareMap);
@@ -90,9 +91,11 @@ public class ElementCounting {
      */
     public void eject(){
         isEjecting = true;
-        //intake.eject()
-//        while(intake.isEjecting=true){}
-        setElementCount(0);
+    }
+    public boolean isEjecting(){
+        return isEjecting;
+    }
+    public void stopEjecting(){
         isEjecting = false;
     }
 }
