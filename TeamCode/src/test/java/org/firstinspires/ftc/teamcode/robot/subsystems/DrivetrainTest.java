@@ -34,20 +34,20 @@ public class DrivetrainTest {
     @Before
     public void setUp() {
         MOTORS = new DcMotor[]{FLMotor, FRMotor, BLMotor, BRMotor};
-        when(hardwareMap.get(DcMotor.class, "FLMotor")).thenReturn(FLMotor);
-        when(hardwareMap.get(DcMotor.class, "FRMotor")).thenReturn(FRMotor);
-        when(hardwareMap.get(DcMotor.class, "BLMotor")).thenReturn(BLMotor);
-        when(hardwareMap.get(DcMotor.class, "BRMotor")).thenReturn(BRMotor);
+        when(hardwareMap.get(DcMotor.class, "fl")).thenReturn(FLMotor);
+        when(hardwareMap.get(DcMotor.class, "fr")).thenReturn(FRMotor);
+        when(hardwareMap.get(DcMotor.class, "bl")).thenReturn(BLMotor);
+        when(hardwareMap.get(DcMotor.class, "br")).thenReturn(BRMotor);
 
         drivetrain = new Drivetrain(hardwareMap, telemetry, true);
     }
 
     @Test
     public void constructorGetsAllFourMotorsByName() {
-        verify(hardwareMap).get(DcMotor.class, "FLMotor");
-        verify(hardwareMap).get(DcMotor.class, "FRMotor");
-        verify(hardwareMap).get(DcMotor.class, "BLMotor");
-        verify(hardwareMap).get(DcMotor.class, "BRMotor");
+        verify(hardwareMap).get(DcMotor.class, "fl");
+        verify(hardwareMap).get(DcMotor.class, "fr");
+        verify(hardwareMap).get(DcMotor.class, "bl");
+        verify(hardwareMap).get(DcMotor.class, "br");
     }
 
     @Test
