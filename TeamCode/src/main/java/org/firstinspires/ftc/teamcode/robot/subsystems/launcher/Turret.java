@@ -65,8 +65,6 @@ public class Turret implements Subsystem {
         servoPidController = new PIDController(pConstant, iConstant, dConstant, new ElapsedTime(),false);
         currentAngle = 0;
         HOMING_DIRECTION = homingPower;
-//        PwmControl.PwmRange finerRange = new PwmControl.PwmRange(1350,1650);
-//        ((PwmControl) turretServo).setPwmRange(finerRange);
     }
 
     /**
@@ -165,17 +163,7 @@ public class Turret implements Subsystem {
      * @return scaled servo position
      */
     private double scaleToPWMPower(double power){
-        double result = (power/-2)+0.5;
-//        if (Math.abs(result - 0.5) < 0.005){
-//            result = 0.5;
-//        }else{
-//            if (result > 0.5 && result < PWM_SWYFT_SPEED_HIGH){
-//                result = PWM_SWYFT_SPEED_HIGH;
-//            } else if (result < 0.5 && result > PWM_SWYFT_SPEED_LOW) {
-//                result = PWM_SWYFT_SPEED_LOW;
-//            }
-//        }
-        return result;
+        return (power/-2)+0.5;
     }
     /**
      * Finds the nearest in-range equivalent of a requested direction.
