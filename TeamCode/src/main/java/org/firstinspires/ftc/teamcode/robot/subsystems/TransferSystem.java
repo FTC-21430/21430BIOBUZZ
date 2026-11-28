@@ -11,41 +11,50 @@ public class TransferSystem implements Subsystem {
     private HardwareMap hardwareMap = null;
     private Telemetry telemetry = null;
     private DcMotorEx transferSystem;
-    private double constantMotorSpeed = 1;
-//    private boolean motorDirection = true;
+    private final double constantMotorSpeedForward = 1;
+    private final double constantMotorSpeedBackwards = -1;
+    private double motorPower = 0;
     private DcMotorSimple.Direction direction = DcMotorSimple.Direction.FORWARD;
+    private DcMotorSimple.Direction directionReverse = DcMotorSimple.Direction.REVERSE;
     private boolean isDisabled  = false;
-    
-
 
     public TransferSystem(HardwareMap hardwareMap, Telemetry telemetry){
         this.telemetry = telemetry;
         this.hardwareMap = hardwareMap;
+        this.transferSystem = hardwareMap.get(DcMotorEx.class, "transfer_system");
+        this.transferSystem.setDirection(DcMotorSimple.Direction.FORWARD);
     }
 
     @Override
+    //This sets the motor power when it is not disabled
     public void update() {
-        transferSystem.setDirection(direction);
-        transferSystem.setVelocity(20);
+        if(isDisabled){
+            transferSystem.setPower(0);
+        }else
+            transferSystem.setPower(motorPower);
     }
-
+//This tells it what to happend when it is disabled
     @Override
     public void setDisabled(boolean disabled) {
         isDisabled = disabled;
-        if(isDisabled){constantMotorSpeed = 0;}
+        if(isDisabled){motorPower = 0;}
     }
-
-    public void spinningDirectionForward(){
-      direction = DcMotorSimple.Direction.FORWARD;
+    //It sets the direction forward
+    public void spinForward(){
+      motorPower = constantMotorSpeedForward;
     }
-    public void spinningDirectionReverse(){
-        direction = DcMotorSimple.Direction.REVERSE;
+    //It sets the direction reverse
+    public void spinReverse(){
+        motorPower = constantMotorSpeedBackwards;
     }
+    //It stops the motor
     public void directionStop(){
         transferSystem.setPower(0);
+        motorPower = 0;
     }
+    //It gives you the telemetry
     public void postTelemetry(){
-        telemetry.addLine("----DIRECTION");
-        telemetry.addData("Direction",1);
+        telemetry.addLine("----TRANSFER");
+        telemetry.addData("Motor Power",motorPower);
     }
 }

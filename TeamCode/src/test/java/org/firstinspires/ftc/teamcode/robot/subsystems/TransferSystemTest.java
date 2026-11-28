@@ -24,23 +24,50 @@ import org.mockito.junit.MockitoJUnitRunner;
 
 @RunWith(MockitoJUnitRunner.class)
 public class TransferSystemTest {
-    @Mock private HardwareMap mockHardwareMap;
-    @Mock private DcMotorEx mockMotor;
-    @Mock private Telemetry mockTelemetry;
+    @Mock
+    private HardwareMap mockHardwareMap;
+    @Mock
+    private DcMotorEx mockMotor;
+    @Mock
+    private Telemetry mockTelemetry;
     private TransferSystem transferSystem;
-    private static final double constantMotorSpeed = 1;
+    private final double motorPower = 0;
     private DcMotorSimple.Direction direction = DcMotorSimple.Direction.FORWARD;
 
     //This is the setup for the entire test class
     @Before
-    public void setup(){
+    public void setup() {
         when(mockHardwareMap.get(DcMotorEx.class, "transfer_system")).thenReturn(mockMotor);
-        transferSystem = new TransferSystem(mockHardwareMap,mockTelemetry);
+        transferSystem = new TransferSystem(mockHardwareMap, mockTelemetry);
     }
     @Test
-    public void spinningDirectionForward_isDirectionForward(){
-        transferSystem.spinningDirectionForward();
+    public void setsDirectionOnce(){
+        verify(mockMotor).setDirection(DcMotorSimple.Direction.FORWARD);
+    }
+
+    @Test
+    public void spinForward_isDirectionForward() {
+        transferSystem.spinForward();
         transferSystem.update();
-        assertFalse(transferSystem.spinningDirectionForward());
+        verify(mockMotor).setPower(1);
+    }
+
+    @Test
+    public void spinReverse_isDirectionReverse() {
+        transferSystem.spinReverse();
+        transferSystem.update();
+        verify(mockMotor).setPower(-1);
+    }
+    @Test
+    public void spin_isItStopped() {
+        transferSystem.directionStop();
+        verify(mockMotor).setPower(0);
+    }
+    @Test
+    public void postTelemetry_sendsDirectionToTelemetry(){
+        transferSystem.update();
+        transferSystem.postTelemetry();
+        verify(mockTelemetry).addLine("----TRANSFER");
+        verify(mockTelemetry).addData("Motor Power",motorPower);
     }
 }
