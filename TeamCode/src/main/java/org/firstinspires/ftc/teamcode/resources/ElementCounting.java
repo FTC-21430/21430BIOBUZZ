@@ -9,16 +9,23 @@ public class ElementCounting {
     private BeamBreakSensor beamBreakSensor;
     private ElapsedTime runtime;
     private ColorSensor colorSensor;
+    private final ColorSensor.COLORS avoidColor;
     private double pollenTimeout = 200; //In milliseconds
     private double nectarTimeout = 250; //In milliseconds
     private int elementCount = 0; //Number of element in robot
     private boolean isPollen;
     private boolean isRedAlliance;
+    private boolean isEjecting = false;
 
     /**
      * @param hardwareMap gets hardwareMap for the param of BeamBrakeSensor.java
      */
-    public ElementCounting(HardwareMap hardwareMap, ColorSensor colorSensor, ElapsedTime runtime, boolean isRedAlliance) {
+    public ElementCounting(HardwareMap hardwareMap, ColorSensor.COLORS colors, ElapsedTime runtime, boolean isRedAlliance) {
+        if (isRedAlliance){
+            avoidColor = ColorSensor.COLORS.BLUE;
+        } else {
+            avoidColor = ColorSensor.COLORS.RED;
+        }
         this.isRedAlliance = isRedAlliance;
         this.runtime=runtime;
         String hardwareAddress = "beamBreak";
@@ -36,19 +43,14 @@ public class ElementCounting {
             return;
         }
         if(beamBreakSensor.isBeamBroken()){
-            if(colorSensor.getDetectedColor()== ColorSensor.COLORS.NONE){return;}
-            changeElement(1);
-            if (colorSensor.getDetectedColor() == ColorSensor.COLORS.BLUE && isRedAlliance){
-                //out take everything
-                setElementCount(0);
+            if(isEjecting){return;}
+            elementCount++;
+            if(colorSensor.getDetectedColor()== ColorSensor.COLORS.YELLOW){return;}
+            if (colorSensor.getDetectedColor() == avoidColor){
+                eject();
                 return;
             }
-            if (colorSensor.getDetectedColor() == ColorSensor.COLORS.RED && !isRedAlliance){
-                //out take everything
-                setElementCount(0);
-                return;
-            }
-            isPollen = colorSensor.getDetectedColor() != ColorSensor.COLORS.RED && colorSensor.getDetectedColor() != ColorSensor.COLORS.BLUE;
+            isPollen = colorSensor.getDetectedColor() == ColorSensor.COLORS.YELLOW                                                                                      ;
             runtime.reset();
         }
     }
@@ -83,4 +85,14 @@ public class ElementCounting {
         return elementCount;
     }
 
+    /**
+     * Used to stop confusing color sensor and robot while ejecting
+     */
+    public void eject(){
+        isEjecting = true;
+        //intake.eject()
+//        while(intake.isEjecting=true){}
+        setElementCount(0);
+        isEjecting = false;
+    }
 }

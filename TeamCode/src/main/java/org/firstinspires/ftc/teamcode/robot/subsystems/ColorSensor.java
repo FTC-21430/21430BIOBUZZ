@@ -12,23 +12,34 @@ public class ColorSensor {
     private final NormalizedColorSensor colorSensor;
 
     // constants for color ranges. At the moment the difference is calculated based on the Hue value in the HSV color space. One tuning set for each potential color we are searching for
-    public static float[] noneValues = new float[]{
-            120,
+
+    public static float[] blueLowValues = new float[]{
+            100,
             0,
             0
     };
-    public static float[] blueValues = new float[]{
-            200,
+    public static float[] blueHighValues = new float[]{
+            110,
             0,
             0
     };
-    public static float[] redValues = new float[]{
+    public static float[] redLowValues = new float[]{
             150,
             0,
             0
     };
-    public static float[] yellowValues = new float[]{
-            150,
+    public static float[] redHighValues = new float[]{
+            160,
+            0,
+            0
+    };
+    public static float[] yellowLowValues = new float[]{
+            170,
+            0,
+            0
+    };
+    public static float[] yellowHighValues = new float[]{
+            180,
             0,
             0
     };
@@ -59,35 +70,11 @@ public class ColorSensor {
      * @return Color ENUM of the color that is the closest match to readings.
      */
     public COLORS getDetectedColor(){
-//        Read color values and get the distances between configuration values and raw readings
-        ArrayList<Double> distances = getColorDistances();
-
-//        search for which of the colors has the lowest value
-        int lowestIndex = 0;
-        double lowestDistance = 0;
-        for (int i = 0; i < 4; i++){
-            if (i==0){
-                lowestDistance = distances.get(i);
-            }else{
-                if (Math.abs(distances.get(i)) < lowestDistance){
-                    lowestIndex = i;
-                    lowestDistance = Math.abs(distances.get(i));
-                }
-            }
-        }
-//          match the index of the lowest color error to one of the colors we are searching for
-        switch (lowestIndex){
-            case 0:
-                return COLORS.NONE;
-            case 1:
-                return COLORS.BLUE;
-            case 2:
-                return COLORS.RED;
-            case 3:
-                return COLORS.YELLOW;
-        }
-//        If index is out of range
-        return COLORS.NONE;
+      float[] hsv = getRawData();
+      if (isYellow(hsv)){return COLORS.YELLOW;}
+      if (isBlue(hsv)){return COLORS.BLUE;}
+      if (isRed(hsv)){return COLORS.RED;}
+      return COLORS.NONE;
     }
 
     /**
@@ -99,6 +86,30 @@ public class ColorSensor {
             return;
         }
         colorSensor.setGain(gain);
+    }
+    public boolean isYellow(float[] hsv) {
+        for (int i = 0; i < 3; i++) {
+            if(yellowLowValues[i] > hsv[i] && hsv[i] > yellowHighValues[i]) {
+                return false;
+            }
+        }
+        return true;
+    }
+    public boolean isBlue(float[] hsv) {
+        for (int i = 0; i < 3; i++) {
+            if(blueLowValues[i] > hsv[i] && hsv[i] > blueHighValues[i]) {
+                return false;
+            }
+        }
+        return true;
+    }
+    public boolean isRed(float[] hsv) {
+        for (int i = 0; i < 3; i++) {
+            if(redLowValues[i] > hsv[i] && hsv[i] > redHighValues[i]) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**
@@ -112,25 +123,5 @@ public class ColorSensor {
         Color.colorToHSV(colors.toColor(), hsvValues);
 
                 return hsvValues;
-    }
-
-    /**
-     * gets the raw data and compares it to the calibrated constants at the top of this file.
-     * @return all three color errors in order, None, Purple, Green
-     */
-    private ArrayList<Double> getColorDistances(){
-        ArrayList<Double> returnValues = new ArrayList<>();
-        float[] hsvValues = getRawData();
-
-        double noneDistance = hsvValues[0] - noneValues[0];
-        returnValues.add(noneDistance);
-
-        double purpleDistance = hsvValues[0] - blueValues[0];
-        returnValues.add(purpleDistance);
-
-        double greenDistance = hsvValues[0] - redValues[0];
-        returnValues.add(greenDistance);
-
-        return returnValues;
     }
 }
