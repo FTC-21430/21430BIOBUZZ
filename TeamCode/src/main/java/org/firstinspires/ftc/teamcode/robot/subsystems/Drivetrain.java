@@ -4,7 +4,6 @@ import com.acmerobotics.dashboard.config.Config;
 import com.broombots.sweep.Classes.Subsystem;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
@@ -19,7 +18,7 @@ public class Drivetrain implements Subsystem {
     private DcMotor BLMotor;
     private DcMotor BRMotor;
     // Array to hold the motors for easier iteration
-    private final DcMotor[] motors;
+    private final DcMotor[] MOTORS;
     // Flag to enable or disable field-centric driving
     private boolean fieldCentricDrivingEnabled = false;
     // Variables to hold the desired movement vector and rotation, allows previous values to be stored and used in the update loop
@@ -45,11 +44,10 @@ public class Drivetrain implements Subsystem {
         BLMotor = hardwareMap.get(DcMotor.class, "bl");
         BRMotor = hardwareMap.get(DcMotor.class, "br");
 
-        motors = new DcMotor[]{FLMotor,FRMotor,BLMotor,BRMotor};
-        for (DcMotor motor: motors){
-            motor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-            motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        MOTORS = new DcMotor[]{FLMotor,FRMotor,BLMotor,BRMotor};
+        for (DcMotor motor: MOTORS){
             motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+            motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         }
         this.telemetry = telemetry;
         this.telemetryEnabled = telemetryEnabled;
@@ -111,7 +109,7 @@ public class Drivetrain implements Subsystem {
     @Override
     public void setDisabled(boolean disable){
         if (disable){
-            for (DcMotor motor: motors){
+            for (DcMotor motor: MOTORS){
                 motor.setPower(0);
             }
         }
@@ -139,8 +137,8 @@ public class Drivetrain implements Subsystem {
         // Mecanum drive: distribute robot forces to individual motors
         double[] powers = {
                 forward + strafe + rotate, //FL
-                forward - strafe + rotate, //FR
-                forward - strafe - rotate, //BL
+                forward - strafe - rotate, //FR
+                forward - strafe + rotate, //BL
                 forward + strafe - rotate  //BR
         };
         // Calculate the max power value out of all possible solutions
@@ -149,8 +147,8 @@ public class Drivetrain implements Subsystem {
             maxPower = Math.max(maxPower, Math.abs(power));
         }
         // Apply motor power normalized to the greatest possible value
-        for (int i = 0; i < 4; i++) {
-            motors[i].setPower(powers[i] / maxPower);
+        for (int i = 0; i < 4; i++){
+            MOTORS[i].setPower(powers[i]/maxPower);
         }
     }
     /**
