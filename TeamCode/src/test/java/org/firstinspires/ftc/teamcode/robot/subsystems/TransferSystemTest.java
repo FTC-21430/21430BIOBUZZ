@@ -55,7 +55,7 @@ public class TransferSystemTest {
     }
     @Test
     public void spin_isItStopped() {
-        transferSystem.directionStop();
+        transferSystem.stop();
         verify(mockMotor).setPower(0);
     }
     @Test

@@ -46,8 +46,9 @@ public class TransferSystem implements Subsystem {
         transferSystem.setPower(motorPower);
     }
     //It stops the motor
-    public void directionStop(){
+    public void stop(){
         transferSystem.setPower(0);
+        motorPower = 0;
     }
     //It gives you the telemetry
     public void postTelemetry(){
