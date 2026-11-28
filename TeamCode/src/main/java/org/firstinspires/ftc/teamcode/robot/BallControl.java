@@ -7,14 +7,15 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import static com.broombots.sweep.Classes.Robot.Alliance;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.resources.ElementCounting;
 
 /** Coordinates ball handling and delegates shooting commands to {@link ShootingControl}. */
 public class BallControl implements Subsystem {
-    ShootingControl shootingControl;
+    private ElementCounting elementCounting;
+    private ShootingControl shootingControl;
     // intake
     // transfer
     // ball counter system
-
     /**
      * Creates the shooting controller for the ball-handling subsystem.
      *
@@ -25,6 +26,7 @@ public class BallControl implements Subsystem {
      */
     public BallControl(HardwareMap hardwareMap, Telemetry telemetry, ElapsedTime runtime, Alliance alliance) {
         shootingControl = new ShootingControl(hardwareMap,telemetry,runtime);
+        elementCounting = new ElementCounting(hardwareMap, new ElapsedTime(), alliance);
     }
 
     /**
@@ -38,6 +40,10 @@ public class BallControl implements Subsystem {
     @Override
     public void update() {
         shootingControl.update();
+        if (elementCounting.isEjecting()) {
+            eject();
+            elementCounting.stopEjecting();
+        }
     }
     @Override
     public void setDisabled(boolean disable) {
@@ -67,5 +73,9 @@ public class BallControl implements Subsystem {
     }
     private void checkForOpposingAllianceNectar() {
         // logic to check for opposing alliance balls in the intake or transfer system
+    }
+    public void eject() {
+//        intake.eject();
+//        while(intake.isEjecting){}
     }
 }
