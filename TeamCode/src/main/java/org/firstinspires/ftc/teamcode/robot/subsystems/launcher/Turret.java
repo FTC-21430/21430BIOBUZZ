@@ -83,7 +83,9 @@ public class Turret implements Subsystem {
         currentAngle = (turretEncoder.getCurrentPosition() * ENCODER_TICKS_TO_DEGREES_RATIO)-turretZeroOffset;
         servoPidController.update(getTurretAngle());
         homingSensor.update();
-        if(isDisabled){return;}
+        if(isDisabled){
+            return;
+        }
         if(isHoming){
             if(homingSensor.isBeamBroken()){
                 // The beam marks the homing position; stop and reset the encoder there.

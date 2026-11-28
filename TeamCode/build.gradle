@@ -17,6 +17,10 @@ apply from: '../build.common.gradle'
 apply from: '../build.dependencies.gradle'
 apply plugin: 'dev.frozenmilk.sinister.sloth.load'
 
+import org.gradle.api.file.FileCollection
+import org.gradle.api.tasks.Classpath
+import org.gradle.process.CommandLineArgumentProvider
+
 buildscript {
     repositories {
         google()
@@ -30,6 +34,25 @@ buildscript {
     }
 }
 
+def mockitoVersion = '5.25.0'
+
+configurations {
+    mockitoAgent
+}
+
+class MockitoAgentArgumentProvider implements CommandLineArgumentProvider {
+    @Classpath
+    final FileCollection classpath
+
+    MockitoAgentArgumentProvider(FileCollection classpath) {
+        this.classpath = classpath
+    }
+
+    @Override
+    Iterable<String> asArguments() {
+        ["-javaagent:${classpath.singleFile.absolutePath}"]
+    }
+}
 
 android {
     namespace = 'org.firstinspires.ftc.teamcode'
@@ -44,7 +67,7 @@ android {
         unitTests {
             returnDefaultValues = true
             all {
-                jvmArgs '-XX:+EnableDynamicAgentLoading'
+                jvmArgumentProviders.add(new MockitoAgentArgumentProvider(configurations.mockitoAgent))
                 testLogging {
                     events 'passed', 'skipped', 'failed'
                 }
@@ -57,8 +80,11 @@ dependencies {
     implementation project(':FtcRobotController')
     implementation("dev.frozenmilk.sinister:Sloth:0.3.2")
     implementation("com.acmerobotics.slothboard:dashboard:0.3.2+0.6.0")
-    implementation("org.ejml:ejml-all:0.44.0")
+    implementation("org.ejml:ejml-all:0.46.1")
     implementation("com.broombots.sweep:sweep-core:0.9.1-beta")
     testImplementation("junit:junit:4.13.2")
-    testImplementation("org.mockito:mockito-core:5.20.2")
+    testImplementation("org.mockito:mockito-core:${mockitoVersion}")
+    mockitoAgent("org.mockito:mockito-core:${mockitoVersion}") {
+        transitive = false
+    }
 }

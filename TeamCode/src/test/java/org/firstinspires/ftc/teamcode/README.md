@@ -8,6 +8,10 @@ Local JVM unit tests with **JUnit 4** and **Mockito 5**. They run on your comput
 - **Command line:** `./gradlew :TeamCode:testDebugUnitTest`
   - HTML report: `TeamCode/build/reports/tests/testDebugUnitTest/index.html`
 
+Gradle starts the unit-test JVM with Mockito as an agent, so inline and static mocks
+do not depend on dynamic agent loading. Configure Android Studio to run tests using
+Gradle to use the same setup.
+
 ## Conventions
 
 - **Mirror the main package layout.** `Resources/ServoPlus.java` gets `Resources/ServoPlusTest.java`.

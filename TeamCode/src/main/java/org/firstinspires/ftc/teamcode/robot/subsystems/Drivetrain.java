@@ -46,9 +46,8 @@ public class Drivetrain implements Subsystem {
 
         MOTORS = new DcMotor[]{FLMotor,FRMotor,BLMotor,BRMotor};
         for (DcMotor motor: MOTORS){
-//            motor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-//            motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
             motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+            motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         }
         this.telemetry = telemetry;
         this.telemetryEnabled = telemetryEnabled;
@@ -138,8 +137,8 @@ public class Drivetrain implements Subsystem {
         // Mecanum drive: distribute robot forces to individual motors
         double[] powers = {
                 forward + strafe + rotate, //FL
-                forward - strafe + rotate, //FR
-                forward - strafe - rotate, //BL
+                forward - strafe - rotate, //FR
+                forward - strafe + rotate, //BL
                 forward + strafe - rotate  //BR
         };
         // Calculate the max power value out of all possible solutions
