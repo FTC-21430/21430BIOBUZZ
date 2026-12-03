@@ -31,7 +31,7 @@ public class PollenTurretLauncher extends GenericTurretLauncher {
         super(
             new LauncherRamp(hardwareMap, "pollenLauncherRamp",servoROM,rampROM,minRampAngle),
             new Flywheel(hardwareMap, telemetry, runtime, "pollenFlywheel",true),
-            new Turret(hardwareMap, "pollenTurretServo", "pollenTurretEncoder","pollenTurretBeam",encoderTicksToRevOfTurret,turretP,turretI,turretD,errorTolerance,turretROM,homingPower)
+            new Turret(hardwareMap, "pollenTurretServo", "pollenTurretEncoder","pollenTurretBeam",encoderTicksToRevOfTurret,turretP,turretI,turretD,errorTolerance,turretROM)
         );
     }
 }

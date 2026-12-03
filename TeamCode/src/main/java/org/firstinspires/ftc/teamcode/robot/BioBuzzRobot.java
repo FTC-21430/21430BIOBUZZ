@@ -13,12 +13,16 @@ import org.firstinspires.ftc.teamcode.resources.ElementCounting;
 import org.firstinspires.ftc.teamcode.robot.actions.ExampleAction;
 import org.firstinspires.ftc.teamcode.robot.subsystems.ColorSensor;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Drivetrain;
+import org.firstinspires.ftc.teamcode.robot.subsystems.TransferSystem;
+import org.firstinspires.ftc.teamcode.robot.subsystems.launcher.Flywheel;
 
 @Config
 public class BioBuzzRobot extends SWEEPRobot {
     // Robot subsystems
     Drivetrain drivetrain;
     BallControl ballControl;
+    TransferSystem transferSystem;
+
     ColorSensor colorSensor;
 
 
@@ -70,6 +74,7 @@ public class BioBuzzRobot extends SWEEPRobot {
     public BallControl getBallControl() {
         return ballControl;
     }
+    public TransferSystem getTransferSystem(){return transferSystem;}
     // Robot action definitions
     /**
      * Creates an ExampleAction to demonstrate how actions should be defined
