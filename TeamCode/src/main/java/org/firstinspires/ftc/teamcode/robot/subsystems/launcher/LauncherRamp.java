@@ -63,7 +63,7 @@ public class LauncherRamp implements Subsystem {
      * @param angleUpFromHorizontal requested angle in degrees above horizontal
      */
     public void setLaunchAngle(double angleUpFromHorizontal){
-        angleUpFromHorizontal = Range.clip(angleUpFromHorizontal, minRampAngle, maxRampAngle - 6);
+        angleUpFromHorizontal = Range.clip(angleUpFromHorizontal, minRampAngle, maxRampAngle);
         targetAngle = angleUpFromHorizontal;
     }
 
