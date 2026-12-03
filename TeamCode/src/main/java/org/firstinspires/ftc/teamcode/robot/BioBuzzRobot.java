@@ -1,13 +1,17 @@
 package org.firstinspires.ftc.teamcode.robot;
 
 import com.acmerobotics.dashboard.config.Config;
+import static com.broombots.sweep.Classes.Robot.Alliance;
+
 import com.broombots.sweep.Classes.Pos2D;
 import com.broombots.sweep.Classes.SWEEPRobot;
 import com.broombots.sweep.Classes.Subsystem;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.resources.ElementCounting;
 import org.firstinspires.ftc.teamcode.robot.actions.ExampleAction;
+import org.firstinspires.ftc.teamcode.robot.subsystems.ColorSensor;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Drivetrain;
 import org.firstinspires.ftc.teamcode.robot.subsystems.TransferSystem;
 import org.firstinspires.ftc.teamcode.robot.subsystems.launcher.Flywheel;
@@ -19,6 +23,7 @@ public class BioBuzzRobot extends SWEEPRobot {
     BallControl ballControl;
     TransferSystem transferSystem;
 
+    ColorSensor colorSensor;
 
 
     /**
@@ -30,8 +35,9 @@ public class BioBuzzRobot extends SWEEPRobot {
     //Will update numbers when testing for flywheel and nectar speeds that we need. Right now this works for Siphysius
     public BioBuzzRobot(HardwareMap hardwareMap, Telemetry telemetry){
         runtime = new ElapsedTime();
+        this.colorSensor = new ColorSensor(hardwareMap, "colorSensor");
         this.drivetrain = new Drivetrain(hardwareMap, telemetry, false);
-        this.ballControl = new BallControl(hardwareMap, telemetry, runtime, Alliance.RED);
+        this.ballControl = new BallControl(hardwareMap, telemetry, runtime, getAlliance());
         subsystems = new Subsystem[]{
                 drivetrain,
                 ballControl

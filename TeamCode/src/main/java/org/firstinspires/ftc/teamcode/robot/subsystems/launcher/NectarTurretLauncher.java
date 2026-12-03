@@ -19,6 +19,7 @@ public class NectarTurretLauncher extends GenericTurretLauncher {
     public static double turretD = 0.0;
     public static double errorTolerance = 3.0; // degrees
     public static double turretROM = 420; //degrees of rotation for the turret
+    public static double homingPower = -0.05;
 
     /**
      * Creates the nectar launcher using its configured hardware names.

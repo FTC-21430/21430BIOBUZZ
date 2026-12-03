@@ -50,7 +50,7 @@ public class TurretTests {
         when(hardwareMap.get(DcMotor.class, "encoder")).thenReturn(encoder);
         when(hardwareMap.get(DigitalChannel.class, "beam")).thenReturn(homingSensor);
         turret = new Turret(hardwareMap, "servo", "encoder", "beam",
-                TICKS_PER_TURRET_REVOLUTION, 0.1, 0, 0, 2, ROM);
+                TICKS_PER_TURRET_REVOLUTION, 0.1, 0, 0, 2, ROM,0.1);
     }
 
     @Test
@@ -171,7 +171,7 @@ public class TurretTests {
         ArgumentCaptor<Double> position = ArgumentCaptor.forClass(Double.class);
         verify(servo).setPosition(position.capture());
         assertTrue("The turret must move toward -140 degrees, not past the maximum",
-                position.getValue() < 0.5);
+                position.getValue() > 0.5); // turret gearing makes negative values of drive servo positive rotation and vice versa.
     }
 
     @Test
@@ -219,13 +219,13 @@ public class TurretTests {
         turret.update();
         ArgumentCaptor<Double> position = ArgumentCaptor.forClass(Double.class);
         verify(servo).setPosition(position.capture());
-        assertTrue("The turret should move toward the positive target", position.getValue() > 0.5);
+        assertTrue("The turret should move toward the positive target", position.getValue() < 0.5); // servo direction is inverted due to gearing
     }
 
     @Test
     public void narrowRangeRejectsUnreachableTargetsThenAcceptsValidTarget() {
         turret = new Turret(hardwareMap, "servo", "encoder", "beam",
-                TICKS_PER_TURRET_REVOLUTION, 0.1, 0, 0, 2, 180);
+                TICKS_PER_TURRET_REVOLUTION, 0.1, 0, 0, 2, 180,0.1);
         turret.setTurretAngle(45);
 
         try (MockedStatic<Log> log = Mockito.mockStatic(Log.class)) {
@@ -246,14 +246,14 @@ public class TurretTests {
     @Test
     public void homingDrivesUntilSensorTripsThenStopsAndResetsEncoder() {
         turret.startHoming();
-        when(homingSensor.getState()).thenReturn(false);
+        when(homingSensor.getState()).thenReturn(true);
         clearInvocations(servo, encoder);
 
         turret.update();
         verify(servo).setPosition(0.6);
         verify(encoder, never()).setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
 
-        when(homingSensor.getState()).thenReturn(true);
+        when(homingSensor.getState()).thenReturn(false);
         clearInvocations(servo, encoder);
         turret.update();
         verify(servo).setPosition(0.5);
@@ -269,6 +269,8 @@ public class TurretTests {
 
     @Test
     public void disablingDuringHomingStopsAndCancelsHoming() {
+        // note that the turret beam break is inverted where a pull down signals the break.
+        when(homingSensor.getState()).thenReturn(true);
         turret.startHoming();
         turret.update();
         verify(servo).setPosition(0.6);
@@ -276,6 +278,7 @@ public class TurretTests {
         turret.setDisabled(true);
         verify(servo).setPosition(0.5);
         clearInvocations(servo, encoder);
+        when(encoder.getCurrentPosition()).thenReturn(0);
         turret.update();
         verify(servo, never()).setPosition(org.mockito.ArgumentMatchers.anyDouble());
         verify(encoder, never()).setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
