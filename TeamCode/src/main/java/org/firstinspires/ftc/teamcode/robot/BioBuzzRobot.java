@@ -3,6 +3,8 @@ package org.firstinspires.ftc.teamcode.robot;
 import com.acmerobotics.dashboard.config.Config;
 import static com.broombots.sweep.Classes.Robot.Alliance;
 
+import com.broombots.sweep.Classes.Localization;
+import com.broombots.sweep.Classes.LocalizationPacket;
 import com.broombots.sweep.Classes.Pos2D;
 import com.broombots.sweep.Classes.SWEEPRobot;
 import com.broombots.sweep.Classes.Subsystem;
@@ -22,6 +24,7 @@ public class BioBuzzRobot extends SWEEPRobot {
     Drivetrain drivetrain;
     BallControl ballControl;
     TransferSystem transferSystem;
+    localizaiton location;
 
     ColorSensor colorSensor;
 
@@ -38,7 +41,7 @@ public class BioBuzzRobot extends SWEEPRobot {
     //Will update numbers when testing for flywheel and nectar speeds that we need. Right now this works for Siphysius
     public BioBuzzRobot(HardwareMap hardwareMap, Telemetry telemetry){
         runtime = new ElapsedTime();
-        localization = new GobildaPinpointModuleFirmware(hardwareMap, telemetry, X_ODOMETRY_POD_OFFSET, Y_ODOMETRY_POD_OFFSET, false);
+        super.localization = new GobildaPinpointModuleFirmware(hardwareMap, telemetry, X_ODOMETRY_POD_OFFSET, Y_ODOMETRY_POD_OFFSET, false);
         this.colorSensor = new ColorSensor(hardwareMap, "colorSensor");
         this.drivetrain = new Drivetrain(hardwareMap, telemetry, false);
         this.ballControl = new BallControl(hardwareMap, telemetry, runtime, getAlliance());
