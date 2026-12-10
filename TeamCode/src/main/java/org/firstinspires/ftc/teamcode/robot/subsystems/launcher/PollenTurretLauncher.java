@@ -22,7 +22,7 @@ public class PollenTurretLauncher extends GenericTurretLauncher {
     public static double errorTolerance = 3.0; // degrees
     public static double turretROM = 420; //degrees of rotation for the turret
     public static double homingPower = -0.05;
-    private final PositionedVector2D turretVector = new PositionedVector2D(1, new Pos2D(0,0,1));
+    static private final PositionedVector2D turretVector = new PositionedVector2D(1, new Pos2D(0,0,1));
     /**
      * Creates the pollen launcher using its configured hardware names.
      *
