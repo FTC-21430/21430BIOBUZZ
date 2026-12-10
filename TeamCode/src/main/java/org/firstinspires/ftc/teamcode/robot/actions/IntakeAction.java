@@ -5,15 +5,15 @@ import com.broombots.sweep.Classes.SWEEPAction;
 
 import org.firstinspires.ftc.teamcode.robot.BioBuzzRobot;
 
-public class ActiveShootAction extends SWEEPAction {
-    public ActiveShootAction (BioBuzzRobot robot, Pos2D pos2D, double time, double range, double waitTime){
+public class IntakeAction extends SWEEPAction {
+    public IntakeAction(BioBuzzRobot robot, Pos2D pos2D, double time, double range, double waitTime){
         super(robot, pos2D, time, range, waitTime);
     }
     /**
      * Standard Action, Triggers without condition, used in Teleop
      * @param robot the robot that the action will be triggered on
      */
-    public ActiveShootAction (BioBuzzRobot robot){
+    public IntakeAction(BioBuzzRobot robot){
         super(robot);
     }
 
@@ -23,7 +23,10 @@ public class ActiveShootAction extends SWEEPAction {
     }
     @Override
     public void process(){
-        // This is where you would put the code that you want to iterate while this action is being processed
+        // double check position of the target hive
+        // use localization packet to set the angle of the turrets
+        // have gates closed, but launchers are ready to go at moments notice
+        // continue to intake and transfer, ensuring that we stay within the 4 ball limit.
     }
     @Override public boolean completion(){
         // This is where you would put the code that you want to run to check if this action is complete
@@ -31,11 +34,8 @@ public class ActiveShootAction extends SWEEPAction {
     }
     @Override
     public boolean interrupt(){
-        // This is the code that will be run when another action needs to interrupt this one, and it is still running.
-        // Put code here that will safely make this action ready for whatever comes next
+        // nothing
         return true;
-        //once this returns true, it is safe to transition. If condition is unsafe for transition,
-        // return false and this method will be called again until it is safe.
     }
     @Override public void end(){
         // This is where you would put the code that you want to run when this action is completed

@@ -1,8 +1,10 @@
 package org.firstinspires.ftc.teamcode.robot.subsystems.launcher;
 
+import com.broombots.sweep.Classes.Pos2D;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.resources.PositionedVector2D;
 
 /** Launcher configured for the pollen hardware devices. */
 public class PollenTurretLauncher extends GenericTurretLauncher {
@@ -20,6 +22,7 @@ public class PollenTurretLauncher extends GenericTurretLauncher {
     public static double errorTolerance = 3.0; // degrees
     public static double turretROM = 420; //degrees of rotation for the turret
     public static double homingPower = -0.05;
+    private final PositionedVector2D turretVector = new PositionedVector2D(1, new Pos2D(0,0,1));
     /**
      * Creates the pollen launcher using its configured hardware names.
      *
@@ -31,7 +34,7 @@ public class PollenTurretLauncher extends GenericTurretLauncher {
         super(
             new LauncherRamp(hardwareMap, "pollenLauncherRamp",servoROM,rampROM,minRampAngle),
             new Flywheel(hardwareMap, telemetry, runtime, "pollenFlywheel",true),
-            new Turret(hardwareMap, "pollenTurretServo", "pollenTurretEncoder","pollenTurretBeam",encoderTicksToRevOfTurret,turretP,turretI,turretD,errorTolerance,turretROM,homingPower)
+            new Turret(hardwareMap, "pollenTurretServo", "pollenTurretEncoder","pollenTurretBeam",encoderTicksToRevOfTurret,turretP,turretI,turretD,errorTolerance,turretROM,homingPower,turretVector)
         );
     }
 }
