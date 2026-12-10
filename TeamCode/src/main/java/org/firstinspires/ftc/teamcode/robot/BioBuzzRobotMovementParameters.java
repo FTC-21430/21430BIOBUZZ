@@ -11,7 +11,7 @@ import org.ejml.simple.SimpleMatrix;
 public class BioBuzzRobotMovementParameters implements RobotMovementParameters {
     /** Assumed robot mass in kilograms; retained for API compatibility, not used by the fixed limits. */
     private double robotMass;
-    /** Maximum linear acceleration in inches per second squared. */
+    /** Maximum linear acceleration in inches per squared. */
     public static double robotTopAcceleration = 25;
     /** Maximum angular acceleration in degrees per second squared. */
     public static double robotTopAngularAcceleration = 10;
@@ -21,11 +21,11 @@ public class BioBuzzRobotMovementParameters implements RobotMovementParameters {
     public static double robotTopSpeedStraight = 40;
 
     /** Public static for FTC Dashboard tuning; x/y position proportional gain (units follow the controller input and output). */
-    public static double standardPositionP = 0.95;
+    public static double standardPositionP = 0.4; //0.95
     /** Public static for FTC Dashboard tuning; x/y position integral gain (units follow the controller input and output). */
-    public static double standardPositionI = 0.12;
+    public static double standardPositionI = 0.12; //0.12
     /** Public static for FTC Dashboard tuning; x/y position derivative gain (units follow the controller input and output). */
-    public static double standardPositionD = 0.01;
+    public static double standardPositionD = 0.01; //0.01
     /** Public static for FTC Dashboard tuning; heading proportional gain (units follow the controller input and output). */
     public static double rotationP = 0.07;
     /** Public static for FTC Dashboard tuning; heading integral gain (units follow the controller input and output). */
