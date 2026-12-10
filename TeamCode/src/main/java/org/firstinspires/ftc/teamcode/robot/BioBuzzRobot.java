@@ -13,8 +13,8 @@ import org.firstinspires.ftc.teamcode.resources.ElementCounting;
 import org.firstinspires.ftc.teamcode.robot.actions.ExampleAction;
 import org.firstinspires.ftc.teamcode.robot.subsystems.ColorSensor;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Drivetrain;
+import org.firstinspires.ftc.teamcode.robot.subsystems.GobildaPinpointModuleFirmware;
 import org.firstinspires.ftc.teamcode.robot.subsystems.TransferSystem;
-import org.firstinspires.ftc.teamcode.robot.subsystems.launcher.Flywheel;
 
 @Config
 public class BioBuzzRobot extends SWEEPRobot {
@@ -24,6 +24,9 @@ public class BioBuzzRobot extends SWEEPRobot {
     TransferSystem transferSystem;
 
     ColorSensor colorSensor;
+
+    private final double X_ODOMETRY_POD_OFFSET = 0.0;
+    private final double Y_ODOMETRY_POD_OFFSET = 0.0;
 
 
     /**
@@ -35,6 +38,7 @@ public class BioBuzzRobot extends SWEEPRobot {
     //Will update numbers when testing for flywheel and nectar speeds that we need. Right now this works for Siphysius
     public BioBuzzRobot(HardwareMap hardwareMap, Telemetry telemetry){
         runtime = new ElapsedTime();
+        localization = new GobildaPinpointModuleFirmware(hardwareMap, telemetry, X_ODOMETRY_POD_OFFSET, Y_ODOMETRY_POD_OFFSET, false);
         this.colorSensor = new ColorSensor(hardwareMap, "colorSensor");
         this.drivetrain = new Drivetrain(hardwareMap, telemetry, false);
         this.ballControl = new BallControl(hardwareMap, telemetry, runtime, getAlliance());
