@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.opmodes.utilities.visionTesting;
 
+import android.util.Size;
+
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
@@ -12,8 +14,11 @@ public class RedNectarVisionTestingOpMode extends LinearOpMode {
     @Override
     public void runOpMode() throws InterruptedException {
         RedNectarProcessor redNectarProcessor = new RedNectarProcessor();
-        VisionPortal visionPortal = VisionPortal.easyCreateWithDefaults(
-                hardwareMap.get(WebcamName.class, "Webcam 1"), redNectarProcessor);
+        VisionPortal visionPortal = new VisionPortal.Builder()
+                .setCamera(hardwareMap.get(WebcamName.class, "Intake Camera"))
+                .setCameraResolution(new Size(320, 240))
+                .addProcessor(redNectarProcessor)
+                .build();
 
         while (opModeInInit() || opModeIsActive()) {
             telemetry.addData("Number of red nectar detected by intake camera",
