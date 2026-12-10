@@ -24,12 +24,10 @@ public class BioBuzzRobot extends SWEEPRobot {
     Drivetrain drivetrain;
     BallControl ballControl;
     TransferSystem transferSystem;
-    localizaiton location;
-
     ColorSensor colorSensor;
 
-    private final double X_ODOMETRY_POD_OFFSET = 0.0;
-    private final double Y_ODOMETRY_POD_OFFSET = 0.0;
+    private final double X_ODOMETRY_POD_OFFSET = -2.705;
+    private final double Y_ODOMETRY_POD_OFFSET = -4.682;
 
 
     /**
@@ -41,10 +39,11 @@ public class BioBuzzRobot extends SWEEPRobot {
     //Will update numbers when testing for flywheel and nectar speeds that we need. Right now this works for Siphysius
     public BioBuzzRobot(HardwareMap hardwareMap, Telemetry telemetry){
         runtime = new ElapsedTime();
+        super.telemetry = telemetry;
         super.localization = new GobildaPinpointModuleFirmware(hardwareMap, telemetry, X_ODOMETRY_POD_OFFSET, Y_ODOMETRY_POD_OFFSET, false);
-        this.colorSensor = new ColorSensor(hardwareMap, "colorSensor");
+        //this.colorSensor = new ColorSensor(hardwareMap, "colorSensor");
         this.drivetrain = new Drivetrain(hardwareMap, telemetry, false);
-        this.ballControl = new BallControl(hardwareMap, telemetry, runtime, getAlliance());
+        //this.ballControl = new BallControl(hardwareMap, telemetry, runtime, getAlliance());
         subsystems = new Subsystem[]{
                 drivetrain,
                 ballControl

@@ -8,7 +8,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import org.firstinspires.ftc.teamcode.robot.BioBuzzRobot;
 import org.firstinspires.ftc.teamcode.robot.BioBuzzRobotMovementParameters;
 
-@Disabled
+//@Disabled
 @Autonomous (group = "example")
 public class SWEEPRobotExample extends SWEEPRoute{
     @Override
