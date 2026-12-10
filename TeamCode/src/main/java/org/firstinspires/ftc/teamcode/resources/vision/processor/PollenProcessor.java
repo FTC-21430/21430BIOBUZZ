@@ -32,6 +32,7 @@ public class PollenProcessor implements VisionProcessor {
     public double houghCirclesParam1 = 100.0;
     public double houghCirclesParam2 = 24.0;
     public double houghCirclesDownscale = 2.0;
+    private boolean isPollenDetected;
     private Mat inputCircles = new Mat();
 
     @Override
@@ -65,6 +66,7 @@ public class PollenProcessor implements VisionProcessor {
 
         Imgproc.HoughCircles(hsvThreshold, houghCirclesMat, Imgproc.HOUGH_GRADIENT, houghCirclesDownscale, houghCirclesMinDistance, houghCirclesParam1, houghCirclesParam2, houghCirclesMinRadius, houghCirclesMaxRadius);
         pollenDetected = houghCirclesMat.cols();
+        isPollenDetected = 0 != houghCirclesMat.cols();
         for(int x = 0 ; x < houghCirclesMat.cols() ; x++) {
             double[] circle = houghCirclesMat.get(0, x);
             Point p = new Point(((int) (circle[0])), ((int) (circle[1])));
@@ -98,5 +100,8 @@ public class PollenProcessor implements VisionProcessor {
 
     public int getPollenDetected() {
         return pollenDetected;
+    }
+    public boolean isPollenDetected(){
+        return isPollenDetected;
     }
 }

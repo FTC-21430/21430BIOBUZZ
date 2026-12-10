@@ -106,4 +106,7 @@ public class RedNectarProcessor implements VisionProcessor {
     public int getRedNectarDetectedDetected() {
         return redNectarDetected;
     }
+    public boolean isRedNectarDetected() {
+        return isRedNectarDetected;
+    }
 }
