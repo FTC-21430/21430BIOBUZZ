@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.robot.subsystems;
 import com.acmerobotics.dashboard.config.Config;
 import com.broombots.sweep.Classes.Subsystem;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
@@ -43,6 +44,12 @@ public class Drivetrain implements Subsystem {
         FRMotor = hardwareMap.get(DcMotor.class, "fr");
         BLMotor = hardwareMap.get(DcMotor.class, "bl");
         BRMotor = hardwareMap.get(DcMotor.class, "br");
+
+        FLMotor.setDirection(DcMotorSimple.Direction.REVERSE);
+        FRMotor.setDirection(DcMotorSimple.Direction.FORWARD);
+        BLMotor.setDirection(DcMotorSimple.Direction.REVERSE);
+        BRMotor.setDirection(DcMotorSimple.Direction.FORWARD);
+
 
         MOTORS = new DcMotor[]{FLMotor,FRMotor,BLMotor,BRMotor};
         for (DcMotor motor: MOTORS){
@@ -134,6 +141,8 @@ public class Drivetrain implements Subsystem {
      */
     private void setDrivePower(double forward, double strafe, double rotate) {
         if (disabled) return;
+
+        telemetry.addLine("DRIVE POWER RUNNING! %%%%%%%%%%%%%%%%5");
         // Mecanum drive: distribute robot forces to individual motors
         double[] powers = {
                 forward + strafe + rotate, //FL
@@ -148,7 +157,7 @@ public class Drivetrain implements Subsystem {
         }
         // Apply motor power normalized to the greatest possible value
         for (int i = 0; i < 4; i++){
-            MOTORS[i].setPower(powers[i]/maxPower);
+            MOTORS[i].setPower(powers[i]/Math.abs(maxPower));
         }
     }
     /**

@@ -12,11 +12,17 @@ public class DrivetrainTesting extends LinearOpMode {
     public void runOpMode(){
         BioBuzzRobot robot = new BioBuzzRobot(hardwareMap, telemetry);
         robot.initialize();
-        robot.getDrivetrain().enableFieldCentricDriving(false);
+        robot.localization.overrideLocalization(0,0,0);
+        robot.getDrivetrain().enableFieldCentricDriving(true);
         waitForStart();
         while(opModeIsActive()){
-            robot.getDrivetrain().updateMovementVector(gamepad1.left_stick_x,-gamepad1.left_stick_y,gamepad1.right_stick_x);
+            if (gamepad1.shareWasPressed()) robot.localization.overrideLocalization(robot.localization.getLocalizationPacket().getX(), robot.localization.getLocalizationPacket().getY(),0);
+            //noinspection SuspiciousNameCombination
+            robot.getDrivetrain().updateMovementVector(-gamepad1.left_stick_y,gamepad1.left_stick_x,gamepad1.right_stick_x, robot.localization.getLocalizationPacket().getYaw());
             robot.teleopUpdate();
+            telemetry.addData("Robot X", robot.localization.getLocalizationPacket().getX());
+            telemetry.addData("Robot Y", robot.localization.getLocalizationPacket().getY());
+            telemetry.addData("Robot Yaw", robot.localization.getLocalizationPacket().getYaw());
         }
     }
 }
