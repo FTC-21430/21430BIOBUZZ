@@ -1,5 +1,6 @@
  package org.firstinspires.ftc.teamcode.robot.subsystems;
 
+import com.broombots.sweep.Classes.Localization;
 import com.broombots.sweep.Classes.LocalizationPacket;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -11,7 +12,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.robotcore.external.navigation.UnnormalizedAngleUnit;
 
-public class GobildaPinpointModuleFirmware {
+public class GobildaPinpointModuleFirmware implements Localization {
 
     // variable location for stored pinpoint from hardware map
     private final GoBildaPinpointDriver pinpoint;
@@ -51,12 +52,12 @@ public class GobildaPinpointModuleFirmware {
 
         runtime = new ElapsedTime();
     }
-
+    @Override
     /**
      * gets all new position values and sets the values to the corresponding variables.
      * Call this every iteration to ensure non-stale values (stale = old from a different moment in time)
      */
-    public void updateOdometry(){
+    public void update(){
         // store the last iterations values so we can calculate the velocities!
         lastRobotX= robotX;
         lastRobotY = robotY;
@@ -107,21 +108,22 @@ public class GobildaPinpointModuleFirmware {
         return velocityY;
     }
 
+    @Override
     /**
      * Override the position of the robot based on external localisation values
      * @param x inches
      * @param y inches
      * @param angle degrees
      */
-    public void overridePosition(double x, double y, double angle){
+    public void overrideLocalization(double x, double y, double angle){
         pinpoint.setPosition(new Pose2D(DistanceUnit.INCH,x,y, AngleUnit.DEGREES,angle));
-        updateOdometry();
+        update();
     }
 
     // just reset the IMU value to 0, but don't change anything else or recalibrate
     public void resetIMU(){
-        updateOdometry();
-        overridePosition(robotX,robotY,0);
+        update();
+        overrideLocalization(robotX,robotY,0);
     }
 
     // reset all values
@@ -133,7 +135,10 @@ public class GobildaPinpointModuleFirmware {
     public void recalibrateIMU(){
         pinpoint.recalibrateIMU();
     }
-
+    @Override
+    /**
+     * @return LocalizationPacket of the robot's current position, angle and velocities.
+     */
     public LocalizationPacket getLocalizationPacket(){
         return new LocalizationPacket(getRobotX(),getRobotY(),getRobotAngle(),getVelocityX(),getVelocityY());
     }

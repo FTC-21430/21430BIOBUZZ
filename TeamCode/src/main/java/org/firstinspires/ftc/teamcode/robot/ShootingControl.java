@@ -30,15 +30,15 @@ public class ShootingControl implements Subsystem {
     private ShootingMode activeMode = ShootingMode.INACTIVE;
 
     private ServoPlus gateServo;
-    //TODO: tune positions
+    //TODO: tune positions git issue - #61 https://github.com/FTC-21430/21430BIOBUZZ/issues/61
     /** Gate servo position for both ball types. */
-    public static double GATE_BOTH_POSITION = 0.0;
+    public static double GATE_BOTH_POSITION = 0.0; // degrees
     /** Gate servo position when closed. */
-    public static double GATE_CLOSED_POSITION = 1.0;
+    public static double GATE_CLOSED_POSITION = 10.0; //degrees
     /** Gate servo position for pollen. */
-    public static double GATE_POLLEN_POSITION = 0.5;
+    public static double GATE_POLLEN_POSITION = 5; //degrees
     /** Gate servo position for nectar. */
-    public static double GATE_NECTAR_POSITION = 0.25;
+    public static double GATE_NECTAR_POSITION = 2.5; //degrees
     //ROM == range of motion, MIN == minimum position of servo
     /** Gate range of motion in degrees. */
     public static double GATE_ROM = 50; // degrees
@@ -57,7 +57,7 @@ public class ShootingControl implements Subsystem {
     public ShootingControl(HardwareMap hardwareMap, Telemetry telemetry, ElapsedTime runtime) {
         pollenLauncher = new PollenTurretLauncher(hardwareMap, telemetry, runtime);
         nectarLauncher = new NectarTurretLauncher(hardwareMap, telemetry, runtime);
-        gateServo = new ServoPlus(hardwareMap.get(Servo.class, "gate"), GATE_SERVO_ROM, GATE_MIN,GATE_MIN+GATE_ROM);
+        gateServo = new ServoPlus(hardwareMap.get(Servo.class, "launcherGate"), GATE_SERVO_ROM, GATE_MIN,GATE_MIN+GATE_ROM);
     }
     @Override
     public void update(){
@@ -73,9 +73,8 @@ public class ShootingControl implements Subsystem {
      * Reserves an aiming target; aiming is not yet implemented.
      *
      * @param pos target position
-     * @param height target height
      */
-    public void setAimPosition(Pos2D pos, double height){
+    public void setAimPosition(Pos2D pos){
 
     }
     /**
