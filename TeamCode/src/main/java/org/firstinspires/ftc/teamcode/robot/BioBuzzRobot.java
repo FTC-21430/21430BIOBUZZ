@@ -11,6 +11,8 @@ import com.broombots.sweep.Classes.Subsystem;
 import com.broombots.sweep.Movement.SequenceInterpreter;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
+
+import org.ejml.All;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.resources.ElementCounting;
 import org.firstinspires.ftc.teamcode.robot.actions.ExampleAction;
@@ -24,8 +26,6 @@ public class BioBuzzRobot extends SWEEPRobot {
     // Robot subsystems
     Drivetrain drivetrain;
     BallControl ballControl;
-    TransferSystem transferSystem;
-    ColorSensor colorSensor;
 
     private final double X_ODOMETRY_POD_OFFSET = -2.705;
     private final double Y_ODOMETRY_POD_OFFSET = -4.682;
@@ -37,8 +37,8 @@ public class BioBuzzRobot extends SWEEPRobot {
      * @param hardwareMap The hardware map used to access the robot's hardware components.
      * @param telemetry   The telemetry object used for sending data to the driver station.
      */
-    //Will update numbers when testing for flywheel and nectar speeds that we need. Right now this works for Siphysius
-    public BioBuzzRobot(HardwareMap hardwareMap, Telemetry telemetry){
+    public BioBuzzRobot(HardwareMap hardwareMap, Telemetry telemetry, Alliance alliance){
+        super.setAlliance(alliance);
         runtime = new ElapsedTime();
         super.telemetry = telemetry;
         super.localization = new GobildaPinpointModuleFirmware(hardwareMap, telemetry, X_ODOMETRY_POD_OFFSET, Y_ODOMETRY_POD_OFFSET, true);
@@ -56,6 +56,7 @@ public class BioBuzzRobot extends SWEEPRobot {
      * This method is called once when the robot is initialized.
      */
     public void initialize() {
+        ballControl.initialize(); // turret homing sequence and other init calibrations for ball systems
     }
     /**
      * Updates the robot's subsystems and actions during teleop mode.
@@ -95,7 +96,6 @@ public class BioBuzzRobot extends SWEEPRobot {
     public BallControl getBallControl() {
         return ballControl;
     }
-    public TransferSystem getTransferSystem(){return transferSystem;}
     // Robot action definitions
     /**
      * Creates an ExampleAction to demonstrate how actions should be defined

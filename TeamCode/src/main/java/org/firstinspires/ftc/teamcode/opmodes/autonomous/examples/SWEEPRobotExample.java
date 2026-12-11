@@ -1,19 +1,19 @@
-package org.firstinspires.ftc.teamcode.opmodes.autonomous;
+package org.firstinspires.ftc.teamcode.opmodes.autonomous.examples;
 
 import com.broombots.sweep.Builder.SequenceBuilder;
-import com.broombots.sweep.Classes.Pos2D;
+import com.broombots.sweep.Classes.Robot;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 
+import org.firstinspires.ftc.teamcode.opmodes.autonomous.resources.SWEEPRoute;
 import org.firstinspires.ftc.teamcode.robot.BioBuzzRobot;
 import org.firstinspires.ftc.teamcode.robot.BioBuzzRobotMovementParameters;
 
 //@Disabled
 @Autonomous (group = "example")
-public class SWEEPRobotExample extends SWEEPRoute{
+public class SWEEPRobotExample extends SWEEPRoute {
     @Override
     public void defineRoute() {
-        BioBuzzRobot robot = new BioBuzzRobot(hardwareMap, telemetry);
+        BioBuzzRobot robot = new BioBuzzRobot(hardwareMap, telemetry, Robot.Alliance.RED);
         super.robot = robot; // override the SWEEP target robot
         robot.getDrivetrain().enableFieldCentricDriving(false);
         sequence = new SequenceBuilder(new BioBuzzRobotMovementParameters())

@@ -9,11 +9,16 @@ import static org.firstinspires.ftc.teamcode.robot.ShootingControl.ShootingMode;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.resources.ElementCounting;
+import org.firstinspires.ftc.teamcode.robot.subsystems.Intake;
+import org.firstinspires.ftc.teamcode.robot.subsystems.TransferSystem;
 
 /** Coordinates ball handling and delegates shooting commands to {@link ShootingControl}. */
 public class BallControl implements Subsystem {
-    private ElementCounting elementCounting; // counts elements entering the robot
-    private ShootingControl shootingControl; // controls both turrets and ensures they are aiming correctly
+    // public for simpler access for ball control subsystems for special circumstances, and reducing duplicated methods from all attributes in this class.
+    public ElementCounting elementCounting; // counts elements entering the robot
+    public ShootingControl shootingControl; // controls both turrets and ensures they are aiming correctly
+    public TransferSystem transferSystem;
+    public Intake intakeSystem;
     // intake
     // transfer
     /**
@@ -27,6 +32,8 @@ public class BallControl implements Subsystem {
     public BallControl(HardwareMap hardwareMap, Telemetry telemetry, ElapsedTime runtime, Alliance alliance) {
         shootingControl = new ShootingControl(hardwareMap,telemetry,runtime);
         elementCounting = new ElementCounting(hardwareMap, new ElapsedTime(), alliance);
+        transferSystem = new TransferSystem(hardwareMap, telemetry);
+        intakeSystem = new Intake(hardwareMap, telemetry);
     }
 
     /**
@@ -40,11 +47,15 @@ public class BallControl implements Subsystem {
     @Override
     public void update() {
         shootingControl.update();
-
+        transferSystem.update();
+        elementCounting.update();
+        intakeSystem.update();
     }
     @Override
     public void setDisabled(boolean disable) {
         shootingControl.setDisabled(disable);
+        transferSystem.setDisabled(disable);
+        intakeSystem.setDisabled(disable);
     }
     /**
      * Passes an aiming target to the shooting controller.
@@ -85,8 +96,6 @@ public class BallControl implements Subsystem {
         }
     }
     public void eject() {
-//        intake.eject();
-//        while(intake.isEjecting){}
-        // implement when intake exists - BLOCKED //TODO make intake - git issue 11 https://github.com/FTC-21430/21430BIOBUZZ/issues/11
+//         intakeSystem.reverseFor(3);  // TODO: resolve PR changes for the intake class, so that this syntax is valid!
     }
 }

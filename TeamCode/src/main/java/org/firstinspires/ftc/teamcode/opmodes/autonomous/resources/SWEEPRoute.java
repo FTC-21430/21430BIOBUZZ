@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.opmodes.autonomous;
+package org.firstinspires.ftc.teamcode.opmodes.autonomous.resources;
 
 import com.broombots.sweep.Builder.Sequence;
 import com.broombots.sweep.Classes.SWEEPRobot;
