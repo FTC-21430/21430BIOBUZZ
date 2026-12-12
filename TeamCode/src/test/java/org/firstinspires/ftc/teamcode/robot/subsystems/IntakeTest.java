@@ -12,6 +12,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.robot.subsystems.TransferSystem;
@@ -30,6 +31,8 @@ public class IntakeTest {
     private DcMotorEx mockMotor;
     @Mock
     private Telemetry mockTelemetry;
+    @Mock
+    private ElapsedTime mockRuntime;
     private Intake intake;
     private final double motorPower = 0;
 
@@ -37,7 +40,7 @@ public class IntakeTest {
     @Before
     public void setup() {
         when(mockHardwareMap.get(DcMotorEx.class, "intakeMotor")).thenReturn(mockMotor);
-        intake = new Intake(mockHardwareMap, mockTelemetry);
+        intake = new Intake(mockHardwareMap, mockTelemetry, mockRuntime);
     }
     @Test
     public void go_Forward() throws InterruptedException {
