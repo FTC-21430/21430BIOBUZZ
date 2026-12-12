@@ -15,11 +15,13 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.ejml.All;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.resources.ElementCounting;
+import org.firstinspires.ftc.teamcode.automation.vision.HiveAprilTagsPortal;
 import org.firstinspires.ftc.teamcode.robot.actions.ExampleAction;
 import org.firstinspires.ftc.teamcode.robot.subsystems.ColorSensor;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Drivetrain;
 import org.firstinspires.ftc.teamcode.robot.subsystems.GobildaPinpointModuleFirmware;
 import org.firstinspires.ftc.teamcode.robot.subsystems.TransferSystem;
+import org.firstinspires.ftc.teamcode.robot.tuning.AprilTagCameraConfiguration;
 
 @Config
 public class BioBuzzRobot extends SWEEPRobot {
@@ -30,7 +32,7 @@ public class BioBuzzRobot extends SWEEPRobot {
     private final double X_ODOMETRY_POD_OFFSET = -2.705;
     private final double Y_ODOMETRY_POD_OFFSET = -4.682;
 
-
+    HiveAprilTagsPortal hiveAprilTagsPortal;
     /**
      * Creates the robot and initializes its drivetrain and launchers.
      *
@@ -46,6 +48,8 @@ public class BioBuzzRobot extends SWEEPRobot {
         //this.colorSensor = new ColorSensor(hardwareMap, "colorSensor");
         this.drivetrain = new Drivetrain(hardwareMap, telemetry, true);
         //this.ballControl = new BallControl(hardwareMap, telemetry, runtime, getAlliance());
+        this.drivetrain = new Drivetrain(hardwareMap, telemetry, false);
+        this.hiveAprilTagsPortal = new HiveAprilTagsPortal(telemetry, new AprilTagCameraConfiguration(hardwareMap));
         subsystems = new Subsystem[]{
                 drivetrain,
                 ballControl
@@ -57,16 +61,20 @@ public class BioBuzzRobot extends SWEEPRobot {
      */
     public void initialize() {
         ballControl.initialize(); // turret homing sequence and other init calibrations for ball systems
+        drivetrain.enableFieldCentricDriving(false);
+        hiveAprilTagsPortal.initProcessor();
     }
     /**
      * Updates the robot's subsystems and actions during teleop mode.
      * This method is called repeatedly during the teleop period.
      */
     public void teleopUpdate() {
+        hiveAprilTagsPortal.updateProcess(0, runtime.seconds(), true);
         localization.update();
         drivetrain.update();
         updateActions();
         telemetry.update();
+       
     }
     /**
      * Updates the robot's subsystems and actions during autonomous mode.
@@ -95,6 +103,8 @@ public class BioBuzzRobot extends SWEEPRobot {
     }
     public BallControl getBallControl() {
         return ballControl;
+    public HiveAprilTagsPortal getHiveAprilTagsPortal() {
+        return hiveAprilTagsPortal;
     }
     // Robot action definitions
     /**
