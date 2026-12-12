@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.robot.subsystems.launcher;
 
 import android.util.Log;
 
+import com.broombots.sweep.Classes.Pos2D;
 import com.broombots.sweep.Classes.Subsystem;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -10,6 +11,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.resources.PIDController;
+import org.firstinspires.ftc.teamcode.resources.PositionedVector2D;
 import org.firstinspires.ftc.teamcode.robot.subsystems.BeamBreakSensor;
 /** Controls turret aiming and homing using an encoder and beam-break sensor. */
 @SuppressWarnings({"FieldCanBeLocal", "unused", "RedundantSuppression"})
@@ -18,6 +20,7 @@ public class Turret implements Subsystem {
     private final DcMotor turretEncoder;
     private final BeamBreakSensor homingSensor;
     private final PIDController servoPidController;
+    private final PositionedVector2D turretVectorToRobot;
     private boolean isDisabled = false;
     private boolean isHoming = false;
     private final double HOMING_DIRECTION;
@@ -30,15 +33,6 @@ public class Turret implements Subsystem {
     private final double errorTolerance; // degrees
     private double currentAngle; // degrees, sampled during update
     private final double PWM_DEAD_BAND = 0.154;
-
-    private final double PWM_SWYFT_SPEED_LOW = 0.46333;
-    private final double PWM_SWYFT_SPEED_HIGH = 0.52395;
-
-    //0.5256
-    //0.46445
-
-
-
 
     /**
      * Configures the turret hardware and PID controller.
@@ -65,8 +59,37 @@ public class Turret implements Subsystem {
         servoPidController = new PIDController(pConstant, iConstant, dConstant, new ElapsedTime(),false);
         currentAngle = 0;
         HOMING_DIRECTION = homingPower;
+        this.turretVectorToRobot = new PositionedVector2D(0, new Pos2D(0,0,0));
     }
 
+    /**
+     * Configures the turret hardware and PID controller.
+     *
+     * @param hardwareMap hardware devices available to the robot
+     * @param servoHardwareAddress configured name of the turret servo
+     * @param encoderHardwareAddress configured name of the turret encoder
+     * @param beamBreakSensorHardwareAddress configured name of the homing sensor
+     * @param encoderTicksToRevOfTurret encoder ticks per turret revolution; currently unused
+     * @param pConstant proportional PID coefficient
+     * @param iConstant integral PID coefficient
+     * @param dConstant derivative PID coefficient
+     * @param errorTolerance acceptable aiming error in degrees
+     * @param ROM turret range of motion in degrees
+     * @param turretVectorToRobot the vector of the turret's position on the robot
+     */
+    public Turret(HardwareMap hardwareMap, String servoHardwareAddress, String encoderHardwareAddress, String beamBreakSensorHardwareAddress, double encoderTicksToRevOfTurret, double pConstant, double iConstant, double dConstant, double errorTolerance, double ROM, double homingPower, PositionedVector2D turretVectorToRobot) {
+        this.errorTolerance = errorTolerance;
+        this.turretROM = ROM;
+        turretServo = hardwareMap.get(Servo.class, servoHardwareAddress);
+        turretEncoder = hardwareMap.get(DcMotor.class, encoderHardwareAddress);
+        homingSensor = new BeamBreakSensor(beamBreakSensorHardwareAddress, hardwareMap, true);
+        turretEncoder.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        turretEncoder.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        servoPidController = new PIDController(pConstant, iConstant, dConstant, new ElapsedTime(),false);
+        currentAngle = 0;
+        HOMING_DIRECTION = homingPower;
+        this.turretVectorToRobot = turretVectorToRobot;
+    }
     /**
      * Sets whether the turret is disabled and cancels homing.
      *
@@ -157,6 +180,18 @@ public class Turret implements Subsystem {
     /** Requests homing on subsequent enabled updates. */
     public void startHoming(){
         isHoming = true;
+    }
+
+    /**
+     *
+     * @param targetPos (inches) the pos in field coordinates to aim at
+     * @param robotPosition position of the robot in field coordinates
+     */
+    public void aimToward(Pos2D targetPos, Pos2D robotPosition){
+        turretVectorToRobot.resetToOriginalVector();
+        turretVectorToRobot.setTranslationTo(robotPosition.x, robotPosition.y);
+        turretVectorToRobot.setRotationTo(robotPosition.angle);
+        setTurretAngle(turretVectorToRobot.getEndpointAngleToPosition(targetPos));
     }
     /**
      * Converts PID output from the range -1 to 1 to a servo position.

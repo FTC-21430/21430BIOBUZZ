@@ -27,7 +27,8 @@ public abstract class SWEEPRoute extends LinearOpMode {
      * The route should be defined using the PathBuilder class and assigned to the 'path' variable.
      */
     public void defineRoute() {
-        robot = null;
+        robot = new SWEEPRobot() {
+        };
         sequence = null;
     }
 }

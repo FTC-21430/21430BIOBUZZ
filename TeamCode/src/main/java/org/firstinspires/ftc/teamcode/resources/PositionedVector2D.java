@@ -12,6 +12,7 @@ import com.broombots.sweep.Classes.Pos2D;
 public class PositionedVector2D {
     private double magnitude;
     private final Pos2D POS2D;
+    private final Pos2D ORIGINAL_POS2D;
 
     /**
      * Creates a vector with the given magnitude and starting position.
@@ -23,6 +24,7 @@ public class PositionedVector2D {
     public PositionedVector2D(double magnitude, Pos2D pos2D){
         this.magnitude = magnitude;
         this.POS2D = pos2D;
+        this.ORIGINAL_POS2D = pos2D;
     }
 
     /** @return vector magnitude in inches */
@@ -56,7 +58,28 @@ public class PositionedVector2D {
      */
     public void setRotationTo(double degrees){
         if (Double.isNaN(degrees) || Double.isInfinite(degrees)) throw new IllegalArgumentException("Invalid degrees");
-        POS2D.angle = degrees;
+        POS2D.angle = ORIGINAL_POS2D.angle + degrees;
+    }
+
+    /**
+     * translates the vector by an amount with respect to the starting position
+     * @param x
+     * @param y
+     */
+    public void setTranslationTo(double x, double y){
+        if (Double.isNaN(x) || Double.isInfinite(x)) throw new IllegalArgumentException("Invalid Double X");
+        if (Double.isNaN(y) || Double.isInfinite(y)) throw new IllegalArgumentException("Invalid Double Y");
+        POS2D.x = ORIGINAL_POS2D.x + x;
+        POS2D.y = ORIGINAL_POS2D.y + y;
+    }
+
+    /**
+     * resets the vector to the original vector
+     */
+    public void resetToOriginalVector(){
+        POS2D.x = ORIGINAL_POS2D.x;
+        POS2D.y = ORIGINAL_POS2D.y;
+        POS2D.angle = ORIGINAL_POS2D.angle;
     }
 
     /**

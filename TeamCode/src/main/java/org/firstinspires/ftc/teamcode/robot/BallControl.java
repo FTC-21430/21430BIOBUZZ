@@ -5,17 +5,17 @@ import com.broombots.sweep.Classes.Subsystem;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import static com.broombots.sweep.Classes.Robot.Alliance;
+import static org.firstinspires.ftc.teamcode.robot.ShootingControl.ShootingMode;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.resources.ElementCounting;
 
 /** Coordinates ball handling and delegates shooting commands to {@link ShootingControl}. */
 public class BallControl implements Subsystem {
-    private ElementCounting elementCounting;
-    private ShootingControl shootingControl;
+    private ElementCounting elementCounting; // counts elements entering the robot
+    private ShootingControl shootingControl; // controls both turrets and ensures they are aiming correctly
     // intake
     // transfer
-    // ball counter system
     /**
      * Creates the shooting controller for the ball-handling subsystem.
      *
@@ -34,16 +34,13 @@ public class BallControl implements Subsystem {
      *
      * @param mode desired shooting mode
      */
-    public void setShootingMode(ShootingControl.ShootingMode mode){
+    public void setShootingMode(ShootingMode mode){
         shootingControl.setShootingMode(mode);
     }
     @Override
     public void update() {
         shootingControl.update();
-        if (elementCounting.isEjecting()) {
-            eject();
-            elementCounting.stopEjecting();
-        }
+
     }
     @Override
     public void setDisabled(boolean disable) {
@@ -53,29 +50,43 @@ public class BallControl implements Subsystem {
      * Passes an aiming target to the shooting controller.
      *
      * @param pos target position
-     * @param height target height
      */
-    public void setTargetAimPoint(Pos2D pos, double height){
-        shootingControl.setAimPosition(pos,height);
+    public void setTargetAimPoint(Pos2D pos){
+        shootingControl.setAimPosition(pos);
     }
     /** Initialization of the ball-handling components. and set launchers to their starting position, calibrate turret encoders */
     public void initialize() {
         // initialize intake, transfer, and ball counter systems
     }
+
     /**
-     * Returns the placeholder ball count until the counter is implemented.
-     *
-     * @return zero
+     * manually set the number of elements that the robot has
+     * @param count
+     */
+    public void setBallCount(int count){
+        elementCounting.setElementCount(count);
+    }
+
+    /**.
+     * @return the current ball count from the ball counter system
      */
     public int getBallCount() {
-        // return the current ball count from the ball counter system
-        return 0; // placeholder
+        return elementCounting.getElementCount();
     }
-    private void checkForOpposingAllianceNectar() {
-        // logic to check for opposing alliance balls in the intake or transfer system
+
+    /**
+     * logic to check for opposing alliance balls in the intake or transfer system
+     *
+     */
+     private void checkForOpposingAllianceNectar() {
+        if (elementCounting.isEjecting()) {
+            eject();
+            elementCounting.stopEjecting();
+        }
     }
     public void eject() {
 //        intake.eject();
 //        while(intake.isEjecting){}
+        // implement when intake exists - BLOCKED //TODO make intake - git issue 11 https://github.com/FTC-21430/21430BIOBUZZ/issues/11
     }
 }
