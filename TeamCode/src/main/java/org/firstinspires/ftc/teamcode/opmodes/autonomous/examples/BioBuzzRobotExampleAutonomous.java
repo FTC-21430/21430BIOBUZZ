@@ -1,18 +1,20 @@
-package org.firstinspires.ftc.teamcode.opmodes.autonomous;
+package org.firstinspires.ftc.teamcode.opmodes.autonomous.examples;
 
 import com.broombots.sweep.Builder.SequenceBuilder;
+import com.broombots.sweep.Classes.Robot;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 
+import org.firstinspires.ftc.teamcode.opmodes.autonomous.resources.SWEEPRoute;
 import org.firstinspires.ftc.teamcode.robot.BioBuzzRobot;
 import org.firstinspires.ftc.teamcode.robot.BioBuzzRobotMovementParameters;
 
 @Disabled
 @Autonomous (group = "example")
-public class BioBuzzRobotExampleAutonomous extends SWEEPRoute{
+public class BioBuzzRobotExampleAutonomous extends SWEEPRoute {
     @Override
     public void defineRoute() {
-        BioBuzzRobot robot = new BioBuzzRobot(hardwareMap, telemetry);
+        BioBuzzRobot robot = new BioBuzzRobot(hardwareMap, telemetry, Robot.Alliance.RED);
         super.robot = robot; // override the SWEEP target robot
         sequence = new SequenceBuilder(new BioBuzzRobotMovementParameters())
                 .start(0, 0, 0) // All paths must have a start point as the first
@@ -20,6 +22,7 @@ public class BioBuzzRobotExampleAutonomous extends SWEEPRoute{
                 .splineToAngle(20, 20, 90, 0.5) // robot will move in a spline path toward end point from wherever the last point was, robot heading will follow the curve of the path and end at the specified angle
                 .addBreak() // adds a break in the path, robot will slow down and stop at the point, but immediately continue to the next point in the path
                 .addAction(robot.exampleAction()) // adds an action to be executed at the current point in the path
+                //.addAction(robot.flywheelAction(this,2,20))
                 .waitAt(2) // robot will wait at the current point for the specified duration (in seconds)
                 .end(60, 60, 270) // robot will move to the end point with the specified coordinates and heading
                 .build(); // finalizes the path and returns a Path object
