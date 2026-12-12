@@ -56,6 +56,9 @@ class MockitoAgentArgumentProvider implements CommandLineArgumentProvider {
 
 android {
     namespace = 'org.firstinspires.ftc.teamcode'
+    testOptions {
+        unitTests.includeAndroidResources = true
+    }
     packagingOptions {
         jniLibs {
             pickFirsts += ['**/*.so']
