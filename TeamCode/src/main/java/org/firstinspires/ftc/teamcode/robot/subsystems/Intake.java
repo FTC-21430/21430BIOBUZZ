@@ -29,6 +29,7 @@ public class Intake implements Subsystem {
             return;
         }
         if(runtime.seconds()>intakeTime && restartQueued) {
+            restartQueued = false;
             goForward();
         }
     }
@@ -42,7 +43,7 @@ public class Intake implements Subsystem {
         intake.setPower(motorPower);
         restartQueued = false;
     }
-    
+
     //Runs the intake backward at a constant speed
     public void goBackward() throws InterruptedException {
         motorPower = -constantIntakeSpeed;
