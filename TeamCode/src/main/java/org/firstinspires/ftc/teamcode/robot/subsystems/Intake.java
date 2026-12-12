@@ -17,7 +17,7 @@ public class Intake implements Subsystem {
     //This sets the time value for the intake so it runs for 3 seconds\
     private ElapsedTime runtime = null;
     private double intakeTime = 0;
-    private boolean restartQueued = true;
+    private boolean restartQueued = false;
     public Intake(HardwareMap hardwareMap, Telemetry telemetry, ElapsedTime runtime){
         this.telemetry = telemetry;
         this.intake = (hardwareMap.get(DcMotorEx.class,"intakeMotor"));
@@ -29,7 +29,7 @@ public class Intake implements Subsystem {
             return;
         }
         if(runtime.seconds()>intakeTime && restartQueued) {
-            stopIntake();
+            goForward();
         }
     }
     @Override
@@ -42,18 +42,7 @@ public class Intake implements Subsystem {
         intake.setPower(motorPower);
         restartQueued = false;
     }
-
-    /**
-     * Runs instake for a set ammount of time
-     * @param seconds the ammount of time the intake runs
-     * @throws InterruptedException
-     */
-    public void goForwardFor(double seconds) throws InterruptedException {
-        motorPower = constantIntakeSpeed;
-        intake.setPower(motorPower);
-        intakeTime = seconds;
-        restartQueued = true;
-    }
+    
     //Runs the intake backward at a constant speed
     public void goBackward() throws InterruptedException {
         motorPower = -constantIntakeSpeed;
@@ -68,6 +57,7 @@ public class Intake implements Subsystem {
     public void goBackwardFor(double seconds) throws InterruptedException {
         motorPower = -constantIntakeSpeed;
         intake.setPower(motorPower);
+        runtime.reset();
         intakeTime = seconds;
         restartQueued = true;
     }
