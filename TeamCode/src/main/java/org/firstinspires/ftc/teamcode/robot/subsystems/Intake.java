@@ -14,7 +14,6 @@ public class Intake implements Subsystem {
     //Current power of the intake motor
     private double motorPower = 0;
     //This sets the time value for the intake so it runs for 3 seconds
-    private long time = 3;
     public Intake(HardwareMap hardwareMap, Telemetry telemetry){
         this.telemetry = telemetry;
         this.intake = (hardwareMap.get(DcMotorEx.class,"intakeMotor"));
@@ -29,13 +28,23 @@ public class Intake implements Subsystem {
     public void goForward() throws InterruptedException {
         motorPower = constantIntakeSpeed;
         intake.setPower(motorPower);
+    }
+    public void goForwardFor(long time) throws InterruptedException {
+        motorPower = constantIntakeSpeed;
+        intake.setPower(motorPower);
         intake.wait(time);
+        stopIntake();
     }
     //Runs the intake backward at a constant speed
     public void goBackward() throws InterruptedException {
         motorPower = -constantIntakeSpeed;
         intake.setPower(motorPower);
+    }
+    public void goBackwardFor(long time) throws InterruptedException {
+        motorPower = -constantIntakeSpeed;
+        intake.setPower(motorPower);
         intake.wait(time);
+        stopIntake();
     }
     //Is used to stop the intake
     public void stopIntake(){

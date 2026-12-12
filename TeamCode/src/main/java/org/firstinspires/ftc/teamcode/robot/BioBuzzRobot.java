@@ -24,7 +24,7 @@ public class BioBuzzRobot extends SWEEPRobot {
     Drivetrain drivetrain;
     BallControl ballControl;
     TransferSystem transferSystem;
-    localizaiton location;
+    Localization location;
 
     ColorSensor colorSensor;
 
