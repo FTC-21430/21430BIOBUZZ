@@ -60,7 +60,7 @@ public class BioBuzzRobot extends SWEEPRobot {
      * This method is called once when the robot is initialized.
      */
     public void initialize() {
-        ballControl.initialize(); // turret homing sequence and other init calibrations for ball systems
+//        ballControl.initialize(); // turret homing sequence and other init calibrations for ball systems
         drivetrain.enableFieldCentricDriving(false);
         hiveAprilTagsPortal.initProcessor();
     }
@@ -103,6 +103,7 @@ public class BioBuzzRobot extends SWEEPRobot {
     }
     public BallControl getBallControl() {
         return ballControl;
+    }
     public HiveAprilTagsPortal getHiveAprilTagsPortal() {
         return hiveAprilTagsPortal;
     }

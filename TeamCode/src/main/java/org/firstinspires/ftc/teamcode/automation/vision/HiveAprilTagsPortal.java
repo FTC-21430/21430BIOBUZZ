@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.automation.vision;
 
 import com.broombots.sweep.Classes.LocalizationPacket;
+import com.broombots.sweep.Classes.Robot;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.matrices.OpenGLMatrix;
@@ -134,7 +135,7 @@ public class HiveAprilTagsPortal {
         ArrayList<AprilTagDetection> detections = aprilTagProcessor.getDetections();
         for (AprilTagDetection detection : detections){
             if (detection instanceof AprilTagClusterDetection){
-                hiveCellDetections.add(new HiveCellDetection((AprilTagClusterDetection) detection, cameraToTurretAtZeroTransformation, turretToRobotTransformation, acquisitionTime));
+                hiveCellDetections.add(new HiveCellDetection((AprilTagClusterDetection) detection, cameraToTurretAtZeroTransformation, turretToRobotTransformation, acquisitionTime, Robot.Alliance.RED));
             }
         }
         if (hiveCellDetections.isEmpty()){
@@ -155,6 +156,7 @@ public class HiveAprilTagsPortal {
                 telemetry.addLine(String.format("xyz %.2f, %.2f, %.2f", detection.getRawPose().x, detection.getRawPose().y, detection.getRawPose().z));
                 Orientation rawOrientation = Orientation.getOrientation(detection.getRawPose().R, AxesReference.INTRINSIC, AxesOrder.XYZ, AngleUnit.DEGREES);
                 telemetry.addLine(String.format("pyr (degrees): %.2f, %.2f, %.2f", rawOrientation.firstAngle, rawOrientation.secondAngle, rawOrientation.thirdAngle));
+                telemetry.addData("Cell Facing Up", detection.isFacingUp());
             }
             poses.add(detection.getFieldPose(turretAngle));
             hivePositions.add(detection.getHivePosition());

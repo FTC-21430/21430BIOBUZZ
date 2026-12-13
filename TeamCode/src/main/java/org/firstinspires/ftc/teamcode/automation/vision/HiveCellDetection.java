@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.automation.vision;
 
+import com.broombots.sweep.Classes.Robot;
+
 import org.firstinspires.ftc.robotcore.external.matrices.OpenGLMatrix;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
@@ -37,6 +39,7 @@ public class HiveCellDetection {
     private final OpenGLMatrix turretToRobotTransformation;
     private final long acquisitionTime; // nanoseconds, when was this data collected during runtime?
     private Pose3D hivePosition;
+    private Robot.Alliance alliance;
 
     /**
      * Constructor for one instance of a Hive cell detection
@@ -46,7 +49,7 @@ public class HiveCellDetection {
      * @param turretToRobotTransformation where is the pivot of the turret to the camera? NOTE: must be the same pivot point as the previous transformer.
      * @param acquisitionTime time (nanoseconds) when this sample was collected.
      */
-    public HiveCellDetection(AprilTagClusterDetection clusterDetection, OpenGLMatrix cameraToTurretAtZeroTransformation, OpenGLMatrix turretToRobotTransformation, long acquisitionTime){
+    public HiveCellDetection(AprilTagClusterDetection clusterDetection, OpenGLMatrix cameraToTurretAtZeroTransformation, OpenGLMatrix turretToRobotTransformation, long acquisitionTime, Robot.Alliance alliance){
         this.clusterDetection = clusterDetection;
         this.cameraToTurretZeroTransformation = cameraToTurretAtZeroTransformation;
         this.turretToRobotTransformation = turretToRobotTransformation;
@@ -142,6 +145,9 @@ public class HiveCellDetection {
     public boolean isTipping(){
         return hivePosition.getOrientation().getPitch() < 30-TIPPING_THRESHOLD && hivePosition.getOrientation().getPitch() > -30+TIPPING_THRESHOLD;
     }
+    public boolean isUp(){
+        return hivePosition.getOrientation().getPitch() < 30-TIPPING_THRESHOLD && hivePosition.getOrientation().getPitch() > -30+TIPPING_THRESHOLD;
+    }
 
     /**
      * Get which cell this is
@@ -184,6 +190,10 @@ public class HiveCellDetection {
      */
     public long getAcquisitionTimeNanoSeconds() {
         return acquisitionTime;
+    }
+
+    public boolean isFacingUp(){
+        return (Math.abs(clusterDetection.ftcPose.roll) <= 90) && Math.abs(clusterDetection.ftcPose.pitch-10) < 25;
     }
 }
 

@@ -38,7 +38,7 @@ public class AprilTagCameraConfiguration extends CameraConfiguration{
     public static double robotToTurretPosX = 0.0;
     public static double robotToTurretPosY = -2.0;
     public static double robotToTurretPosZ = 10.5;
-    public static double turretToCameraOrientationPitch = 55.0;
+    public static double turretToCameraOrientationPitch = 42.0;
     public static double turretToCameraOrientationYaw = 0.0; // yaw will be updated from the subsystem during runtime
     public static double turretToCameraOrientationRoll = 0.0;
     public Pose3D cameraToTurretZero = new Pose3D(new Position(DistanceUnit.INCH, turretToCameraPosX, turretToCameraPosY, turretToCameraPosZ, 0), new YawPitchRollAngles(AngleUnit.DEGREES, turretToCameraOrientationYaw, turretToCameraOrientationPitch, turretToCameraOrientationRoll, 0));
