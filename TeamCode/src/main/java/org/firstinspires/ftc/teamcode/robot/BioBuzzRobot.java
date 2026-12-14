@@ -21,6 +21,13 @@ public class BioBuzzRobot extends SWEEPRobot {
     // Robot subsystems
     Drivetrain drivetrain;
     BallControl ballControl;
+    TransferSystem transferSystem;
+    Localization location;
+
+    ColorSensor colorSensor;
+
+    private final double X_ODOMETRY_POD_OFFSET = 0.0;
+    private final double Y_ODOMETRY_POD_OFFSET = 0.0;
 
     private final double X_ODOMETRY_POD_OFFSET = -2.705;
     private final double Y_ODOMETRY_POD_OFFSET = -4.682;
