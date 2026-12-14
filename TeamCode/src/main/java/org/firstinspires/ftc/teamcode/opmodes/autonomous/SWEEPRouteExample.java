@@ -1,7 +1,6 @@
 package org.firstinspires.ftc.teamcode.opmodes.autonomous;
 
 import com.broombots.sweep.Builder.SequenceBuilder;
-import com.broombots.sweep.Classes.Pos2D;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 
@@ -10,7 +9,7 @@ import org.firstinspires.ftc.teamcode.robot.BioBuzzRobotMovementParameters;
 
 //@Disabled
 @Autonomous (group = "example")
-public class SWEEPRobotExample extends SWEEPRoute{
+public class SWEEPRouteExample extends SWEEPRoute {
     @Override
     public void defineRoute() {
         BioBuzzRobot robot = new BioBuzzRobot(hardwareMap, telemetry);

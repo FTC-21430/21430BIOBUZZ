@@ -25,6 +25,8 @@ public class BioBuzzRobot extends SWEEPRobot {
     Drivetrain drivetrain;
     BallControl ballControl;
     TransferSystem transferSystem;
+    Localization location;
+
     ColorSensor colorSensor;
 
     private final double X_ODOMETRY_POD_OFFSET = -2.705;
@@ -43,7 +45,6 @@ public class BioBuzzRobot extends SWEEPRobot {
         super.telemetry = telemetry;
         super.localization = new GobildaPinpointModuleFirmware(hardwareMap, telemetry, X_ODOMETRY_POD_OFFSET, Y_ODOMETRY_POD_OFFSET, true);
         super.sequenceInterpreter = new SequenceInterpreter(new BioBuzzRobotMovementParameters());
-        //this.colorSensor = new ColorSensor(hardwareMap, "colorSensor");
         this.drivetrain = new Drivetrain(hardwareMap, telemetry, true);
         //this.ballControl = new BallControl(hardwareMap, telemetry, runtime, getAlliance());
         subsystems = new Subsystem[]{
