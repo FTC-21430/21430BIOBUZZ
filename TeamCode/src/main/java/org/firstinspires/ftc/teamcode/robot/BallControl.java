@@ -8,7 +8,7 @@ import static com.broombots.sweep.Classes.Robot.Alliance;
 import static org.firstinspires.ftc.teamcode.robot.ShootingControl.ShootingMode;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
-import org.firstinspires.ftc.teamcode.resources.ElementCounting;
+import org.firstinspires.ftc.teamcode.robot.subsystems.ElementCounting;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.robot.subsystems.TransferSystem;
 

@@ -1,10 +1,8 @@
-package org.firstinspires.ftc.teamcode.resources;
+package org.firstinspires.ftc.teamcode.robot.subsystems;
 
 import com.broombots.sweep.Classes.Robot;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
-import org.firstinspires.ftc.teamcode.robot.subsystems.BeamBreakSensor;
-import org.firstinspires.ftc.teamcode.robot.subsystems.ColorSensor;
 
 public class ElementCounting {
     private BeamBreakSensor beamBreakSensor;

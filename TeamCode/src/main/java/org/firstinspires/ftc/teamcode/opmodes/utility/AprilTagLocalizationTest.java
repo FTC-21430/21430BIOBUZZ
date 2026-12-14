@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.opmodes.utility;
 
 import com.broombots.sweep.Classes.LocalizationPacket;
+import com.broombots.sweep.Classes.Robot;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.Utility;
 
@@ -14,7 +15,7 @@ import java.util.ArrayList;
 public class AprilTagLocalizationTest extends LinearOpMode {
     @Override
     public void runOpMode() throws InterruptedException{
-        BioBuzzRobot robot = new BioBuzzRobot(hardwareMap,telemetry);
+        BioBuzzRobot robot = new BioBuzzRobot(hardwareMap, telemetry, Robot.Alliance.RED);
         robot.initialize();
         waitForStart();
         while(opModeIsActive()){

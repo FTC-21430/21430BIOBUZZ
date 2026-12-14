@@ -1,10 +1,7 @@
 package org.firstinspires.ftc.teamcode.robot;
 
 import com.acmerobotics.dashboard.config.Config;
-import static com.broombots.sweep.Classes.Robot.Alliance;
 
-import com.broombots.sweep.Classes.Localization;
-import com.broombots.sweep.Classes.LocalizationPacket;
 import com.broombots.sweep.Classes.Pos2D;
 import com.broombots.sweep.Classes.SWEEPRobot;
 import com.broombots.sweep.Classes.Subsystem;
@@ -12,15 +9,11 @@ import com.broombots.sweep.Movement.SequenceInterpreter;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-import org.ejml.All;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
-import org.firstinspires.ftc.teamcode.resources.ElementCounting;
 import org.firstinspires.ftc.teamcode.automation.vision.HiveAprilTagsPortal;
 import org.firstinspires.ftc.teamcode.robot.actions.ExampleAction;
-import org.firstinspires.ftc.teamcode.robot.subsystems.ColorSensor;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Drivetrain;
 import org.firstinspires.ftc.teamcode.robot.subsystems.GobildaPinpointModuleFirmware;
-import org.firstinspires.ftc.teamcode.robot.subsystems.TransferSystem;
 import org.firstinspires.ftc.teamcode.robot.tuning.AprilTagCameraConfiguration;
 
 @Config
@@ -45,9 +38,7 @@ public class BioBuzzRobot extends SWEEPRobot {
         super.telemetry = telemetry;
         super.localization = new GobildaPinpointModuleFirmware(hardwareMap, telemetry, X_ODOMETRY_POD_OFFSET, Y_ODOMETRY_POD_OFFSET, true);
         super.sequenceInterpreter = new SequenceInterpreter(new BioBuzzRobotMovementParameters());
-        //this.colorSensor = new ColorSensor(hardwareMap, "colorSensor");
-        this.drivetrain = new Drivetrain(hardwareMap, telemetry, true);
-        //this.ballControl = new BallControl(hardwareMap, telemetry, runtime, getAlliance());
+        this.ballControl = new BallControl(hardwareMap, telemetry, runtime, getAlliance());
         this.drivetrain = new Drivetrain(hardwareMap, telemetry, false);
         this.hiveAprilTagsPortal = new HiveAprilTagsPortal(telemetry, new AprilTagCameraConfiguration(hardwareMap));
         subsystems = new Subsystem[]{
@@ -71,7 +62,9 @@ public class BioBuzzRobot extends SWEEPRobot {
     public void teleopUpdate() {
         hiveAprilTagsPortal.updateProcess(0, runtime.seconds(), true);
         localization.update();
-        drivetrain.update();
+        for (Subsystem subsystem : subsystems){
+            subsystem.update();
+        }
         updateActions();
         telemetry.update();
        
@@ -81,12 +74,12 @@ public class BioBuzzRobot extends SWEEPRobot {
      * This method is called repeatedly during the autonomous period.
      */
     public void autonomousUpdate() {
-        updateActions();
         localization.update();
         Pos2D resultingPowers = new Pos2D(0,0,0);
         if (sequenceInterpreter.hasActiveSequence()){
             resultingPowers = sequenceInterpreter.update(localization.getLocalizationPacket());
         }
+        updateActions();
         telemetry.addData("power x", resultingPowers.x);
         telemetry.addData("power y", resultingPowers.y);
         telemetry.addData("power angle", resultingPowers.angle);
@@ -103,6 +96,7 @@ public class BioBuzzRobot extends SWEEPRobot {
     }
     public BallControl getBallControl() {
         return ballControl;
+    }
     public HiveAprilTagsPortal getHiveAprilTagsPortal() {
         return hiveAprilTagsPortal;
     }
@@ -117,12 +111,6 @@ public class BioBuzzRobot extends SWEEPRobot {
     public ExampleAction exampleAction(Pos2D position, double time, double range){
         return new ExampleAction(this, position, time, range, 0);
     }
-    /*
-    public SetFlywheelSpeedAction flywheelAction(Pos2D position, double time,double speed){
-        return new SetFlywheelSpeedAction(this, position,time,speed);
-    }
-     */
-
 
     /**
      * Simplified example action which used default parameters

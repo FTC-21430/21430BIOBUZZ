@@ -1,11 +1,11 @@
-package org.firstinspires.ftc.teamcode.robot.actions;
+package org.firstinspires.ftc.teamcode.robot.actions.experimental;
 
 import com.broombots.sweep.Classes.Pos2D;
 import com.broombots.sweep.Classes.SWEEPAction;
 
 import org.firstinspires.ftc.teamcode.robot.BioBuzzRobot;
 
-public class AutomatedFlowerScoringAction extends SWEEPAction {
+public class AutomatedFlowerCollectionAction extends SWEEPAction {
     /**
      * Creates an example action that triggers around a pos2D and can run for a set amount of time.
      * Used while running SWEEP Sequences
@@ -15,7 +15,7 @@ public class AutomatedFlowerScoringAction extends SWEEPAction {
      * @param range trigger radius in inches
      * @param waitTime time to wait before executing the action
      */
-    public AutomatedFlowerScoringAction(BioBuzzRobot robot, Pos2D pos2D, double time, double range, double waitTime){
+    public AutomatedFlowerCollectionAction(BioBuzzRobot robot, Pos2D pos2D, double time, double range, double waitTime){
         super(robot, pos2D, time, range, waitTime);
     }
 
@@ -23,7 +23,7 @@ public class AutomatedFlowerScoringAction extends SWEEPAction {
      * Standard Action, Triggers without condition, used in Teleop
      * @param robot the robot that the action will be triggered on
      */
-    public AutomatedFlowerScoringAction(BioBuzzRobot robot){
+    public AutomatedFlowerCollectionAction(BioBuzzRobot robot){
         super(robot);
     }
 
