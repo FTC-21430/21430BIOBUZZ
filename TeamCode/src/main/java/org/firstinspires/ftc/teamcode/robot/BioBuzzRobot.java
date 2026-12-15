@@ -8,6 +8,7 @@ import com.broombots.sweep.Classes.LocalizationPacket;
 import com.broombots.sweep.Classes.Pos2D;
 import com.broombots.sweep.Classes.SWEEPRobot;
 import com.broombots.sweep.Classes.Subsystem;
+import com.broombots.sweep.Movement.SequenceInterpreter;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
@@ -28,8 +29,8 @@ public class BioBuzzRobot extends SWEEPRobot {
 
     ColorSensor colorSensor;
 
-    private final double X_ODOMETRY_POD_OFFSET = 0.0;
-    private final double Y_ODOMETRY_POD_OFFSET = 0.0;
+    private final double X_ODOMETRY_POD_OFFSET = -2.705;
+    private final double Y_ODOMETRY_POD_OFFSET = -4.682;
 
 
     /**
@@ -41,10 +42,11 @@ public class BioBuzzRobot extends SWEEPRobot {
     //Will update numbers when testing for flywheel and nectar speeds that we need. Right now this works for Siphysius
     public BioBuzzRobot(HardwareMap hardwareMap, Telemetry telemetry){
         runtime = new ElapsedTime();
-        super.localization = new GobildaPinpointModuleFirmware(hardwareMap, telemetry, X_ODOMETRY_POD_OFFSET, Y_ODOMETRY_POD_OFFSET, false);
-        this.colorSensor = new ColorSensor(hardwareMap, "colorSensor");
-        this.drivetrain = new Drivetrain(hardwareMap, telemetry, false);
-        this.ballControl = new BallControl(hardwareMap, telemetry, runtime, getAlliance());
+        super.telemetry = telemetry;
+        super.localization = new GobildaPinpointModuleFirmware(hardwareMap, telemetry, X_ODOMETRY_POD_OFFSET, Y_ODOMETRY_POD_OFFSET, true);
+        super.sequenceInterpreter = new SequenceInterpreter(new BioBuzzRobotMovementParameters());
+        this.drivetrain = new Drivetrain(hardwareMap, telemetry, true);
+        //this.ballControl = new BallControl(hardwareMap, telemetry, runtime, getAlliance());
         subsystems = new Subsystem[]{
                 drivetrain,
                 ballControl
@@ -55,13 +57,13 @@ public class BioBuzzRobot extends SWEEPRobot {
      * This method is called once when the robot is initialized.
      */
     public void initialize() {
-        drivetrain.enableFieldCentricDriving(false);
     }
     /**
      * Updates the robot's subsystems and actions during teleop mode.
      * This method is called repeatedly during the teleop period.
      */
     public void teleopUpdate() {
+        localization.update();
         drivetrain.update();
         updateActions();
         telemetry.update();
@@ -71,8 +73,21 @@ public class BioBuzzRobot extends SWEEPRobot {
      * This method is called repeatedly during the autonomous period.
      */
     public void autonomousUpdate() {
-        drivetrain.update();
         updateActions();
+        localization.update();
+        Pos2D resultingPowers = new Pos2D(0,0,0);
+        if (sequenceInterpreter.hasActiveSequence()){
+            resultingPowers = sequenceInterpreter.update(localization.getLocalizationPacket());
+        }
+        telemetry.addData("power x", resultingPowers.x);
+        telemetry.addData("power y", resultingPowers.y);
+        telemetry.addData("power angle", resultingPowers.angle);
+        //noinspection SuspiciousNameCombination
+        drivetrain.updateMovementVector(resultingPowers.y, resultingPowers.x, resultingPowers.angle);
+        drivetrain.update();
+        //Other sweep logic
+        telemetry.update();
+
     }
     // Subsystem getters
     public Drivetrain getDrivetrain() {
