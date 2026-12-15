@@ -22,7 +22,9 @@ public class PollenTurretLauncher extends GenericTurretLauncher {
     public static double errorTolerance = 3.0; // degrees
     public static double turretROM = 420; //degrees of rotation for the turret
     public static double homingPower = -0.05;
-    static private final PositionedVector2D turretVector = new PositionedVector2D(1, new Pos2D(0,0,1));
+    static private final PositionedVector2D turretVector = new PositionedVector2D(6.913, new Pos2D(0,0,-140.18)); // Measurement taken from full robot assembly CAD Model 12/11/2026 at 11:11 pm
+    public static double turretZeroOffset = 30; // TODO find value
+    public static double turretZeroOffsetFromRobot = 180; // degrees from robot forward
     /**
      * Creates the pollen launcher using its configured hardware names.
      *
@@ -34,7 +36,7 @@ public class PollenTurretLauncher extends GenericTurretLauncher {
         super(
             new LauncherRamp(hardwareMap, "pollenLauncherRamp",servoROM,rampROM,minRampAngle),
             new Flywheel(hardwareMap, telemetry, runtime, "pollenFlywheel",true),
-            new Turret(hardwareMap, "pollenTurretServo", "pollenTurretEncoder","pollenTurretBeam",encoderTicksToRevOfTurret,turretP,turretI,turretD,errorTolerance,turretROM,homingPower,turretVector)
+            new Turret(hardwareMap, "pollenTurretServo", "pollenTurretEncoder","pollenTurretBeam",encoderTicksToRevOfTurret,turretP,turretI,turretD,errorTolerance,turretROM,homingPower,turretVector,turretZeroOffset, turretZeroOffsetFromRobot)
         );
     }
 }
