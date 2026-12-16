@@ -29,7 +29,6 @@ public class Flywheel implements Subsystem {
     private Telemetry telemetry = null;
     // Timer for elapsed time tracking
     private final ElapsedTime INTERVAL_MEASUREMENT_TIMER;
-    private final ElapsedTime DELTA_TIMER;
     private final ElapsedTime DETECTION_TIMEOUT_TIMER;
     // Target speed for the flywheel (rotations per minute)
     private double targetSpeed = 0.0;
@@ -66,7 +65,6 @@ public class Flywheel implements Subsystem {
     public Flywheel(HardwareMap hardwareMap, Telemetry telemetry, ElapsedTime runtime, String hardwareAddress,boolean flywheelDirectionForward, double motorControllerAffectOnAcceleration, double accelerationThreshold, double dropMeasurementInterval, double launchDetectionTimeout, double p, double i, double d, double f) {
         this.telemetry = telemetry;
         this.INTERVAL_MEASUREMENT_TIMER = runtime;
-        this.DELTA_TIMER = new ElapsedTime();
         this.DETECTION_TIMEOUT_TIMER = new ElapsedTime();
         this.accelerationThreshold = accelerationThreshold;
         this.dropMeasurementInterval = dropMeasurementInterval;
@@ -128,18 +126,17 @@ public class Flywheel implements Subsystem {
 
         double anticipatedAcceleration = calculateExpectedAcceleration(currentPowerOut);
         if (launching && DETECTION_TIMEOUT_TIMER.seconds() >= LAUNCH_DETECTION_TIMEOUT){
-            DELTA_TIMER.reset();
-            return;
+            // A drop that outlasts the timeout is treated as over; restart the window so stale samples don't re-trigger.
+            launching = false;
+            pastVelocities.clear();
+            DETECTION_TIMEOUT_TIMER.reset();
         }
         if (pastVelocities.size() < CALCULATION_DEPTH){
             launching = false;
         }else{
-            double initialVelocity = pastVelocities.get(0);
-            double finalVelocity = pastVelocities.get(pastVelocities.size()-1);
-
-            double acceleration = (finalVelocity - initialVelocity) / (dropMeasurementInterval * (pastVelocities.size()-1));
+            double acceleration = calculateWindowAcceleration();
             launching = acceleration - anticipatedAcceleration <= accelerationThreshold;
-            if (launching){
+            if (launching && !wasLaunching){
                 DETECTION_TIMEOUT_TIMER.reset();
             }
         }
@@ -265,10 +262,27 @@ public class Flywheel implements Subsystem {
      * @return the expected acceleration (RPM/s)
      */
     private double calculateExpectedAcceleration(double motorPower) {
-        double deltaTime = DELTA_TIMER.seconds();
-        DELTA_TIMER.reset();
         // subtract holding power
         motorPower -= f;
-        return motorPower * MOTOR_CONTROLLER_POWER_AFFECT_ON_ACCELERATION / deltaTime;
+        return motorPower * MOTOR_CONTROLLER_POWER_AFFECT_ON_ACCELERATION;
+    }
+
+    /**
+     * Least-squares slope of the velocity history, so every sample contributes and endpoint noise is averaged out.
+     * @return acceleration (RPM/s) across the window; requires at least two samples
+     */
+    private double calculateWindowAcceleration(){
+        int n = pastVelocities.size();
+        double meanIndex = (n - 1) / 2.0;
+        double meanVelocity = getListAverage(pastVelocities);
+        double covariance = 0;
+        double indexVariance = 0;
+        for (int k = 0; k < n; k++){
+            double indexOffset = k - meanIndex;
+            covariance += indexOffset * (pastVelocities.get(k) - meanVelocity);
+            indexVariance += indexOffset * indexOffset;
+        }
+        double slopePerSample = covariance / indexVariance;
+        return slopePerSample / dropMeasurementInterval;
     }
 }

@@ -29,6 +29,10 @@ public class PollenTurretLauncher extends GenericTurretLauncher {
     public static double flywheelAccelerationThreshold = -30; // RPM/S
     public static double flywheelLaunchDetectionTimeout = 1.0; // Seconds a detected drop can last before it is cleared
     public static double flywheelMotorAffectOnAcceleration = 200; //RPM/s // TODO: tune values
+    public static double flywheelPConstant = 70;
+    public static double flywheelIConstant = 65;
+    public static double flywheelDConstant = 45;
+    public static double flywheelFConstant = 0;
     /**
      * Creates the pollen launcher using its configured hardware names.
      *
@@ -39,7 +43,7 @@ public class PollenTurretLauncher extends GenericTurretLauncher {
     public PollenTurretLauncher(HardwareMap hardwareMap, Telemetry telemetry, ElapsedTime runtime) {
         super(
             new LauncherRamp(hardwareMap, "pollenLauncherRamp",servoROM,rampROM,minRampAngle),
-            new Flywheel(hardwareMap, telemetry, runtime, "pollenFlywheel",true,flywheelMotorAffectOnAcceleration, flywheelAccelerationThreshold, flywheelDropMeasurementInterval, flywheelLaunchDetectionTimeout, 0, 0, 0, 0),
+            new Flywheel(hardwareMap, telemetry, runtime, "pollenFlywheel",true,flywheelMotorAffectOnAcceleration, flywheelAccelerationThreshold, flywheelDropMeasurementInterval, flywheelLaunchDetectionTimeout, 70, 65, 45, 0),
             new Turret(hardwareMap, "pollenTurretServo", "pollenTurretEncoder","pollenTurretBeam",encoderTicksToRevOfTurret,turretP,turretI,turretD,errorTolerance,turretROM,homingPower,turretVector,turretZeroOffset, turretZeroOffsetFromRobot)
         );
     }
