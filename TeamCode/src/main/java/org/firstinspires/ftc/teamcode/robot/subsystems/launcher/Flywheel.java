@@ -14,6 +14,8 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
+import java.util.ArrayList;
+
 /**
  * Flywheel subsystem for controlling a shooter or similar mechanism.
  * Handles PIDF configuration and velocity control using a DcMotorEx.
@@ -26,7 +28,9 @@ public class Flywheel implements Subsystem {
     // Telemetry for reporting data to the driver station
     private Telemetry telemetry = null;
     // Timer for elapsed time tracking
-    private ElapsedTime runtime = null;
+    private final ElapsedTime INTERVAL_MEASUREMENT_TIMER;
+    private final ElapsedTime DELTA_TIMER;
+    private final ElapsedTime DETECTION_TIMEOUT_TIMER;
     // Target speed for the flywheel (rotations per minute)
     private double targetSpeed = 0.0;
     // Current speed of the flywheel (rotations per minute)
@@ -35,12 +39,23 @@ public class Flywheel implements Subsystem {
     private DcMotorEx flywheel;
     // Acceptable error threshold for speed (rotations per minute)
     private double accuracyThreshold;
-    private int p= 0;
-    private int i = 0;
-    private int d= 0;
-    private int f = 0;
+    private double p= 0;
+    private double i = 0;
+    private double d= 0;
+    private double f = 0;
     private boolean isDisabled = false;
     private boolean flywheelDirectionForward = true;
+
+    // Launch Detection Attributes
+    private ArrayList<Double> pastVelocities = new ArrayList<>();
+    private ArrayList<Double> currentInterval = new ArrayList<>();
+    private final double dropMeasurementInterval; // Seconds
+    private final double accelerationThreshold; // RPM/S
+    private final int CALCULATION_DEPTH = 8;
+    private boolean launching = false;
+    private boolean wasLaunching = false;
+    private final double MOTOR_CONTROLLER_POWER_AFFECT_ON_ACCELERATION; // Motor power to RPM per second
+    private final double LAUNCH_DETECTION_TIMEOUT;
 
     /**
      * Constructs a Flywheel instance and configures the motor and PIDF coefficients.
@@ -48,9 +63,19 @@ public class Flywheel implements Subsystem {
      * @param telemetry Telemetry for reporting data
      * @param runtime ElapsedTime instance for timing
      */
-    public Flywheel(HardwareMap hardwareMap, Telemetry telemetry, ElapsedTime runtime, String hardwareAddress,boolean flywheelDirectionForward) {
+    public Flywheel(HardwareMap hardwareMap, Telemetry telemetry, ElapsedTime runtime, String hardwareAddress,boolean flywheelDirectionForward, double motorControllerAffectOnAcceleration, double accelerationThreshold, double dropMeasurementInterval, double launchDetectionTimeout, double p, double i, double d, double f) {
         this.telemetry = telemetry;
-        this.runtime = runtime;
+        this.INTERVAL_MEASUREMENT_TIMER = runtime;
+        this.DELTA_TIMER = new ElapsedTime();
+        this.DETECTION_TIMEOUT_TIMER = new ElapsedTime();
+        this.accelerationThreshold = accelerationThreshold;
+        this.dropMeasurementInterval = dropMeasurementInterval;
+        this.MOTOR_CONTROLLER_POWER_AFFECT_ON_ACCELERATION = motorControllerAffectOnAcceleration;
+        this.LAUNCH_DETECTION_TIMEOUT = launchDetectionTimeout;
+        this.p = p;
+        this.i = i;
+        this.d = d;
+        this.f = f;
         //inatlize flywheel motor
         if (flywheelDirectionForward){
             flywheel = hardwareMap.get(DcMotorEx.class, hardwareAddress);
@@ -58,14 +83,14 @@ public class Flywheel implements Subsystem {
             flywheel.setMotorEnable();
             flywheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
             flywheel.setDirection(DcMotorSimple.Direction.FORWARD);
-            flywheel.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(p, i, d, 0));
+            flywheel.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(p, i, d, f));
         }else {
             flywheel = hardwareMap.get(DcMotorEx.class, hardwareAddress);
             flywheel.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
             flywheel.setMotorEnable();
             flywheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
             flywheel.setDirection(DcMotorSimple.Direction.REVERSE);
-            flywheel.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(p, i, d, 0));
+            flywheel.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(p, i, d, f));
         }
     }
 
@@ -80,15 +105,46 @@ public class Flywheel implements Subsystem {
     }
 
     /**
-     * Sets the velocity for the target speed which is 0
+     * Updates velocity and launch detection logic
      */
 
     @Override
     public void update(){
         flywheel.setVelocity(targetSpeed);
         currentSpeed = flywheel.getVelocity();
+        double currentPowerOut = flywheel.getPower();
+        // element launch detection logic
+        wasLaunching = launching;
 
-    }
+        currentInterval.add(currentSpeed);
+        if (INTERVAL_MEASUREMENT_TIMER.seconds() >= dropMeasurementInterval){
+            pastVelocities.add(getListAverage(currentInterval));
+            currentInterval.clear();
+            INTERVAL_MEASUREMENT_TIMER.reset();
+        }
+        while (pastVelocities.size() > CALCULATION_DEPTH){
+            pastVelocities.remove(pastVelocities.get(0));
+        }
+
+        double anticipatedAcceleration = calculateExpectedAcceleration(currentPowerOut);
+        if (launching && DETECTION_TIMEOUT_TIMER.seconds() >= LAUNCH_DETECTION_TIMEOUT){
+            DELTA_TIMER.reset();
+            return;
+        }
+        if (pastVelocities.size() < CALCULATION_DEPTH){
+            launching = false;
+        }else{
+            double initialVelocity = pastVelocities.get(0);
+            double finalVelocity = pastVelocities.get(pastVelocities.size()-1);
+
+            double acceleration = (finalVelocity - initialVelocity) / (dropMeasurementInterval * (pastVelocities.size()-1));
+            launching = acceleration - anticipatedAcceleration <= accelerationThreshold;
+            if (launching){
+                DETECTION_TIMEOUT_TIMER.reset();
+            }
+        }
+      }
+
 
     /**
      * Sets the accuracy threshold for determining if the flywheel is at speed.
@@ -120,14 +176,9 @@ public class Flywheel implements Subsystem {
      * @param rotationsPerMinute Target speed in rotations per minute
      */
     public void setTargetSpeed(double rotationsPerMinute){
-        //This is the convesation factor for angular rate so you can change it from rotations per minute into encoder ticks per minute
+        //This is the conversion factor for angular rate so you can change it from rotations per minute into encoder ticks per minute
         targetSpeed = 28*rotationsPerMinute*60;
     }
-
-    /**
-     * Updates the flywheel's speed control and records the current speed.
-     */
-
 
     /**
      * This just sets the different PIDF coefficients
@@ -153,19 +204,71 @@ public class Flywheel implements Subsystem {
      */
     public void postTelemetry(){
         telemetry.addLine("----Flywheel Data");
-        telemetry.addData("FLYWHELLvelocity", currentSpeed);
+        telemetry.addData("Flywheel velocity", currentSpeed);
+    }
+
+    /**
+     * an unexpected drop in velocity started
+     * @return true if there was a perceived launch
+     */
+    public boolean launchedElement(){
+        return launching && !wasLaunching;
+    }
+
+    /**
+     * An unexpected drop in velocity is happening
+     * @return true if actively launching
+     */
+    public boolean launchingElement(){
+        return launching;
+    }
+
+    /**
+     * An unexpected drop in velocity just finished
+     * @return true if just completed
+     */
+    public boolean wasLaunchingElement(){
+        return !launching && wasLaunching;
     }
     //The next 4 get what the PID values are and then tells you what they are
-    public int getP() {
+    public double getP() {
         return p;
     }
-    public int getI(){
+    public double getI(){
         return i;
     }
-    public int getD(){
+    public double getD(){
         return d;
     }
-    public int getF(){
+    public double getF(){
         return f;
+    }
+
+    /**
+     * Calculates the average of an array list of doubles
+     * @param list the list of doubles
+     * @return the average value
+     */
+    private double getListAverage(ArrayList<Double> list){
+        if (list.isEmpty()) return 0.0;
+        double sum = 0;
+        for (double measurement : list) {
+            sum += measurement;
+        }
+        return sum / list.size();
+    }
+
+    /**
+     * Calculates the approximate expected value for the change in RPM
+     * Used for Launch Detection calculations, ensuring that false positives from expected acceleration are disregarded
+     * @param motorPower current output from PIDF controller
+     * @return the expected acceleration (RPM/s)
+     */
+    private double calculateExpectedAcceleration(double motorPower) {
+        double deltaTime = DELTA_TIMER.seconds();
+        DELTA_TIMER.reset();
+        // subtract holding power
+        motorPower -= f;
+        return motorPower * MOTOR_CONTROLLER_POWER_AFFECT_ON_ACCELERATION / deltaTime;
     }
 }

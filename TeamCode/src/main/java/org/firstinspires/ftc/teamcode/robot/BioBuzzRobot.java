@@ -27,6 +27,7 @@ public class BioBuzzRobot extends SWEEPRobot {
     Localization location;
 
     ColorSensor colorSensor;
+    public BulkHubRead bulkHubRead;
 
     private final double X_ODOMETRY_POD_OFFSET = 0.0;
     private final double Y_ODOMETRY_POD_OFFSET = 0.0;
@@ -45,6 +46,7 @@ public class BioBuzzRobot extends SWEEPRobot {
         this.colorSensor = new ColorSensor(hardwareMap, "colorSensor");
         this.drivetrain = new Drivetrain(hardwareMap, telemetry, false);
         this.ballControl = new BallControl(hardwareMap, telemetry, runtime, getAlliance());
+        this.bulkHubRead = new BulkHubRead(hardwareMap);
         subsystems = new Subsystem[]{
                 drivetrain,
                 ballControl
@@ -56,7 +58,17 @@ public class BioBuzzRobot extends SWEEPRobot {
      */
     public void initialize() {
         drivetrain.enableFieldCentricDriving(false);
+        bulkHubRead.bulkReadingEnabled(false);
     }
+    /**
+     * Initializes the robot's subsystems and sets up any necessary configurations.
+     * This method is called once when the robot is initialized.
+     */
+    public void initialize(boolean bulkReadingEnabled) {
+        drivetrain.enableFieldCentricDriving(false);
+        bulkHubRead.bulkReadingEnabled(bulkReadingEnabled);
+    }
+
     /**
      * Updates the robot's subsystems and actions during teleop mode.
      * This method is called repeatedly during the teleop period.
@@ -65,6 +77,7 @@ public class BioBuzzRobot extends SWEEPRobot {
         drivetrain.update();
         updateActions();
         telemetry.update();
+        bulkHubRead.clearCache();
     }
     /**
      * Updates the robot's subsystems and actions during autonomous mode.
@@ -73,6 +86,7 @@ public class BioBuzzRobot extends SWEEPRobot {
     public void autonomousUpdate() {
         drivetrain.update();
         updateActions();
+        bulkHubRead.clearCache();
     }
     // Subsystem getters
     public Drivetrain getDrivetrain() {
