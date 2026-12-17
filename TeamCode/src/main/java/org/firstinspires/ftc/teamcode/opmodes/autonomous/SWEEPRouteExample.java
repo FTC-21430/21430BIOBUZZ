@@ -1,9 +1,11 @@
 package org.firstinspires.ftc.teamcode.opmodes.autonomous;
 
 import com.broombots.sweep.Builder.SequenceBuilder;
+import com.broombots.sweep.Classes.Robot;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 
+import org.firstinspires.ftc.teamcode.opmodes.autonomous.resources.SWEEPRoute;
 import org.firstinspires.ftc.teamcode.robot.BioBuzzRobot;
 import org.firstinspires.ftc.teamcode.robot.BioBuzzRobotMovementParameters;
 
@@ -12,7 +14,7 @@ import org.firstinspires.ftc.teamcode.robot.BioBuzzRobotMovementParameters;
 public class SWEEPRouteExample extends SWEEPRoute {
     @Override
     public void defineRoute() {
-        BioBuzzRobot robot = new BioBuzzRobot(hardwareMap, telemetry);
+        BioBuzzRobot robot = new BioBuzzRobot(hardwareMap, telemetry, Robot.Alliance.RED);
         super.robot = robot; // override the SWEEP target robot
         sequence = new SequenceBuilder(new BioBuzzRobotMovementParameters())
                 .start(0, 0, 0) // All paths must have a start point as the first

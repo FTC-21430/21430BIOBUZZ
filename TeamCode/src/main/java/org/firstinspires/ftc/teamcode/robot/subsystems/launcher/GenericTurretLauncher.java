@@ -1,12 +1,21 @@
 package org.firstinspires.ftc.teamcode.robot.subsystems.launcher;
 
+import com.broombots.sweep.Classes.LerpFunction;
+import com.broombots.sweep.Classes.LerpFunctionBuilder;
 import com.broombots.sweep.Classes.Subsystem;
+
+import org.firstinspires.ftc.teamcode.resources.PositionedVector2D;
+import org.firstinspires.ftc.teamcode.resources.TrajectoryKinematics;
 
 /** Combines a turret, adjustable ramp, and flywheel into a launcher subsystem. */
 public class GenericTurretLauncher implements Subsystem{
         LauncherRamp launcherRamp;
         Flywheel flywheel;
         Turret turret;
+
+        TrajectoryKinematics trajectoryKinematics;
+
+
 
     /**
      * Creates a launcher from its component subsystems.
@@ -15,10 +24,11 @@ public class GenericTurretLauncher implements Subsystem{
      * @param flywheel flywheel subsystem
      * @param turret turret positioning subsystem
      */
-    public GenericTurretLauncher(LauncherRamp ramp, Flywheel flywheel, Turret turret) {
+    public GenericTurretLauncher(LauncherRamp ramp, Flywheel flywheel, Turret turret, TrajectoryKinematics trajectoryKinematics) {
             this.launcherRamp = ramp;
             this.flywheel = flywheel;
             this.turret = turret;
+            this.trajectoryKinematics = trajectoryKinematics;
         }
         @Override
         public void setDisabled(boolean disable) {

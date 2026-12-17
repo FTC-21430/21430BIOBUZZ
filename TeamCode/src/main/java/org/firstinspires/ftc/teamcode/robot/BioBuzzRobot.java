@@ -2,7 +2,6 @@ package org.firstinspires.ftc.teamcode.robot;
 
 import com.acmerobotics.dashboard.config.Config;
 
-import com.broombots.sweep.Classes.Localization;
 import com.broombots.sweep.Classes.Pos2D;
 import com.broombots.sweep.Classes.SWEEPRobot;
 import com.broombots.sweep.Classes.Subsystem;
@@ -76,12 +75,10 @@ public class BioBuzzRobot extends SWEEPRobot {
     public void teleopUpdate() {
         hiveAprilTagsPortal.updateProcess(0, runtime.seconds(), true);
         localization.update();
-
-        localization.update();
-        updateActions();
         for (Subsystem subsystem : subsystems){
             subsystem.update();
         }
+        updateActions();
         telemetry.update();
         bulkHubRead.clearCache();
     }
