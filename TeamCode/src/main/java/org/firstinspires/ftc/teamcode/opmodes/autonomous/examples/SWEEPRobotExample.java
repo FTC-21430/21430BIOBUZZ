@@ -4,7 +4,7 @@ import com.broombots.sweep.Builder.SequenceBuilder;
 import com.broombots.sweep.Classes.Robot;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
-import org.firstinspires.ftc.teamcode.opmodes.autonomous.resources.SWEEPRoute;
+import org.firstinspires.ftc.teamcode.opmodes.autonomous.SWEEPRoute;
 import org.firstinspires.ftc.teamcode.robot.BioBuzzRobot;
 import org.firstinspires.ftc.teamcode.robot.BioBuzzRobotMovementParameters;
 
