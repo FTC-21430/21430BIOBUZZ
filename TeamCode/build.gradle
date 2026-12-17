@@ -87,6 +87,7 @@ dependencies {
     implementation("com.broombots.sweep:sweep-core:0.9.1-beta")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.mockito:mockito-core:${mockitoVersion}")
+    testImplementation("org.robolectric:robolectric:4.18.1")
     mockitoAgent("org.mockito:mockito-core:${mockitoVersion}") {
         transitive = false
     }

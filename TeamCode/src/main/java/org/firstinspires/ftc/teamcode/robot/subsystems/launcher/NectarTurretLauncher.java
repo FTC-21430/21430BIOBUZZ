@@ -1,9 +1,14 @@
 package org.firstinspires.ftc.teamcode.robot.subsystems.launcher;
 
+import com.acmerobotics.dashboard.config.Config;
+import com.broombots.sweep.Classes.LerpFunctionBuilder;
+import com.broombots.sweep.Classes.Pos2D;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
-
+import org.firstinspires.ftc.teamcode.resources.PositionedVector2D;
+import org.firstinspires.ftc.teamcode.resources.TrajectoryKinematics;
+@Config
 /** Launcher configured for the nectar hardware devices. */
 public class NectarTurretLauncher extends GenericTurretLauncher {
     /** Servo range of motion used to configure the ramp. */
@@ -20,6 +25,10 @@ public class NectarTurretLauncher extends GenericTurretLauncher {
     public static double errorTolerance = 3.0; // degrees
     public static double turretROM = 420; //degrees of rotation for the turret
     public static double homingPower = -0.05;
+    public static double movementVelocityAimingCompensation = 0.925;
+    public static double flywheelErrorAimingCompensation = 0.03;
+    private static final PositionedVector2D turretVector = new PositionedVector2D(1, new Pos2D(0,0,1));
+
 
     /**
      * Creates the nectar launcher using its configured hardware names.
@@ -29,9 +38,25 @@ public class NectarTurretLauncher extends GenericTurretLauncher {
      * @param runtime timer supplied to the flywheel
      */
     public NectarTurretLauncher(HardwareMap hardwareMap, Telemetry telemetry, ElapsedTime runtime) {
-        super(new LauncherRamp(hardwareMap, "nectarLauncherRamp",servoROM,rampROM,minRampAngle),
-                new Flywheel(hardwareMap, telemetry, runtime, "nectarFlywheel",true),
-                new Turret(hardwareMap, "nectarTurretServo", "nectarTurretEncoder","nectarTurretBeam",encoderTicksToRevOfTurret,turretP,turretI,turretD,errorTolerance,turretROM,homingPower)
+        super(
+            new LauncherRamp(hardwareMap, "nectarLauncherRamp",servoROM,rampROM,minRampAngle),
+            new Flywheel(hardwareMap, telemetry, runtime, "nectarFlywheel",true),
+            new Turret(hardwareMap, "nectarTurretServo", "nectarTurretEncoder","nectarTurretBeam",encoderTicksToRevOfTurret,turretP,turretI,turretD,errorTolerance,turretROM,homingPower),
+            new TrajectoryKinematics(
+                    //construct regression values
+                    // speed regression
+                    new LerpFunctionBuilder()
+                            .addPoint(0,0)
+                            .build(),
+                    // angle regression
+                    new LerpFunctionBuilder()
+                            .addPoint(0,0)
+                            .build(),
+                    turretVector,
+                    movementVelocityAimingCompensation,
+                    flywheelErrorAimingCompensation
+
+            )
         );
     }
 }

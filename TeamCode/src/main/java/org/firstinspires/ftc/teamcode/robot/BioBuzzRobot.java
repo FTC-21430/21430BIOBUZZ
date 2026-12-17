@@ -2,7 +2,6 @@ package org.firstinspires.ftc.teamcode.robot;
 
 import com.acmerobotics.dashboard.config.Config;
 
-import com.broombots.sweep.Classes.Localization;
 import com.broombots.sweep.Classes.Pos2D;
 import com.broombots.sweep.Classes.SWEEPRobot;
 import com.broombots.sweep.Classes.Subsystem;
@@ -22,8 +21,6 @@ public class BioBuzzRobot extends SWEEPRobot {
     // Robot subsystems
     Drivetrain drivetrain;
     BallControl ballControl;
-    Localization location;
-
     private final double X_ODOMETRY_POD_OFFSET = -2.705;
     private final double Y_ODOMETRY_POD_OFFSET = -4.682;
 
@@ -43,11 +40,6 @@ public class BioBuzzRobot extends SWEEPRobot {
         this.ballControl = new BallControl(hardwareMap, telemetry, runtime, getAlliance());
         this.drivetrain = new Drivetrain(hardwareMap, telemetry, false);
         this.hiveAprilTagsPortal = new HiveAprilTagsPortal(telemetry, new AprilTagCameraConfiguration(hardwareMap));
-        super.telemetry = telemetry;
-        super.localization = new GobildaPinpointModuleFirmware(hardwareMap, telemetry, X_ODOMETRY_POD_OFFSET, Y_ODOMETRY_POD_OFFSET, true);
-        super.sequenceInterpreter = new SequenceInterpreter(new BioBuzzRobotMovementParameters());
-        this.drivetrain = new Drivetrain(hardwareMap, telemetry, true);
-        //this.ballControl = new BallControl(hardwareMap, telemetry, runtime, getAlliance());
         subsystems = new Subsystem[]{
                 drivetrain,
                 ballControl
@@ -69,13 +61,12 @@ public class BioBuzzRobot extends SWEEPRobot {
     public void teleopUpdate() {
         hiveAprilTagsPortal.updateProcess(0, runtime.seconds(), true);
         localization.update();
-
-        localization.update();
-        updateActions();
         for (Subsystem subsystem : subsystems){
             subsystem.update();
         }
+        updateActions();
         telemetry.update();
+       
     }
     /**
      * Updates the robot's subsystems and actions during autonomous mode.

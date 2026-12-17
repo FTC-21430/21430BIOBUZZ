@@ -38,7 +38,7 @@ public class Intake implements Subsystem {
         isDisabled = disable;
     }
     //Runs the intake forward at a constant speed
-    public void goForward() throws InterruptedException {
+    public void goForward() {
         motorPower = constantIntakeSpeed;
         intake.setPower(motorPower);
         restartQueued = false;
