@@ -5,8 +5,11 @@ import com.broombots.sweep.Classes.Subsystem;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.util.ElapsedTime;
+
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.teamcode.resources.PIDController;
 
 /**
  * Drivetrain subsystem for a mecanum drive robot.
@@ -32,6 +35,10 @@ public class Drivetrain implements Subsystem {
     private boolean telemetryEnabled = false;
     // Flag to indicate if the subsystem is disabled
     private boolean disabled = false;
+    private boolean automatedRotationControl = false;
+    private PIDController angleController;
+    private double rotationSensitivity;
+
 
     /**
      * Constructor for the Drivetrain subsystem.
@@ -58,6 +65,28 @@ public class Drivetrain implements Subsystem {
         }
         this.telemetry = telemetry;
         this.telemetryEnabled = telemetryEnabled;
+    }
+    /**
+     * Create the PID controller used for automated rotation and enable automated rotation control.
+     * @param p The proportional gain of the angle controller
+     * @param i The integral gain of the angle controller
+     * @param d The derivative gain of the angle controller
+     * @param targetSensitivity Degrees the target angle moves per unit of rotation input
+     */
+    public void initRotationControl(double p, double i, double d, double targetSensitivity){
+        angleController = new PIDController(p,i,d,new ElapsedTime());
+        rotationSensitivity = targetSensitivity;
+        enableAutomatedRotationControl();
+    }
+    /**
+     * Update the PID gains of the angle controller without resetting its state.
+     * Requires {@link #initRotationControl} to have been called first.
+     * @param p The new proportional gain
+     * @param i The new integral gain
+     * @param d The new derivative gain
+     */
+    public void updatePIDConstants(double p, double i, double d){
+        angleController.updatePIDConstants(p,i,d);
     }
 
     /**
@@ -98,8 +127,14 @@ public class Drivetrain implements Subsystem {
      * @param robotYaw The current robot yaw
      */
     public void updateMovementVector(double X, double Y, double Yaw, double robotYaw){
-        updateMovementVector(X,Y,Yaw);
-        this.robotYaw = robotYaw;
+        if (automatedRotationControl){
+            angleController.setTarget(angleController.getTarget() + (Yaw * rotationSensitivity));
+            angleController.update(robotYaw);
+            updateMovementVector(X, Y, angleController.getPower());
+        } else {
+            updateMovementVector(X,Y,Yaw);
+            this.robotYaw = robotYaw;
+        }
     }
     /**
      * Enable or disable field-centric driving.
@@ -121,6 +156,28 @@ public class Drivetrain implements Subsystem {
             }
         }
         this.disabled = disable;
+    }
+    /**
+     * Set the angle the automated rotation controller should hold.
+     * Not yet implemented; the method body is currently empty.
+     * @param angle The target robot angle in degrees
+     */
+    public void setTargetAngle(double angle){
+        if (angleController == null) return;
+        angleController.setTarget(angle);
+    }
+    /**
+     * Enable automated rotation control. Has no effect until {@link #initRotationControl} has created the controller.
+     */
+    public void enableAutomatedRotationControl(){
+        if (angleController == null) return;
+        automatedRotationControl = true;
+    }
+    /**
+     * Disable automated rotation control so the rotation input is used directly.
+     */
+    public void disableAutomatedRotationControl(){
+        automatedRotationControl = false;
     }
     /**
      * Calculate the field-centric movement vector based on the robot's current yaw angle.
