@@ -1,11 +1,14 @@
 package org.firstinspires.ftc.teamcode.robot.subsystems.launcher;
 
+import com.acmerobotics.dashboard.config.Config;
+import com.broombots.sweep.Classes.LerpFunctionBuilder;
 import com.broombots.sweep.Classes.Pos2D;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.resources.PositionedVector2D;
-
+import org.firstinspires.ftc.teamcode.resources.TrajectoryKinematics;
+@Config
 /** Launcher configured for the pollen hardware devices. */
 public class PollenTurretLauncher extends GenericTurretLauncher {
     /** Servo range of motion used to configure the ramp. */
@@ -43,8 +46,23 @@ public class PollenTurretLauncher extends GenericTurretLauncher {
     public PollenTurretLauncher(HardwareMap hardwareMap, Telemetry telemetry, ElapsedTime runtime) {
         super(
             new LauncherRamp(hardwareMap, "pollenLauncherRamp",servoROM,rampROM,minRampAngle),
-            new Flywheel(hardwareMap, telemetry, runtime, "pollenFlywheel",true,flywheelMotorAffectOnAcceleration, flywheelAccelerationThreshold, flywheelDropMeasurementInterval, flywheelLaunchDetectionTimeout, 70, 65, 45, 0),
-            new Turret(hardwareMap, "pollenTurretServo", "pollenTurretEncoder","pollenTurretBeam",encoderTicksToRevOfTurret,turretP,turretI,turretD,errorTolerance,turretROM,homingPower,turretVector,turretZeroOffset, turretZeroOffsetFromRobot)
+            new Flywheel(hardwareMap, telemetry, runtime, "pollenFlywheel",true),
+            new Turret(hardwareMap, "pollenTurretServo", "pollenTurretEncoder","pollenTurretBeam",encoderTicksToRevOfTurret,turretP,turretI,turretD,errorTolerance,turretROM,homingPower,turretVector),
+            new TrajectoryKinematics(
+                    //construct regression values
+                    // speed regression
+                    new LerpFunctionBuilder()
+                        .addPoint(0,0)
+                        .build(),
+                    // angle regression
+                    new LerpFunctionBuilder()
+                        .addPoint(0,0)
+                        .build(),
+                    turretVector,
+                    movementVelocityAimingCompensation,
+                    flywheelErrorAimingCompensation
+
+            )
         );
     }
 }
