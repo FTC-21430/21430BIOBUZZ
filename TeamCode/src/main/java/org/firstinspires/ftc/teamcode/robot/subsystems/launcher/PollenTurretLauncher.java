@@ -22,7 +22,17 @@ public class PollenTurretLauncher extends GenericTurretLauncher {
     public static double errorTolerance = 3.0; // degrees
     public static double turretROM = 420; //degrees of rotation for the turret
     public static double homingPower = -0.05;
-    static private final PositionedVector2D turretVector = new PositionedVector2D(1, new Pos2D(0,0,1));
+    static private final PositionedVector2D turretVector = new PositionedVector2D(6.913, new Pos2D(0,0,-140.18)); // Measurement taken from full robot assembly CAD Model 12/11/2026 at 11:11 pm
+    public static double turretZeroOffset = 30; // TODO find value
+    public static double turretZeroOffsetFromRobot = 180; // degrees from robot forward
+    public static double flywheelDropMeasurementInterval = 0.01; // Seconds
+    public static double flywheelAccelerationThreshold = -30; // RPM/S
+    public static double flywheelLaunchDetectionTimeout = 1.0; // Seconds a detected drop can last before it is cleared
+    public static double flywheelMotorAffectOnAcceleration = 200; //RPM/s // TODO: tune values
+    public static double flywheelPConstant = 70;
+    public static double flywheelIConstant = 65;
+    public static double flywheelDConstant = 45;
+    public static double flywheelFConstant = 0;
     /**
      * Creates the pollen launcher using its configured hardware names.
      *
@@ -33,8 +43,8 @@ public class PollenTurretLauncher extends GenericTurretLauncher {
     public PollenTurretLauncher(HardwareMap hardwareMap, Telemetry telemetry, ElapsedTime runtime) {
         super(
             new LauncherRamp(hardwareMap, "pollenLauncherRamp",servoROM,rampROM,minRampAngle),
-            new Flywheel(hardwareMap, telemetry, runtime, "pollenFlywheel",true),
-            new Turret(hardwareMap, "pollenTurretServo", "pollenTurretEncoder","pollenTurretBeam",encoderTicksToRevOfTurret,turretP,turretI,turretD,errorTolerance,turretROM,homingPower,turretVector)
+            new Flywheel(hardwareMap, telemetry, runtime, "pollenFlywheel",true,flywheelMotorAffectOnAcceleration, flywheelAccelerationThreshold, flywheelDropMeasurementInterval, flywheelLaunchDetectionTimeout, 70, 65, 45, 0),
+            new Turret(hardwareMap, "pollenTurretServo", "pollenTurretEncoder","pollenTurretBeam",encoderTicksToRevOfTurret,turretP,turretI,turretD,errorTolerance,turretROM,homingPower,turretVector,turretZeroOffset, turretZeroOffsetFromRobot)
         );
     }
 }

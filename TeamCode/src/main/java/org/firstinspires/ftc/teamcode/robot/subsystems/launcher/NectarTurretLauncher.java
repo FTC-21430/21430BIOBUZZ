@@ -1,8 +1,10 @@
 package org.firstinspires.ftc.teamcode.robot.subsystems.launcher;
 
+import com.broombots.sweep.Classes.Pos2D;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.resources.PositionedVector2D;
 
 /** Launcher configured for the nectar hardware devices. */
 public class NectarTurretLauncher extends GenericTurretLauncher {
@@ -20,7 +22,13 @@ public class NectarTurretLauncher extends GenericTurretLauncher {
     public static double errorTolerance = 3.0; // degrees
     public static double turretROM = 420; //degrees of rotation for the turret
     public static double homingPower = -0.05;
-
+    static private final PositionedVector2D turretVector = new PositionedVector2D(4.188, new Pos2D(0,0,81.75)); // Measurement taken from full robot assembly CAD Model 12/11/2026 at 11:11 pm
+    public static double turretZeroOffset = 30; // TODO find value
+    public static double turretZeroOffsetFromRobot = 180; // degrees from robot forward
+    public static double flywheelDropMeasurementInterval = 0.01; // Seconds
+    public static double flywheelAccelerationThreshold = -30; // RPM/S
+    public static double flywheelLaunchDetectionTimeout = 1.0; // Seconds a detected drop can last before it is cleared
+    public static double flywheelMotorAffectOnAcceleration = 200; //RPM/s // TODO: tune values
     /**
      * Creates the nectar launcher using its configured hardware names.
      *
@@ -30,8 +38,8 @@ public class NectarTurretLauncher extends GenericTurretLauncher {
      */
     public NectarTurretLauncher(HardwareMap hardwareMap, Telemetry telemetry, ElapsedTime runtime) {
         super(new LauncherRamp(hardwareMap, "nectarLauncherRamp",servoROM,rampROM,minRampAngle),
-                new Flywheel(hardwareMap, telemetry, runtime, "nectarFlywheel",true),
-                new Turret(hardwareMap, "nectarTurretServo", "nectarTurretEncoder","nectarTurretBeam",encoderTicksToRevOfTurret,turretP,turretI,turretD,errorTolerance,turretROM,homingPower)
+                new Flywheel(hardwareMap, telemetry, runtime, "nectarFlywheel",true, flywheelMotorAffectOnAcceleration, flywheelAccelerationThreshold, flywheelDropMeasurementInterval, flywheelLaunchDetectionTimeout, 0, 0, 0, 0),
+                new Turret(hardwareMap, "nectarTurretServo", "nectarTurretEncoder","nectarTurretBeam",encoderTicksToRevOfTurret,turretP,turretI,turretD,errorTolerance,turretROM,homingPower, turretVector, turretZeroOffset, turretZeroOffsetFromRobot)
         );
     }
 }

@@ -6,7 +6,6 @@ import com.broombots.sweep.Classes.Pos2D;
 import com.broombots.sweep.Classes.Subsystem;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-import com.qualcomm.robotcore.hardware.PwmControl;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
@@ -29,10 +28,10 @@ public class Turret implements Subsystem {
     private final double ENCODER_TICKS_PER_REV = 4000; // 4000 ticks per revolution of the encoder
     private final double ENCODER_TICKS_TO_DEGREES_RATIO = 360/(ENCODER_TICKS_PER_REV*GOBILDA_TURRET_GEAR_RATIO);
     private final double turretROM; // degrees of rotation of the turret, this is a guess and needs to be measured
-    private final double turretZeroOffset = 0; // degrees of offset from the zero position of the turret should be zero but...
+    private final double turretZeroOffset; // degrees of offset from the zero position of the turret should be zero but...
     private final double errorTolerance; // degrees
     private double currentAngle; // degrees, sampled during update
-    private final double PWM_DEAD_BAND = 0.154;
+    private final double turretZeroOffsetFromRobot;
 
     /**
      * Configures the turret hardware and PID controller.
@@ -49,6 +48,9 @@ public class Turret implements Subsystem {
      * @param ROM turret range of motion in degrees
      */
     public Turret(HardwareMap hardwareMap, String servoHardwareAddress, String encoderHardwareAddress, String beamBreakSensorHardwareAddress, double encoderTicksToRevOfTurret, double pConstant, double iConstant, double dConstant, double errorTolerance, double ROM, double homingPower) {
+        this.turretZeroOffset = 0;
+        this.turretZeroOffsetFromRobot = 0;
+
         this.errorTolerance = errorTolerance;
         this.turretROM = ROM;
         turretServo = hardwareMap.get(Servo.class, servoHardwareAddress);
@@ -60,6 +62,7 @@ public class Turret implements Subsystem {
         currentAngle = 0;
         HOMING_DIRECTION = homingPower;
         this.turretVectorToRobot = new PositionedVector2D(0, new Pos2D(0,0,0));
+
     }
 
     /**
@@ -76,9 +79,12 @@ public class Turret implements Subsystem {
      * @param errorTolerance acceptable aiming error in degrees
      * @param ROM turret range of motion in degrees
      * @param turretVectorToRobot the vector of the turret's position on the robot
+     * @param turretZeroOffset the degrees of counterclockwise rotation the turret's zero is from the center of its range of motion
+     * @param turretZeroOffsetFromRobot the degrees of counterclockwise rotation from the robot zero heading to the turret zero heading
      */
-    public Turret(HardwareMap hardwareMap, String servoHardwareAddress, String encoderHardwareAddress, String beamBreakSensorHardwareAddress, double encoderTicksToRevOfTurret, double pConstant, double iConstant, double dConstant, double errorTolerance, double ROM, double homingPower, PositionedVector2D turretVectorToRobot) {
+    public Turret(HardwareMap hardwareMap, String servoHardwareAddress, String encoderHardwareAddress, String beamBreakSensorHardwareAddress, double encoderTicksToRevOfTurret, double pConstant, double iConstant, double dConstant, double errorTolerance, double ROM, double homingPower, PositionedVector2D turretVectorToRobot, double turretZeroOffset, double turretZeroOffsetFromRobot) {
         this.errorTolerance = errorTolerance;
+        this.turretZeroOffsetFromRobot = turretZeroOffsetFromRobot;
         this.turretROM = ROM;
         turretServo = hardwareMap.get(Servo.class, servoHardwareAddress);
         turretEncoder = hardwareMap.get(DcMotor.class, encoderHardwareAddress);
@@ -88,6 +94,7 @@ public class Turret implements Subsystem {
         servoPidController = new PIDController(pConstant, iConstant, dConstant, new ElapsedTime(),false);
         currentAngle = 0;
         HOMING_DIRECTION = homingPower;
+        this.turretZeroOffset = turretZeroOffset;
         this.turretVectorToRobot = turretVectorToRobot;
     }
     /**
@@ -102,9 +109,9 @@ public class Turret implements Subsystem {
     }
     /** Samples the encoder and homing sensor, then controls the servo if enabled. */
     public void update(){
-        // Convert encoder ticks to degrees and apply the zero offset.
-        currentAngle = (turretEncoder.getCurrentPosition() * ENCODER_TICKS_TO_DEGREES_RATIO)-turretZeroOffset;
-        servoPidController.update(getTurretAngle());
+        // Convert encoder ticks to turret-frame degrees.
+        currentAngle = turretEncoder.getCurrentPosition() * ENCODER_TICKS_TO_DEGREES_RATIO;
+        servoPidController.update(currentAngle);
         homingSensor.update();
         if(isDisabled){
             return;
@@ -133,15 +140,15 @@ public class Turret implements Subsystem {
      * @throws IllegalArgumentException if the angle is not finite
      */
     public void setTurretAngle(double angle){
-        servoPidController.setTarget(forceToTurretRange(angle));
+        servoPidController.setTarget(forceToTurretRange(angle-turretZeroOffsetFromRobot));
     }
     /**
      * Returns the angle sampled during the most recent update.
      *
-     * @return turret angle in degrees
+     * @return turret angle in degrees from robot field of reference
      */
     public double getTurretAngle(){
-        return currentAngle;
+        return currentAngle + turretZeroOffsetFromRobot;
     }
     /**
      * Updates the turret PID coefficients.
@@ -156,7 +163,7 @@ public class Turret implements Subsystem {
 
     /**
      * returns if the turret is currently in a homing sequence
-     * @return
+     * @return result
      */
     public boolean isHoming(){
         return isHoming;
@@ -167,7 +174,7 @@ public class Turret implements Subsystem {
      * @return whether the turret is within the tolerance
      */
     public boolean isAtAngle(){
-        return Math.abs(getTurretAngle() - servoPidController.getTarget()) <= errorTolerance;
+        return Math.abs(currentAngle - servoPidController.getTarget()) <= errorTolerance;
     }
     /**
      * Returns the current PID target.
@@ -213,8 +220,9 @@ public class Turret implements Subsystem {
         if (Double.isNaN(targetAngle)) throw new IllegalArgumentException("Target angle cannot be NaN");
         if (Double.isInfinite(targetAngle)) throw new IllegalArgumentException("Target angle cannot be infinite");
 
-        final double MAX_TURRET_ANGLE = (turretROM/2) + turretZeroOffset;
-        final double MIN_TURRET_ANGLE = -(turretROM/2) + turretZeroOffset;
+        // The range center sits at -turretZeroOffset in turret-frame degrees.
+        final double MAX_TURRET_ANGLE = (turretROM/2) - turretZeroOffset;
+        final double MIN_TURRET_ANGLE = -(turretROM/2) - turretZeroOffset;
         final int allowedRotations = 1; // number of full rotations allowed beyond the turret range
 
         double normalizedTarget = targetAngle % 360; // Remainder is between -360 and 360 degrees.
@@ -243,6 +251,6 @@ public class Turret implements Subsystem {
      * @return absolute difference in degrees
      */
     private double getDistanceToTarget(double targetAngle){
-        return Math.abs(getTurretAngle() - targetAngle);
+        return Math.abs(currentAngle - targetAngle);
     }
 }

@@ -20,6 +20,7 @@ public class Intake implements Subsystem {
     private boolean restartQueued = false;
     public Intake(HardwareMap hardwareMap, Telemetry telemetry, ElapsedTime runtime){
         this.telemetry = telemetry;
+        this.runtime = runtime;
         this.intake = (hardwareMap.get(DcMotorEx.class,"intakeMotor"));
     }
     @Override
@@ -38,7 +39,7 @@ public class Intake implements Subsystem {
         isDisabled = disable;
     }
     //Runs the intake forward at a constant speed
-    public void goForward() throws InterruptedException {
+    public void goForward() {
         motorPower = constantIntakeSpeed;
         intake.setPower(motorPower);
         restartQueued = false;
