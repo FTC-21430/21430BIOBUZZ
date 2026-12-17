@@ -33,7 +33,7 @@ public class BallControl implements Subsystem {
         shootingControl = new ShootingControl(hardwareMap,telemetry,runtime);
         elementCounting = new ElementCounting(hardwareMap, new ElapsedTime(), alliance);
         transferSystem = new TransferSystem(hardwareMap, telemetry);
-        intakeSystem = new Intake(hardwareMap, telemetry, new ElapsedTime());
+        intakeSystem = new Intake(hardwareMap, telemetry, new ElapsedTime()); // TODO: move elapse time creation into intake class
     }
 
     /**

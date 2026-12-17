@@ -39,14 +39,14 @@ public class Intake implements Subsystem {
         isDisabled = disable;
     }
     //Runs the intake forward at a constant speed
-    public void goForward(){
+    public void goForward() {
         motorPower = constantIntakeSpeed;
         intake.setPower(motorPower);
         restartQueued = false;
     }
 
     //Runs the intake backward at a constant speed
-    public void goBackward(){
+    public void goBackward() throws InterruptedException {
         motorPower = -constantIntakeSpeed;
         intake.setPower(motorPower);
         restartQueued = false;
@@ -56,7 +56,7 @@ public class Intake implements Subsystem {
      * @param seconds the ammount of time the intake runs
      * @throws InterruptedException
      */
-    public void goBackwardFor(double seconds){
+    public void goBackwardFor(double seconds) throws InterruptedException {
         motorPower = -constantIntakeSpeed;
         intake.setPower(motorPower);
         runtime.reset();

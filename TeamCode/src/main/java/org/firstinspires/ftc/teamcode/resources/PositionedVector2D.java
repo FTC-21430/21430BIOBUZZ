@@ -24,7 +24,7 @@ public class PositionedVector2D {
     public PositionedVector2D(double magnitude, Pos2D pos2D){
         this.magnitude = magnitude;
         this.POS2D = pos2D;
-        this.ORIGINAL_POS2D = pos2D;
+        this.ORIGINAL_POS2D = new Pos2D(pos2D.x, pos2D.y, pos2D.angle);
     }
 
     /** @return vector magnitude in inches */

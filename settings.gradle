@@ -18,11 +18,7 @@ dependencyResolutionManagement {
         google()
         mavenCentral()
         maven {
-            url = uri("https://maven.pkg.github.com/FTC-21430/SWEEPDevelopment")
-            credentials {
-                username = localProps.getProperty("gpr.user")
-                password = localProps.getProperty("gpr.key")
-            }
+            url = uri("https://ftc-21430.github.io/SWEEPDevelopment/")
         }
         maven {
             url = "https://repo.dairy.foundation/releases"

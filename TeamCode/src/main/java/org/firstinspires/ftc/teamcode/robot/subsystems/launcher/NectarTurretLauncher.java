@@ -1,8 +1,14 @@
 package org.firstinspires.ftc.teamcode.robot.subsystems.launcher;
 
+import com.acmerobotics.dashboard.config.Config;
+import com.broombots.sweep.Classes.LerpFunctionBuilder;
+import com.broombots.sweep.Classes.Pos2D;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.resources.PositionedVector2D;
+import org.firstinspires.ftc.teamcode.resources.TrajectoryKinematics;
+@Config
 
 /** Launcher configured for the nectar hardware devices. */
 public class NectarTurretLauncher extends GenericTurretLauncher {
@@ -20,7 +26,19 @@ public class NectarTurretLauncher extends GenericTurretLauncher {
     public static double errorTolerance = 3.0; // degrees
     public static double turretROM = 420; //degrees of rotation for the turret
     public static double homingPower = -0.05;
-
+    static private final PositionedVector2D turretVector = new PositionedVector2D(4.188, new Pos2D(0,0,81.75)); // Measurement taken from full robot assembly CAD Model 12/11/2026 at 11:11 pm
+    public static double turretZeroOffset = 30; // TODO find value
+    public static double turretZeroOffsetFromRobot = 180; // degrees from robot forward
+    public static double flywheelDropMeasurementInterval = 0.01; // Seconds
+    public static double flywheelAccelerationThreshold = -30; // RPM/S
+    public static double flywheelLaunchDetectionTimeout = 1.0; // Seconds a detected drop can last before it is cleared
+    public static double flywheelMotorAffectOnAcceleration = 200; //RPM/s // TODO: tune values
+    public static double flywheelPConstant = 70;
+    public static double flywheelIConstant = 65;
+    public static double flywheelDConstant = 45;
+    public static double flywheelFConstant = 0;
+    public static double movementVelocityAimingCompensation = 0.95;
+    public static double flywheelErrorAimingCompensation = 0.03;
     /**
      * Creates the nectar launcher using its configured hardware names.
      *
@@ -29,9 +47,25 @@ public class NectarTurretLauncher extends GenericTurretLauncher {
      * @param runtime timer supplied to the flywheel
      */
     public NectarTurretLauncher(HardwareMap hardwareMap, Telemetry telemetry, ElapsedTime runtime) {
-        super(new LauncherRamp(hardwareMap, "nectarLauncherRamp",servoROM,rampROM,minRampAngle),
-                new Flywheel(hardwareMap, telemetry, runtime, "nectarFlywheel",true),
-                new Turret(hardwareMap, "nectarTurretServo", "nectarTurretEncoder","nectarTurretBeam",encoderTicksToRevOfTurret,turretP,turretI,turretD,errorTolerance,turretROM,homingPower)
+        super(
+            new LauncherRamp(hardwareMap, "nectarLauncherRamp",servoROM,rampROM,minRampAngle),
+            new Flywheel(hardwareMap, telemetry, runtime, "nectarFlywheel",true,flywheelMotorAffectOnAcceleration,flywheelAccelerationThreshold,flywheelDropMeasurementInterval,flywheelLaunchDetectionTimeout,flywheelPConstant,flywheelIConstant,flywheelDConstant,flywheelFConstant),
+            new Turret(hardwareMap, "nectarTurretServo", "nectarTurretEncoder","nectarTurretBeam",encoderTicksToRevOfTurret,turretP,turretI,turretD,errorTolerance,turretROM,homingPower),
+            new TrajectoryKinematics(
+                    //construct regression values
+                    // speed regression
+                    new LerpFunctionBuilder()
+                            .addPoint(0,0)
+                            .build(),
+                    // angle regression
+                    new LerpFunctionBuilder()
+                            .addPoint(0,0)
+                            .build(),
+                    turretVector,
+                    movementVelocityAimingCompensation,
+                    flywheelErrorAimingCompensation
+
+            )
         );
     }
 }

@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.robot.subsystems;
 
+import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.junit.Assert.assertEquals;
@@ -207,5 +208,140 @@ public class DrivetrainTest {
         for (DcMotor motor : MOTORS) {
             verify(motor).setPower(1);
         }
+    }
+
+    @Test
+    public void rotationInputIsUsedDirectlyWithoutRotationControl() {
+        drivetrain.enableFieldCentricDriving(false);
+        drivetrain.updateMovementVector(0, 0, 0.5, 30);
+        drivetrain.update();
+        assertMotorPower(FLMotor, 0.5);
+        assertMotorPower(FRMotor, -0.5);
+        assertMotorPower(BLMotor, 0.5);
+        assertMotorPower(BRMotor, -0.5);
+    }
+
+    @Test
+    public void initRotationControlMakesRotationInputTargetAnAngleInsteadOfAPower() {
+        drivetrain.enableFieldCentricDriving(false);
+        drivetrain.initRotationControl(0.01, 0, 0, 10);
+        drivetrain.updateMovementVector(0, 0, 1, 0);
+        drivetrain.update();
+        // Target moves to 10 degrees; with the robot at 0 the P-only output is 0.1, not the raw input of 1.
+        assertMotorPower(FLMotor, 0.1);
+        assertMotorPower(FRMotor, -0.1);
+        assertMotorPower(BLMotor, 0.1);
+        assertMotorPower(BRMotor, -0.1);
+    }
+
+    @Test
+    public void rotationControlOutputIsZeroWhenRobotIsAtTarget() {
+        drivetrain.enableFieldCentricDriving(false);
+        drivetrain.initRotationControl(0.01, 0, 0, 10);
+        drivetrain.updateMovementVector(0, 0, 1, 0);
+        drivetrain.updateMovementVector(0, 0, 0, 10);
+        drivetrain.update();
+        for (DcMotor motor : MOTORS) {
+            assertEquals(0, lastPowerSet(motor), 1e-9);
+        }
+    }
+
+    @Test
+    public void rotationControlAccumulatesTargetAcrossUpdates() {
+        drivetrain.enableFieldCentricDriving(false);
+        drivetrain.initRotationControl(0.01, 0, 0, 10);
+        drivetrain.updateMovementVector(0, 0, 0.5, 0);
+        drivetrain.update();
+        assertEquals(0.05, lastPowerSet(FLMotor), 1e-9);
+        drivetrain.updateMovementVector(0, 0, 0.5, 0);
+        drivetrain.update();
+        assertEquals(0.1, lastPowerSet(FLMotor), 1e-9);
+    }
+
+    @Test
+    public void rotationControlHoldsTargetWhenNoRotationInputIsGiven() {
+        drivetrain.enableFieldCentricDriving(false);
+        drivetrain.initRotationControl(0.01, 0, 0, 10);
+        drivetrain.updateMovementVector(0, 0, 1, 0);
+        drivetrain.updateMovementVector(0, 0, 0, 0);
+        drivetrain.update();
+        // Target stays at 10 degrees while the robot is at 0, so power is still 0.1.
+        assertEquals(0.1, lastPowerSet(FLMotor), 1e-9);
+    }
+
+    @Test
+    public void disableAutomatedRotationControlRestoresRawRotationInput() {
+        drivetrain.enableFieldCentricDriving(false);
+        drivetrain.initRotationControl(0.01, 0, 0, 10);
+        drivetrain.disableAutomatedRotationControl();
+        drivetrain.updateMovementVector(0, 0, 0.5, 0);
+        drivetrain.update();
+        assertMotorPower(FLMotor, 0.5);
+    }
+
+    @Test
+    public void enableAutomatedRotationControlReactivatesAfterDisable() {
+        drivetrain.enableFieldCentricDriving(false);
+        drivetrain.initRotationControl(0.01, 0, 0, 10);
+        drivetrain.disableAutomatedRotationControl();
+        drivetrain.enableAutomatedRotationControl();
+        drivetrain.updateMovementVector(0, 0, 1, 0);
+        drivetrain.update();
+        assertMotorPower(FLMotor, 0.1);
+    }
+
+    @Test
+    public void enableAutomatedRotationControlDoesNothingBeforeInit() {
+        drivetrain.enableFieldCentricDriving(false);
+        drivetrain.enableAutomatedRotationControl();
+        drivetrain.updateMovementVector(0, 0, 0.5, 0);
+        drivetrain.update();
+        assertMotorPower(FLMotor, 0.5);
+    }
+
+    @Test
+    public void updatePIDConstantsChangesRotationControlOutput() {
+        drivetrain.enableFieldCentricDriving(false);
+        drivetrain.initRotationControl(0.01, 0, 0, 10);
+        drivetrain.updatePIDConstants(0.02, 0, 0);
+        drivetrain.updateMovementVector(0, 0, 1, 0);
+        drivetrain.update();
+        assertMotorPower(FLMotor, 0.2);
+    }
+
+    @Test
+    public void setTargetAngleSetsTheAngleTheControllerHolds() {
+        drivetrain.enableFieldCentricDriving(false);
+        drivetrain.initRotationControl(0.01, 0, 0, 10);
+        drivetrain.setTargetAngle(10);
+        drivetrain.updateMovementVector(0, 0, 0, 0);
+        drivetrain.update();
+        assertMotorPower(FLMotor, 0.1);
+    }
+
+    @Test
+    public void setTargetAngleIsUsedAsBaseForRotationInput() {
+        drivetrain.enableFieldCentricDriving(false);
+        drivetrain.initRotationControl(0.01, 0, 0, 10);
+        drivetrain.setTargetAngle(10);
+        drivetrain.updateMovementVector(0, 0, 1, 0);
+        drivetrain.update();
+        // Target moves from 10 to 20 degrees, so the robot at 0 gives a P-only output of 0.2.
+        assertMotorPower(FLMotor, 0.2);
+    }
+
+    @Test
+    public void setTargetAngleBeforeInitDoesNotThrow() {
+        drivetrain.setTargetAngle(10);
+        drivetrain.enableFieldCentricDriving(false);
+        drivetrain.updateMovementVector(0, 0, 0.5, 0);
+        drivetrain.update();
+        assertMotorPower(FLMotor, 0.5);
+    }
+
+    private double lastPowerSet(DcMotor motor) {
+        ArgumentCaptor<Double> powerCaptor = ArgumentCaptor.forClass(Double.class);
+        verify(motor, atLeastOnce()).setPower(powerCaptor.capture());
+        return powerCaptor.getValue();
     }
 }
