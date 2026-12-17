@@ -74,6 +74,16 @@ public class BioBuzzRobot extends SWEEPRobot {
         drivetrain.update();
         updateActions();
     }
+
+    /**
+     * Resets the yaw to 0, and manually makes the target angle
+     * to whatever the robot is at currently
+     */
+    public void resetYaw(){
+        LocalizationPacket location = localization.getLocalizationPacket();
+        localization.overrideLocalization(location.getX(),location.getY(),0);
+        drivetrain.setTargetAngle(0);
+    }
     // Subsystem getters
     public Drivetrain getDrivetrain() {
         return drivetrain;
