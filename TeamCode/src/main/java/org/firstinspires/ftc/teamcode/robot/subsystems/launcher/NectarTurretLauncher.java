@@ -33,6 +33,12 @@ public class NectarTurretLauncher extends GenericTurretLauncher {
     public static double flywheelAccelerationThreshold = -30; // RPM/S
     public static double flywheelLaunchDetectionTimeout = 1.0; // Seconds a detected drop can last before it is cleared
     public static double flywheelMotorAffectOnAcceleration = 200; //RPM/s // TODO: tune values
+    public static double flywheelPConstant = 70;
+    public static double flywheelIConstant = 65;
+    public static double flywheelDConstant = 45;
+    public static double flywheelFConstant = 0;
+    public static double movementVelocityAimingCompensation = 0.95;
+    public static double flywheelErrorAimingCompensation = 0.03;
     /**
      * Creates the nectar launcher using its configured hardware names.
      *
@@ -43,7 +49,7 @@ public class NectarTurretLauncher extends GenericTurretLauncher {
     public NectarTurretLauncher(HardwareMap hardwareMap, Telemetry telemetry, ElapsedTime runtime) {
         super(
             new LauncherRamp(hardwareMap, "nectarLauncherRamp",servoROM,rampROM,minRampAngle),
-            new Flywheel(hardwareMap, telemetry, runtime, "nectarFlywheel",true),
+            new Flywheel(hardwareMap, telemetry, runtime, "nectarFlywheel",true,flywheelMotorAffectOnAcceleration,flywheelAccelerationThreshold,flywheelDropMeasurementInterval,flywheelLaunchDetectionTimeout,flywheelPConstant,flywheelIConstant,flywheelDConstant,flywheelFConstant),
             new Turret(hardwareMap, "nectarTurretServo", "nectarTurretEncoder","nectarTurretBeam",encoderTicksToRevOfTurret,turretP,turretI,turretD,errorTolerance,turretROM,homingPower),
             new TrajectoryKinematics(
                     //construct regression values
