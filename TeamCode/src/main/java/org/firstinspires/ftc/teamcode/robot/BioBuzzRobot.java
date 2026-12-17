@@ -21,6 +21,9 @@ public class BioBuzzRobot extends SWEEPRobot {
     // Robot subsystems
     Drivetrain drivetrain;
     BallControl ballControl;
+    Localization location;
+    public BulkHubRead bulkHubRead;
+
     private final double X_ODOMETRY_POD_OFFSET = -2.705;
     private final double Y_ODOMETRY_POD_OFFSET = -4.682;
 
@@ -34,12 +37,14 @@ public class BioBuzzRobot extends SWEEPRobot {
     public BioBuzzRobot(HardwareMap hardwareMap, Telemetry telemetry, Alliance alliance){
         super.setAlliance(alliance);
         runtime = new ElapsedTime();
+        this.ballControl = new BallControl(hardwareMap, telemetry, runtime, getAlliance());
+        this.bulkHubRead = new BulkHubRead(hardwareMap);
+        this.hiveAprilTagsPortal = new HiveAprilTagsPortal(telemetry, new AprilTagCameraConfiguration(hardwareMap));
         super.telemetry = telemetry;
         super.localization = new GobildaPinpointModuleFirmware(hardwareMap, telemetry, X_ODOMETRY_POD_OFFSET, Y_ODOMETRY_POD_OFFSET, true);
         super.sequenceInterpreter = new SequenceInterpreter(new BioBuzzRobotMovementParameters());
-        this.ballControl = new BallControl(hardwareMap, telemetry, runtime, getAlliance());
-        this.drivetrain = new Drivetrain(hardwareMap, telemetry, false);
-        this.hiveAprilTagsPortal = new HiveAprilTagsPortal(telemetry, new AprilTagCameraConfiguration(hardwareMap));
+        this.drivetrain = new Drivetrain(hardwareMap, telemetry, true);
+
         subsystems = new Subsystem[]{
                 drivetrain,
                 ballControl
@@ -50,10 +55,19 @@ public class BioBuzzRobot extends SWEEPRobot {
      * This method is called once when the robot is initialized.
      */
     public void initialize() {
+        bulkHubRead.bulkReadingEnabled(false);
         ballControl.initialize(); // turret homing sequence and other init calibrations for ball systems
-        drivetrain.enableFieldCentricDriving(false);
         hiveAprilTagsPortal.initProcessor();
     }
+    /**
+     * Initializes the robot's subsystems and sets up any necessary configurations.
+     * This method is called once when the robot is initialized.
+     */
+    public void initialize(boolean bulkReadingEnabled) {
+        drivetrain.enableFieldCentricDriving(false);
+        bulkHubRead.bulkReadingEnabled(bulkReadingEnabled);
+    }
+
     /**
      * Updates the robot's subsystems and actions during teleop mode.
      * This method is called repeatedly during the teleop period.
@@ -66,13 +80,15 @@ public class BioBuzzRobot extends SWEEPRobot {
         }
         updateActions();
         telemetry.update();
-       
+        bulkHubRead.clearCache();
     }
     /**
      * Updates the robot's subsystems and actions during autonomous mode.
      * This method is called repeatedly during the autonomous period.
      */
     public void autonomousUpdate() {
+        updateActions();
+        bulkHubRead.clearCache();
         localization.update();
         Pos2D resultingPowers = new Pos2D(0,0,0);
         if (sequenceInterpreter.hasActiveSequence()){
@@ -88,6 +104,16 @@ public class BioBuzzRobot extends SWEEPRobot {
         //Other sweep logic
         telemetry.update();
 
+    }
+
+    /**
+     * Resets the yaw to 0, and manually makes the target angle
+     * to whatever the robot is at currently
+     */
+    public void resetYaw(){
+        LocalizationPacket location = localization.getLocalizationPacket();
+        localization.overrideLocalization(location.getX(),location.getY(),0);
+        drivetrain.setTargetAngle(0);
     }
     // Subsystem getters
     public Drivetrain getDrivetrain() {

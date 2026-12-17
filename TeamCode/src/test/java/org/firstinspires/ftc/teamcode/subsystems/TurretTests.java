@@ -12,12 +12,14 @@ import static org.mockito.Mockito.when;
 
 import android.util.Log;
 
+import com.broombots.sweep.Classes.Pos2D;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DigitalChannel;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.robot.subsystems.launcher.Turret;
+import org.firstinspires.ftc.teamcode.resources.PositionedVector2D;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -287,6 +289,309 @@ public class TurretTests {
         turret.update();
         verify(servo, never()).setPosition(0.6);
     }
+
+    @Test
+    public void homedOffCenterTurretRemainsAtRobotRearOnFollowingUpdates() {
+        configureOffCenterTurret(30, 180);
+        when(homingSensor.getState()).thenReturn(false);
+        turret.startHoming();
+        clearInvocations(encoder);
+
+        turret.update();
+
+        verify(encoder).setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        verify(encoder).setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        assertFalse(turret.isHoming());
+        assertEquals(180, turret.getTurretAngle(), EPSILON);
+
+        when(encoder.getCurrentPosition()).thenReturn(0);
+        turret.update();
+        assertEquals("Encoder zero must remain robot-relative 180 degrees after homing",
+                180, turret.getTurretAngle(), EPSILON);
+    }
+
+    @Test
+    public void robotRearTargetAtHomeIsOnTarget() {
+        configureOffCenterTurret(30, 180);
+        when(homingSensor.getState()).thenReturn(false);
+        turret.startHoming();
+        turret.update();
+        when(encoder.getCurrentPosition()).thenReturn(0);
+        turret.setTurretAngle(180);
+        turret.update();
+
+        assertEquals("Robot rear must correspond to turret-frame zero",
+                0, turret.getTarget(), EPSILON);
+        assertTrue("A homed turret aimed at robot rear should be on target", turret.isAtAngle());
+    }
+
+    @Test
+    public void robotRearTargetAtHomeDoesNotCommandMotion() {
+        configureOffCenterTurret(30, 180);
+        when(homingSensor.getState()).thenReturn(false);
+        turret.startHoming();
+        turret.update();
+        when(encoder.getCurrentPosition()).thenReturn(0);
+        turret.setTurretAngle(180);
+        clearInvocations(servo);
+
+        turret.update();
+
+        verify(servo).setPosition(0.5);
+    }
+
+    @Test
+    public void offCenterZeroDoesNotShiftEncoderReadings() {
+        configureOffCenterTurret(30, 180);
+        updateAtAngle(90);
+        assertEquals(270, turret.getTurretAngle(), EPSILON);
+        updateAtAngle(-90);
+        assertEquals(90, turret.getTurretAngle(), EPSILON);
+    }
+
+    @Test
+    public void robotFrameDirectionsConvertToTurretFrame() {
+        configureOffCenterTurret(30, 180);
+        double[][] cases = {
+                {180, 0}, {-180, 0}, {540, 0},
+                {270, 90}, {90, -90}, {450, -90}, {-270, -90}, {-450, 90}
+        };
+        for (double[] testCase : cases) {
+            turret.setTurretAngle(testCase[0]);
+            assertEquals("robot-relative target=" + testCase[0],
+                    testCase[1], turret.getTarget(), EPSILON);
+        }
+    }
+
+    @Test
+    public void nearestEquivalentUsesCurrentTurretFrameAngle() {
+        configureOffCenterTurret(0, 180);
+        updateAtAngle(-144);
+        turret.setTurretAngle(0);
+        assertEquals(-180, turret.getTarget(), EPSILON);
+
+        updateAtAngle(144);
+        turret.setTurretAngle(0);
+        assertEquals(180, turret.getTarget(), EPSILON);
+    }
+
+    @Test
+    public void positiveZeroOffsetAllowsTravelPastNegativeHalfRange() {
+        // Zero is 30 degrees counterclockwise from the center: limits are -240 and +180.
+        configureOffCenterTurret(30, 180);
+        updateAtAngle(-216);
+        turret.setTurretAngle(-20); // robot -20 = turret -200
+        assertEquals(-200, turret.getTarget(), EPSILON);
+
+        turret.setTurretAngle(-60); // robot -60 = turret -240, exactly at the lower limit
+        assertEquals(-240, turret.getTarget(), EPSILON);
+
+        turret.setTurretAngle(-61); // turret -241 is beyond the lower limit; wrap to +119
+        assertEquals(119, turret.getTarget(), EPSILON);
+    }
+
+    @Test
+    public void negativeZeroOffsetAllowsTravelPastPositiveHalfRange() {
+        // Zero is 30 degrees clockwise from the center: limits are -180 and +240.
+        configureOffCenterTurret(-30, 180);
+        updateAtAngle(216);
+        turret.setTurretAngle(380); // robot 380 = turret +200
+        assertEquals(200, turret.getTarget(), EPSILON);
+
+        turret.setTurretAngle(420); // robot 420 = turret +240, exactly at the upper limit
+        assertEquals(240, turret.getTarget(), EPSILON);
+
+        turret.setTurretAngle(421); // turret +241 is beyond the upper limit; wrap to -119
+        assertEquals(-119, turret.getTarget(), EPSILON);
+    }
+
+    @Test
+    public void reportedAngleIncludesRobotOffsetBeforeAnyUpdate() {
+        configureOffCenterTurret(30, 180);
+        assertEquals(180, turret.getTurretAngle(), EPSILON);
+    }
+
+    @Test
+    public void negativeRobotOffsetShiftsReportedAngle() {
+        configureOffCenterTurret(0, -90);
+        updateAtAngle(45);
+        assertEquals(-45, turret.getTurretAngle(), EPSILON);
+    }
+
+    @Test
+    public void reportedAngleIsOnlySampledDuringUpdate() {
+        when(encoder.getCurrentPosition()).thenReturn(1000);
+        turret.update();
+        double sampled = 1000 * 360.0 / TICKS_PER_TURRET_REVOLUTION;
+        when(encoder.getCurrentPosition()).thenReturn(2750);
+        assertEquals(sampled, turret.getTurretAngle(), EPSILON);
+        turret.update();
+        assertEquals(90, turret.getTurretAngle(), EPSILON);
+    }
+
+    @Test
+    public void customHomingPowerIsAppliedWhileSearching() {
+        turret = new Turret(hardwareMap, "servo", "encoder", "beam",
+                TICKS_PER_TURRET_REVOLUTION, 0.1, 0, 0, 2, ROM, 0.25);
+        when(homingSensor.getState()).thenReturn(true);
+        turret.startHoming();
+        clearInvocations(servo);
+
+        turret.update();
+
+        verify(servo).setPosition(0.75);
+    }
+
+    @Test
+    public void zeroGainsHoldServoAtStop() {
+        turret.setPIDCoefficients(0, 0, 0);
+        turret.setTurretAngle(90);
+        clearInvocations(servo);
+
+        turret.update();
+
+        verify(servo).setPosition(0.5);
+    }
+
+    @Test
+    public void positiveErrorDrivesServoBelowStop() {
+        updateAtAngle(0);
+        turret.setTurretAngle(45);
+        clearInvocations(servo);
+
+        turret.update();
+
+        ArgumentCaptor<Double> position = ArgumentCaptor.forClass(Double.class);
+        verify(servo).setPosition(position.capture());
+        assertTrue("Increasing angle requires servo position below stop",
+                position.getValue() < 0.5);
+    }
+
+    @Test
+    public void negativeErrorDrivesServoAboveStop() {
+        updateAtAngle(0);
+        turret.setTurretAngle(-45);
+        clearInvocations(servo);
+
+        turret.update();
+
+        ArgumentCaptor<Double> position = ArgumentCaptor.forClass(Double.class);
+        verify(servo).setPosition(position.capture());
+        assertTrue("Decreasing angle requires servo position above stop",
+                position.getValue() > 0.5);
+    }
+
+    @Test
+    public void upperLimitIsAcceptedAndBeyondWrapsWithZeroOffset() {
+        updateAtAngle(200);
+        turret.setTurretAngle(210);
+        assertEquals(210, turret.getTarget(), EPSILON);
+        turret.setTurretAngle(211);
+        assertEquals(-149, turret.getTarget(), EPSILON);
+    }
+
+    @Test
+    public void lowerLimitIsAcceptedAndBeyondWrapsWithZeroOffset() {
+        updateAtAngle(-200);
+        turret.setTurretAngle(-210);
+        assertEquals(-210, turret.getTarget(), EPSILON);
+        turret.setTurretAngle(-211);
+        assertEquals(149, turret.getTarget(), EPSILON);
+    }
+
+    @Test
+    public void targetsCanBeSetWhileDisabledWithoutCommandingServo() {
+        turret.setDisabled(true);
+        clearInvocations(servo);
+
+        turret.setTurretAngle(90);
+        turret.update();
+
+        assertEquals(90, turret.getTarget(), EPSILON);
+        verify(servo, never()).setPosition(org.mockito.ArgumentMatchers.anyDouble());
+    }
+
+    @Test
+    public void homingCanBeRestartedAfterCompletion() {
+        when(homingSensor.getState()).thenReturn(false);
+        turret.startHoming();
+        turret.update();
+        assertFalse(turret.isHoming());
+
+        clearInvocations(encoder, servo);
+        turret.startHoming();
+        turret.update();
+
+        verify(encoder).setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        verify(servo).setPosition(0.5);
+        assertFalse(turret.isHoming());
+    }
+
+    @Test
+    public void reachableTargetsDoNotLogWarnings() {
+        try (MockedStatic<Log> log = Mockito.mockStatic(Log.class)) {
+            turret.setTurretAngle(90);
+            turret.setTurretAngle(-180);
+            log.verify(() -> Log.w(org.mockito.ArgumentMatchers.anyString(),
+                    org.mockito.ArgumentMatchers.anyString()), never());
+        }
+    }
+
+    @Test
+    public void offCenterNonFiniteTargetsAreRejectedWithoutChangingTarget() {
+        configureOffCenterTurret(30, 180);
+        turret.setTurretAngle(45);
+        try {
+            turret.setTurretAngle(Double.NaN);
+            fail("Expected an IllegalArgumentException");
+        } catch (IllegalArgumentException expected) {
+            assertEquals(-135, turret.getTarget(), EPSILON);
+        }
+    }
+
+    @Test
+    public void homedOffCenterTurretReportsOutOfFrameTargetAsNotAtAngle() {
+        configureOffCenterTurret(30, 180);
+        when(homingSensor.getState()).thenReturn(false);
+        turret.startHoming();
+        turret.update();
+        turret.setTurretAngle(90); // turret-frame target -90, a quarter turn from home
+        assertFalse(turret.isAtAngle());
+    }
+
+    @Test
+    public void unhomedOffCenterTurretAtEncoderZeroIsOnTarget() {
+        configureOffCenterTurret(30, 180);
+        turret.setTurretAngle(180);
+        assertEquals(0, turret.getTarget(), EPSILON);
+        assertTrue(turret.isAtAngle());
+    }
+
+    @Test
+    public void spinningRobotTargetJumpsAcrossTravelLimit() {
+        // Field-fixed aim at 0 degrees while the robot turns; the turret is assumed to track ideally.
+        // Documents that the robot-relative setpoint wraps by ~360 degrees at the travel limit instead of holding there.
+        double[] targets = new double[23];
+        for (int i = 0; i < targets.length; i++) {
+            double heading = i * 10;
+            turret.setTurretAngle(-heading);
+            targets[i] = turret.getTarget();
+            updateAtAngle(targets[i]);
+        }
+
+        assertEquals(-200, targets[20], EPSILON);
+        assertEquals(-210, targets[21], EPSILON);
+        assertEquals(140, targets[22], EPSILON);
+        assertTrue("Setpoint should jump across the range rather than clamp",
+                Math.abs(targets[22] - targets[21]) > 300);
+    }
+
+    private void configureOffCenterTurret(double zeroOffset, double robotOffset) {
+        turret = new Turret(hardwareMap, "servo", "encoder", "beam",
+                TICKS_PER_TURRET_REVOLUTION, 0.1, 0, 0, 2, ROM, 0.1,
+                new PositionedVector2D(0, new Pos2D(0, 0, 0)), zeroOffset, robotOffset);
+    }
+
     private void updateAtAngle(double degrees) {
         int ticks = (int) Math.round(degrees * TICKS_PER_TURRET_REVOLUTION / 360);
         when(encoder.getCurrentPosition()).thenReturn(ticks);

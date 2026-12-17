@@ -20,6 +20,7 @@ public class Intake implements Subsystem {
     private boolean restartQueued = false;
     public Intake(HardwareMap hardwareMap, Telemetry telemetry, ElapsedTime runtime){
         this.telemetry = telemetry;
+        this.runtime = runtime;
         this.intake = (hardwareMap.get(DcMotorEx.class,"intakeMotor"));
     }
     @Override
