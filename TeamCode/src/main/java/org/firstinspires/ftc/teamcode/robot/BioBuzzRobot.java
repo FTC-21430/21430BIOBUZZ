@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.robot;
 
 import com.acmerobotics.dashboard.config.Config;
 
+import com.broombots.sweep.Classes.Localization;
 import com.broombots.sweep.Classes.Pos2D;
 import com.broombots.sweep.Classes.SWEEPRobot;
 import com.broombots.sweep.Classes.Subsystem;
@@ -21,14 +22,7 @@ public class BioBuzzRobot extends SWEEPRobot {
     // Robot subsystems
     Drivetrain drivetrain;
     BallControl ballControl;
-    TransferSystem transferSystem;
     Localization location;
-
-    ColorSensor colorSensor;
-
-    private final double X_ODOMETRY_POD_OFFSET = 0.0;
-    private final double Y_ODOMETRY_POD_OFFSET = 0.0;
-
     private final double X_ODOMETRY_POD_OFFSET = -2.705;
     private final double Y_ODOMETRY_POD_OFFSET = -4.682;
 

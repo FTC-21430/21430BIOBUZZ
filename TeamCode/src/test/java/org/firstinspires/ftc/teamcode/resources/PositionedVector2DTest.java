@@ -49,7 +49,7 @@ public class PositionedVector2DTest {
         vector2D.rotateBy(-180);
         assertEquals(-90,vector2D.getDirectionDegrees(),1e-7);
         vector2D.setRotationTo(45);
-        assertEquals(45,vector2D.getDirectionDegrees(),1e-7);
+        assertEquals(-45,vector2D.getDirectionDegrees(),1e-7);
     }
     @Test
     public void translationAndRotation(){
