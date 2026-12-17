@@ -5,15 +5,15 @@ import com.broombots.sweep.Classes.SWEEPAction;
 
 import org.firstinspires.ftc.teamcode.robot.BioBuzzRobot;
 
-public class ActiveShootIntakeAction extends SWEEPAction {
-    public ActiveShootIntakeAction(BioBuzzRobot robot, Pos2D pos2D, double time, double range, double waitTime){
+public class ShootOneRoundAction extends SWEEPAction {
+    public ShootOneRoundAction(BioBuzzRobot robot, Pos2D pos2D, double time, double range, double waitTime){
         super(robot, pos2D, time, range, waitTime);
     }
     /**
      * Standard Action, Triggers without condition, used in Teleop
      * @param robot the robot that the action will be triggered on
      */
-    public ActiveShootIntakeAction(BioBuzzRobot robot){
+    public ShootOneRoundAction(BioBuzzRobot robot){
         super(robot);
     }
 
