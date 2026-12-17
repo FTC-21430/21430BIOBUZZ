@@ -36,6 +36,8 @@ public class PollenTurretLauncher extends GenericTurretLauncher {
     public static double flywheelIConstant = 65;
     public static double flywheelDConstant = 45;
     public static double flywheelFConstant = 0;
+    public static double movementVelocityAimingCompensation = 0.95;
+    public static double flywheelErrorAimingCompensation = 0.03;
     /**
      * Creates the pollen launcher using its configured hardware names.
      *
@@ -46,8 +48,8 @@ public class PollenTurretLauncher extends GenericTurretLauncher {
     public PollenTurretLauncher(HardwareMap hardwareMap, Telemetry telemetry, ElapsedTime runtime) {
         super(
             new LauncherRamp(hardwareMap, "pollenLauncherRamp",servoROM,rampROM,minRampAngle),
-            new Flywheel(hardwareMap, telemetry, runtime, "pollenFlywheel",true),
-            new Turret(hardwareMap, "pollenTurretServo", "pollenTurretEncoder","pollenTurretBeam",encoderTicksToRevOfTurret,turretP,turretI,turretD,errorTolerance,turretROM,homingPower,turretVector),
+            new Flywheel(hardwareMap, telemetry, runtime, "pollenFlywheel",true,flywheelMotorAffectOnAcceleration,flywheelAccelerationThreshold,flywheelDropMeasurementInterval,flywheelLaunchDetectionTimeout,flywheelPConstant,flywheelIConstant,flywheelDConstant,flywheelFConstant),
+            new Turret(hardwareMap, "pollenTurretServo", "pollenTurretEncoder","pollenTurretBeam",encoderTicksToRevOfTurret,turretP,turretI,turretD,errorTolerance,turretROM,homingPower,turretVector,turretZeroOffset,turretZeroOffsetFromRobot),
             new TrajectoryKinematics(
                     //construct regression values
                     // speed regression
