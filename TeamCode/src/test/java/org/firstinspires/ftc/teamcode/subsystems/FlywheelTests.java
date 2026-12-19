@@ -45,20 +45,21 @@ public class FlywheelTests {
                 gain, THRESHOLD, DROP_INTERVAL, timeout, 0, 0, 0, holdPower);
     }
 
-    /** Feeds one velocity sample per update, with the given motor power. */
-    private void feed(double power, double... velocities) {
+    /** Feeds one velocity sample (RPM) per update, with the given motor power. */
+    private void feed(double power, double... rpmVelocities) {
         when(motor.getPower()).thenReturn(power);
-        for (double velocity : velocities) {
-            when(motor.getVelocity()).thenReturn(velocity);
+        for (double rpm : rpmVelocities) {
+            // The motor reports ticks/s; Flywheel converts back to RPM.
+            when(motor.getVelocity()).thenReturn(flywheel.convertToTPS(rpm));
             flywheel.update();
         }
     }
 
-    /** Feeds a linear ramp: start, start + step, ... over count samples. */
-    private void ramp(double power, double start, double stepPerSample, int count) {
+    /** Feeds a linear RPM ramp: start, start + step, ... over count samples. */
+    private void ramp(double power, double startRpm, double stepRpmPerSample, int count) {
         when(motor.getPower()).thenReturn(power);
         for (int k = 0; k < count; k++) {
-            when(motor.getVelocity()).thenReturn(start + k * stepPerSample);
+            when(motor.getVelocity()).thenReturn(flywheel.convertToTPS(startRpm + k * stepRpmPerSample));
             flywheel.update();
         }
     }
