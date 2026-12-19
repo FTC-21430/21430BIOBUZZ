@@ -27,7 +27,7 @@ import org.mockito.junit.MockitoJUnitRunner;
 @RunWith(MockitoJUnitRunner.class)
 public class PollenFlywheelTest {
     private static final double DELTA = 1e-6;
-    private static final double RPM_TO_TICKS_CONVERSION = 28.0*60.0;
+    private static final double RPM_TO_TICKS_CONVERSION = 28.0/60.0;
     private static final String HARDWARWE_NAME = "pollenFlywheel";
     private static double EXPECTED_P = 70;
     private static double EXPECTED_I = 65;
@@ -76,7 +76,7 @@ public class PollenFlywheelTest {
     @Test
     public void setTargetSpeed_convertsRpmAndUpdatesTargetSpeed(){
         double inputRpm = 100.0;
-        double expectedTargetSpeed = inputRpm * RPM_TO_TICKS_CONVERSION;
+        double expectedTargetSpeed = inputRpm;
 
         pollenFlywheel.setTargetSpeed(inputRpm);
 
@@ -85,7 +85,7 @@ public class PollenFlywheelTest {
     @Test
     public void setDisabled_whenFalse_preservesTargetSpeed(){
         double inputRpm = 20.0;
-        double expectedTargetSpeed = inputRpm * RPM_TO_TICKS_CONVERSION;
+        double expectedTargetSpeed = inputRpm;
         pollenFlywheel.setTargetSpeed(inputRpm);
 
         pollenFlywheel.setDisabled(false);
@@ -94,18 +94,19 @@ public class PollenFlywheelTest {
     }
     @Test
     public void update_commandsTargetVelocityAndReadsCurrentVelocityFromMotor(){
-        double inputRpm = 50.0;
-        double expectedCommandedVelocity = inputRpm * RPM_TO_TICKS_CONVERSION;
-        pollenFlywheel.setTargetSpeed(inputRpm);
+            double inputRpm = 50.0;
+            double expectedCommandedVelocity = inputRpm * 28.0 / 60.0;
+            pollenFlywheel.setTargetSpeed(inputRpm);
 
-        double simulatedEncoderVelocity = 80000.0;
-        when(mockMotor.getVelocity()).thenReturn(simulatedEncoderVelocity);
+            double simulatedEncoderVelocity = 80000.0;
+            double expectedCurrentSpeed = simulatedEncoderVelocity * 60.0 / 28.0;
 
-        pollenFlywheel.update();
+            when(mockMotor.getVelocity()).thenReturn(simulatedEncoderVelocity);
+            pollenFlywheel.update();
+            verify(mockMotor).setVelocity(expectedCommandedVelocity);
+            assertEquals(expectedCurrentSpeed, pollenFlywheel.getCurrentSpeed(), DELTA);
+        }
 
-        verify(mockMotor).setVelocity(expectedCommandedVelocity);
-        assertEquals(simulatedEncoderVelocity,pollenFlywheel.getCurrentSpeed(),DELTA);
-    }
     @Test
     public void isAtSpeed_whenWithinAccuracyThreshold_returnsTrue(){
         pollenFlywheel.setAccuracyThreshold(50.0);
