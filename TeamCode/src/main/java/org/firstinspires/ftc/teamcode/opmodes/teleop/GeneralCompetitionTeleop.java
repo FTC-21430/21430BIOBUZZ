@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.opmodes.teleop;
 
+import com.broombots.sweep.Classes.LocalizationPacket;
 import com.broombots.sweep.Classes.Robot;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
@@ -20,6 +21,12 @@ public abstract class GeneralCompetitionTeleop extends LinearOpMode {
         BioBuzzRobot robot = new BioBuzzRobot(hardwareMap, telemetry, alliance);
         robot.initialize();
         robot.getDrivetrain().enableFieldCentricDriving(true);
+        if (blackboard.containsKey("localization")){
+            LocalizationPacket packet = (LocalizationPacket) blackboard.remove("localization");
+            assert packet != null;
+            robot.localization.overrideLocalization(packet.getX(),packet.getY(),packet.getYaw());
+        }
+
         waitForStart();
         while (opModeIsActive()){
             // action / robot state control
