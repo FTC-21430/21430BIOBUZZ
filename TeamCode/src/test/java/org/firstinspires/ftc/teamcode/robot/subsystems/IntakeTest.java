@@ -38,7 +38,7 @@ public class IntakeTest {
     @Before
     public void setup() {
         when(mockHardwareMap.get(DcMotorEx.class, "intakeMotor")).thenReturn(mockMotor);
-        intake = new Intake(mockHardwareMap, mockTelemetry, new ElapsedTime());
+        intake = new Intake(mockHardwareMap, mockTelemetry);
     }
     @Test
     public void go_Forward() throws InterruptedException {
