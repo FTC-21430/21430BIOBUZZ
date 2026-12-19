@@ -15,10 +15,10 @@ public class Intake implements Subsystem {
     //Current power of the intake motor
     private double motorPower = 0;
     //This sets the time value for the intake so it runs for 3 seconds\
-    private ElapsedTime runtime = null;
+    private ElapsedTime runtime = new ElapsedTime();
     private double intakeTime = 0;
     private boolean restartQueued = false;
-    public Intake(HardwareMap hardwareMap, Telemetry telemetry, ElapsedTime runtime){
+    public Intake(HardwareMap hardwareMap, Telemetry telemetry){
         this.telemetry = telemetry;
         this.runtime = runtime;
         this.intake = (hardwareMap.get(DcMotorEx.class,"intakeMotor"));
