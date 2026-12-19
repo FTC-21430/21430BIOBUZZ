@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.robot;
 
+import com.broombots.sweep.Classes.LocalizationPacket;
 import com.broombots.sweep.Classes.Pos2D;
 import com.broombots.sweep.Classes.Subsystem;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -8,6 +9,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.resources.ServoPlus;
+import org.firstinspires.ftc.teamcode.resources.Vector2D;
 import org.firstinspires.ftc.teamcode.robot.subsystems.launcher.NectarTurretLauncher;
 import org.firstinspires.ftc.teamcode.robot.subsystems.launcher.PollenTurretLauncher;
 
@@ -70,12 +72,12 @@ public class ShootingControl implements Subsystem {
         nectarLauncher.setDisabled(disable);
     }
     /**
-     * Reserves an aiming target; aiming is not yet implemented.
-     *
-     * @param pos target position
+     * Updates the aiming vector to both launchers
+     * @param aimVector
+     * @param localizationPacket
      */
-    public void setAimPosition(Pos2D pos){
-
+    public void setAimVector(Vector2D aimVector, LocalizationPacket localizationPacket){
+        pollenLauncher.updateAimVector(aimVector, localizationPacket);
     }
     /**
      * Selects the shooting mode and sets the corresponding gate position.
@@ -98,5 +100,15 @@ public class ShootingControl implements Subsystem {
                 gateServo.setServoPos(GATE_CLOSED_POSITION);
                 break;
         }
+    }
+    public PollenTurretLauncher getPollenLauncher(){
+        return pollenLauncher;
+    }
+    public NectarTurretLauncher getNectarLauncher(){
+        return nectarLauncher;
+    }
+    public void idleFlywheels(){
+        pollenLauncher.setFlywheelSpeed(PollenTurretLauncher.flywheelIdleRPM);
+        nectarLauncher.setFlywheelSpeed(NectarTurretLauncher.flywheelIdleRPM);
     }
 }

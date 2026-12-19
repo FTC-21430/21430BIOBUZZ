@@ -2,10 +2,12 @@ package org.firstinspires.ftc.teamcode.robot.subsystems.launcher;
 
 import com.broombots.sweep.Classes.LerpFunction;
 import com.broombots.sweep.Classes.LerpFunctionBuilder;
+import com.broombots.sweep.Classes.LocalizationPacket;
 import com.broombots.sweep.Classes.Subsystem;
 
 import org.firstinspires.ftc.teamcode.resources.PositionedVector2D;
 import org.firstinspires.ftc.teamcode.resources.TrajectoryKinematics;
+import org.firstinspires.ftc.teamcode.resources.Vector2D;
 
 /** Combines a turret, adjustable ramp, and flywheel into a launcher subsystem. */
 public class GenericTurretLauncher implements Subsystem{
@@ -30,19 +32,49 @@ public class GenericTurretLauncher implements Subsystem{
             this.turret = turret;
             this.trajectoryKinematics = trajectoryKinematics;
         }
-        @Override
-        public void setDisabled(boolean disable) {
-            turret.setDisabled(disable);
-            launcherRamp.setDisabled(disable);
-            flywheel.setDisabled(disable);
-        }
+    @Override
+    public void setDisabled(boolean disable) {
+        turret.setDisabled(disable);
+        launcherRamp.setDisabled(disable);
+        flywheel.setDisabled(disable);
+    }
 
-        @Override
-        public void update() {
-            turret.update();
-            launcherRamp.update();
-            flywheel.update();
-        }
+    @Override
+    public void update() {
+        turret.update();
+        launcherRamp.update();
+        flywheel.update();
+    }
+    public void updateAimVector(Vector2D aimingVector, LocalizationPacket localizationPacket){
+        trajectoryKinematics.calculateTrajectory(aimingVector, flywheel.getCurrentSpeed(), localizationPacket);
+        setHoodAngle(trajectoryKinematics.getResultAngle());
+        setFlywheelSpeed(trajectoryKinematics.getResultSpeed());
+        setTurretAngle(trajectoryKinematics.getResultTurretAngle());
+    }
+
+    /**
+     * an unexpected drop in velocity started
+     * @return true if there was a perceived launch
+     */
+    public boolean launchedElement(){
+        return flywheel.launchedElement();
+    }
+
+    /**
+     * An unexpected drop in velocity is happening
+     * @return true if actively launching
+     */
+    public boolean launchingElement(){
+        return flywheel.launchingElement();
+    }
+
+    /**
+     * An unexpected drop in velocity just finished
+     * @return true if just completed
+     */
+    public boolean wasLaunchingElement(){
+        return flywheel.wasLaunchingElement();
+    }
 
         /**
          * Sets the turret's target angle.

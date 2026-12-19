@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.robot;
 
 import com.acmerobotics.dashboard.config.Config;
 
+import com.broombots.sweep.Classes.Action;
 import com.broombots.sweep.Classes.Localization;
 import com.broombots.sweep.Classes.LocalizationPacket;
 import com.broombots.sweep.Classes.Pos2D;
@@ -28,6 +29,8 @@ public class BioBuzzRobot extends SWEEPRobot {
 
     private final double X_ODOMETRY_POD_OFFSET = -2.705;
     private final double Y_ODOMETRY_POD_OFFSET = -4.682;
+    private boolean automatedHiveSwitchEnabled = false;
+    private HiveAprilTagsPortal.CELLS currentTargetCell;
 
     HiveAprilTagsPortal hiveAprilTagsPortal;
     /**
@@ -38,10 +41,16 @@ public class BioBuzzRobot extends SWEEPRobot {
      */
     public BioBuzzRobot(HardwareMap hardwareMap, Telemetry telemetry, Alliance alliance){
         super.setAlliance(alliance);
+        if (alliance == Alliance.RED){
+            currentTargetCell = HiveAprilTagsPortal.CELLS.RED_POSITIVE; // default starting position of red hive
+        }else{
+            currentTargetCell = HiveAprilTagsPortal.CELLS.BLUE_NEGATIVE; // default starting position of blue hive
+        }
+
         runtime = new ElapsedTime();
         this.ballControl = new BallControl(hardwareMap, telemetry, runtime, getAlliance());
         this.bulkHubRead = new BulkHubRead(hardwareMap);
-        this.hiveAprilTagsPortal = new HiveAprilTagsPortal(telemetry, new AprilTagCameraConfiguration(hardwareMap));
+        this.hiveAprilTagsPortal = new HiveAprilTagsPortal(telemetry, new AprilTagCameraConfiguration(hardwareMap), getAlliance());
         super.telemetry = telemetry;
         super.localization = new GobildaPinpointModuleFirmware(hardwareMap, telemetry, X_ODOMETRY_POD_OFFSET, Y_ODOMETRY_POD_OFFSET, true);
         super.sequenceInterpreter = new SequenceInterpreter(new BioBuzzRobotMovementParameters());
@@ -70,17 +79,23 @@ public class BioBuzzRobot extends SWEEPRobot {
         bulkHubRead.bulkReadingEnabled(bulkReadingEnabled);
     }
 
+    public void setAutomatedHiveSwitchEnabled(boolean enabled){
+        automatedHiveSwitchEnabled = enabled;
+    }
     /**
      * Updates the robot's subsystems and actions during teleop mode.
      * This method is called repeatedly during the teleop period.
      */
     public void teleopUpdate() {
         hiveAprilTagsPortal.updateProcess(0, runtime.seconds(), true);
+        if (automatedHiveSwitchEnabled){
+            setTargetCell(hiveAprilTagsPortal.getTargetHive());
+        }
         localization.update();
+        updateActions();
         for (Subsystem subsystem : subsystems){
             subsystem.update();
         }
-        updateActions();
         telemetry.update();
         bulkHubRead.clearCache();
     }
@@ -89,7 +104,10 @@ public class BioBuzzRobot extends SWEEPRobot {
      * This method is called repeatedly during the autonomous period.
      */
     public void autonomousUpdate() {
-        updateActions();
+        hiveAprilTagsPortal.updateProcess(ballControl.shootingControl.getPollenLauncher().getTurretAngle(),getGameTime(),false);
+        if (automatedHiveSwitchEnabled){
+            setTargetCell(hiveAprilTagsPortal.getTargetHive());
+        }
         bulkHubRead.clearCache();
         localization.update();
         Pos2D resultingPowers = new Pos2D(0,0,0);
@@ -102,7 +120,9 @@ public class BioBuzzRobot extends SWEEPRobot {
         telemetry.addData("power angle", resultingPowers.angle);
         //noinspection SuspiciousNameCombination
         drivetrain.updateMovementVector(resultingPowers.y, resultingPowers.x, resultingPowers.angle);
-        drivetrain.update();
+        for (Subsystem subsystem : subsystems){
+            subsystem.update();
+        }
         //Other sweep logic
         telemetry.update();
 
@@ -127,23 +147,48 @@ public class BioBuzzRobot extends SWEEPRobot {
     public HiveAprilTagsPortal getHiveAprilTagsPortal() {
         return hiveAprilTagsPortal;
     }
-    // Robot action definitions
-    /**
-     * Creates an ExampleAction to demonstrate how actions should be defined
-     * @param position The coordinate around which the action is triggered.
-     * @param time       The duration for which the action runs (in seconds).
-     * @param range      The trigger radius for the action (in inches).
-     * @return An instance of ExampleAction.
-     */
-    public ExampleAction exampleAction(Pos2D position, double time, double range){
-        return new ExampleAction(this, position, time, range, 0);
+    public Pos2D getAimTarget(){
+        return getTargetHivePosition(currentTargetCell);
     }
-
-    /**
-     * Simplified example action which used default parameters
-     * @return new exampleAction
-     */
-    public ExampleAction exampleAction(){
-        return new ExampleAction(this);
+    public Pos2D getTargetHivePosition(HiveAprilTagsPortal.CELLS targetCell){
+        Pos2D result;
+        final double HIVE_TARGET_X = 16.225;
+        final double HIVE_TARGET_Y = 12.742;
+        switch (targetCell){
+            case RED_POSITIVE:
+                result = new Pos2D(HIVE_TARGET_X, -HIVE_TARGET_Y, 0);
+                break;
+            case RED_NEGATIVE:
+                result = new Pos2D(-HIVE_TARGET_X, -HIVE_TARGET_Y, 0);
+                break;
+            case BLUE_POSITIVE:
+                result = new Pos2D(HIVE_TARGET_X, HIVE_TARGET_Y, 0);
+                break;
+            default: // blue negative
+                result = new Pos2D(-HIVE_TARGET_X, HIVE_TARGET_Y, 0);
+                break;
+        }
+        return result;
+    }
+    public void switchTargetCell(){
+        switch (getAlliance()){
+            case RED:
+                if (currentTargetCell == HiveAprilTagsPortal.CELLS.RED_NEGATIVE){
+                    currentTargetCell = HiveAprilTagsPortal.CELLS.RED_POSITIVE;
+                }else{
+                    currentTargetCell = HiveAprilTagsPortal.CELLS.RED_NEGATIVE;
+                }
+                break;
+            case BLUE:
+                if (currentTargetCell == HiveAprilTagsPortal.CELLS.BLUE_NEGATIVE){
+                    currentTargetCell = HiveAprilTagsPortal.CELLS.BLUE_POSITIVE;
+                }else{
+                    currentTargetCell = HiveAprilTagsPortal.CELLS.BLUE_NEGATIVE;
+                }
+                break;
+        }
+    }
+    public void setTargetCell(HiveAprilTagsPortal.CELLS cell){
+        currentTargetCell = cell;
     }
 }

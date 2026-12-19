@@ -4,10 +4,13 @@ import com.broombots.sweep.Classes.Pos2D;
 import com.broombots.sweep.Classes.SWEEPAction;
 
 import org.firstinspires.ftc.teamcode.robot.BioBuzzRobot;
+import org.firstinspires.ftc.teamcode.robot.ShootingControl;
 
 public class IdleAction extends SWEEPAction {
+    BioBuzzRobot robot;
+
     /**
-     * Creates an example action that triggers around a pos2D and can run for a set amount of time.
+     * Creates an idle action that triggers around a pos2D and can run for a set amount of time.
      * Used while running SWEEP Sequences
      *
      * @param pos2D trigger center pos2D
@@ -17,6 +20,7 @@ public class IdleAction extends SWEEPAction {
      */
     public IdleAction(BioBuzzRobot robot, Pos2D pos2D, double time, double range, double waitTime){
         super(robot, pos2D, time, range, waitTime);
+        this.robot = robot;
     }
 
     /**
@@ -25,30 +29,27 @@ public class IdleAction extends SWEEPAction {
      */
     public IdleAction(BioBuzzRobot robot){
         super(robot);
+        this.robot = robot;
     }
 
     @Override
     public void execute() {
-        // This is where you would put the code that you want to run when this action is executed
+        robot.getBallControl().shootingControl.setShootingMode(ShootingControl.ShootingMode.INACTIVE);
+        robot.getBallControl().intakeSystem.stopIntake();
+        robot.getBallControl().transferSystem.stop();
+        // TODO(#112): drop both flywheels to idle speed once ShootingControl has an idle method
     }
     @Override
     public void process(){
-        // This is where you would put the code that you want to iterate while this action is being processed
+        robot.getBallControl().shootingControl.setAimPosition(robot.getAimTarget());
     }
     @Override public boolean completion(){
-        // This is where you would put the code that you want to run to check if this action is complete
-        return true; // Action is complete
+        return false; // holds in teleop until another action replaces it
     }
     @Override
     public boolean interrupt(){
-        // This is the code that will be run when another action needs to interrupt this one, and it is still running.
-        // Put code here that will safely make this action ready for whatever comes next
-        return true; 
-        //once this returns true, it is safe to transition. If condition is unsafe for transition,
-        // return false and this method will be called again until it is safe.
+        return true; // idle is always safe to leave
     }
     @Override public void end(){
-        // This is where you would put the code that you want to run when this action is completed
     }
 }
-

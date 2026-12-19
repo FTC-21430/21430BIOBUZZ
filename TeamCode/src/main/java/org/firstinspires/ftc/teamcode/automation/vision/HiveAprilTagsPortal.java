@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.automation.vision;
 
 import com.broombots.sweep.Classes.LocalizationPacket;
+import com.broombots.sweep.Classes.Robot;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.matrices.OpenGLMatrix;
@@ -46,15 +47,25 @@ public class HiveAprilTagsPortal {
     // Latest averaged robot pose on the field; stays at the origin until the first detection.
     private Pose3D resultingLocalization = new Pose3D(new Position(DistanceUnit.INCH,0,0,0,0),new YawPitchRollAngles(AngleUnit.DEGREES, 0,0,0,0));
     private ArrayList<Pose3D> hivePositions = new ArrayList<>();
+    private CELLS lastDetectedUp;
+    private final Robot.Alliance alliance;
 
     /**
      * Builds the fixed camera-to-turret and turret-to-robot transformations from the tuned camera configuration.
      * @param telemetry used to post debug information when requested in {@link #updateProcess(double, double, boolean)}
      * @param cameraConfiguration camera name, lens intrinsics, resolution, and mounting transforms
      */
-    public HiveAprilTagsPortal(Telemetry telemetry, AprilTagCameraConfiguration cameraConfiguration){
+    public HiveAprilTagsPortal(Telemetry telemetry, AprilTagCameraConfiguration cameraConfiguration, Robot.Alliance alliance){
         this.telemetry = telemetry;
         this.cameraConfiguration = cameraConfiguration;
+        this.alliance = alliance;
+
+        if (alliance == Robot.Alliance.RED){
+            lastDetectedUp = CELLS.RED_POSITIVE;
+        }
+        else {
+            lastDetectedUp = CELLS.BLUE_NEGATIVE;
+        }
 
         turretToRobotTransformation = OpenGLMatrix.identityMatrix()
                 .translated(
@@ -158,6 +169,20 @@ public class HiveAprilTagsPortal {
             }
             poses.add(detection.getFieldPose(turretAngle));
             hivePositions.add(detection.getHivePosition());
+
+            if (false){ // detection facing up
+                switch (alliance){
+                    case RED:
+                        if (detection.getCellType() == CELLS.RED_NEGATIVE || detection.getCellType() == CELLS.RED_POSITIVE){
+                            lastDetectedUp = detection.getCellType();
+                        }
+                        break;
+                    case BLUE:
+                        if (detection.getCellType() == CELLS.BLUE_NEGATIVE || detection.getCellType() == CELLS.BLUE_POSITIVE){
+                            lastDetectedUp = detection.getCellType();
+                        }
+                }
+            }
         }
         // sum every component of every pose, then divide by the count below to average them
         double i = 0;
@@ -200,5 +225,9 @@ public class HiveAprilTagsPortal {
     }
     public ArrayList<Pose3D> getHivePositions(){
         return hivePositions;
+    }
+
+    public CELLS getTargetHive(){
+        return lastDetectedUp;
     }
 }

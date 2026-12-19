@@ -39,6 +39,7 @@ public class NectarTurretLauncher extends GenericTurretLauncher {
     public static double flywheelFConstant = 0;
     public static double movementVelocityAimingCompensation = 0.95;
     public static double flywheelErrorAimingCompensation = 0.03;
+    public static double flywheelIdleRPM = 2000;
     /**
      * Creates the nectar launcher using its configured hardware names.
      *
