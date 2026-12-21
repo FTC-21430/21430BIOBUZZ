@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.robot.subsystems;
 
 import com.broombots.sweep.Classes.Subsystem;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
@@ -22,6 +23,8 @@ public class Intake implements Subsystem {
         this.telemetry = telemetry;
         this.runtime = runtime;
         this.intake = (hardwareMap.get(DcMotorEx.class,"intakeMotor"));
+        //This is the correct direction of the intake
+        intake.setDirection(DcMotorSimple.Direction.REVERSE);
     }
     @Override
     public void update() {
@@ -46,7 +49,7 @@ public class Intake implements Subsystem {
     }
 
     //Runs the intake backward at a constant speed
-    public void goBackward() throws InterruptedException {
+    public void goBackward() {
         motorPower = -constantIntakeSpeed;
         intake.setPower(motorPower);
         restartQueued = false;
@@ -56,7 +59,7 @@ public class Intake implements Subsystem {
      * @param seconds the ammount of time the intake runs
      * @throws InterruptedException
      */
-    public void goBackwardFor(double seconds) throws InterruptedException {
+    public void goBackwardFor(double seconds) {
         motorPower = -constantIntakeSpeed;
         intake.setPower(motorPower);
         runtime.reset();
