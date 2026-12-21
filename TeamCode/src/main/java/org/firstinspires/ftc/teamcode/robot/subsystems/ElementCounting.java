@@ -4,13 +4,15 @@ import com.broombots.sweep.Classes.Robot;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import java.util.Objects;
+@SuppressWarnings("unused")
 public class ElementCounting {
-    private BeamBreakSensor beamBreakSensor;
-    private ElapsedTime runtime;
+    private final BeamBreakSensor BEAM_BREAK_SENSOR;
+    private final ElapsedTime RUNTIME;
     private ColorSensor colorSensor;
     private final ColorSensor.COLORS avoidColor;
-    private double pollenTimeout = 200; //In milliseconds
-    private double nectarTimeout = 250; //In milliseconds
+    public static double pollenTimeout = 200; //In milliseconds
+    public static double nectarTimeout = 250; //In milliseconds
     private int elementCount = 0; //Number of element in robot
     private boolean isPollen;
     private boolean isEjecting = false;
@@ -19,29 +21,27 @@ public class ElementCounting {
      * @param hardwareMap gets hardwareMap for the param of BeamBrakeSensor.java
      */
     public ElementCounting(HardwareMap hardwareMap, ElapsedTime runtime, Robot.Alliance alliance) {
-        switch(alliance) {
-            case RED:
-                avoidColor = ColorSensor.COLORS.BLUE;
-                break;
-            default:
-                avoidColor = ColorSensor.COLORS.RED;
+        if (Objects.requireNonNull(alliance) == Robot.Alliance.RED) {
+            avoidColor = ColorSensor.COLORS.BLUE;
+        } else {
+            avoidColor = ColorSensor.COLORS.RED;
         }
-        this.runtime=runtime;
+        this.RUNTIME =runtime;
         String hardwareAddress = "beamBreak";
-        beamBreakSensor = new BeamBreakSensor(hardwareAddress,hardwareMap);
+        BEAM_BREAK_SENSOR = new BeamBreakSensor(hardwareAddress,hardwareMap);
     }
     
     /**
      * Checks for if the element timeout has passed and then if there's a new element
      */
     public void update(){
-        if(isPollen && pollenTimeout>runtime.milliseconds()){
+        if(isPollen && pollenTimeout> RUNTIME.milliseconds()){
             return;
         }
-        if(!isPollen && nectarTimeout>runtime.milliseconds()){
+        if(!isPollen && nectarTimeout> RUNTIME.milliseconds()){
             return;
         }
-        if(beamBreakSensor.isBeamBroken()){
+        if(BEAM_BREAK_SENSOR.isBeamBroken()){
             if(isEjecting){return;}
             elementCount++;
             if(colorSensor.getDetectedColor()== ColorSensor.COLORS.YELLOW){return;}
@@ -50,7 +50,7 @@ public class ElementCounting {
                 return;
             }
             isPollen = colorSensor.getDetectedColor() == ColorSensor.COLORS.YELLOW                                                                                      ;
-            runtime.reset();
+            RUNTIME.reset();
         }
     }
 

@@ -13,6 +13,7 @@ import org.firstinspires.ftc.teamcode.robot.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.robot.subsystems.TransferSystem;
 
 /** Coordinates ball handling and delegates shooting commands to {@link ShootingControl}. */
+@SuppressWarnings("unused")
 public class BallControl implements Subsystem {
     // public for simpler access for ball control subsystems for special circumstances, and reducing duplicated methods from all attributes in this class.
     public ElementCounting elementCounting; // counts elements entering the robot
@@ -72,7 +73,7 @@ public class BallControl implements Subsystem {
 
     /**
      * manually set the number of elements that the robot has
-     * @param count
+     * @param count the count to set the ball count to
      */
     public void setBallCount(int count){
         elementCounting.setElementCount(count);

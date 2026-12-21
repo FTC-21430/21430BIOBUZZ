@@ -5,13 +5,12 @@ import com.broombots.sweep.Classes.LocalizationPacket;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
-
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.robotcore.external.navigation.UnnormalizedAngleUnit;
-
+ @SuppressWarnings({"DanglingJavadoc","unused"})
 public class GobildaPinpointModuleFirmware implements Localization {
 
     // variable location for stored pinpoint from hardware map
@@ -23,9 +22,8 @@ public class GobildaPinpointModuleFirmware implements Localization {
     private double robotAngle; // in degrees
     // These are the current velocities of the robot, updates each iteration.
     private double velocityX, velocityY;
-    private double time;
-    private Telemetry telemetry;
-    private ElapsedTime runtime;
+    private final Telemetry TELEMETRY;
+    private final ElapsedTime RUNTIME;
     /**
      * Constructor for this class.
      * @param hardwareMap used to get the module from hardware map
@@ -48,9 +46,9 @@ public class GobildaPinpointModuleFirmware implements Localization {
             pinpoint.recalibrateIMU();
         }
 
-        this.telemetry = telemetry;
+        this.TELEMETRY = telemetry;
 
-        runtime = new ElapsedTime();
+        RUNTIME = new ElapsedTime();
     }
     @Override
     /**
@@ -77,13 +75,13 @@ public class GobildaPinpointModuleFirmware implements Localization {
         double dt = getDeltaTime();
         velocityX = (robotX - lastRobotX)/dt;
         velocityY = (robotY - lastRobotY)/dt;
-        telemetry.addData("velocityX", velocityX);
-        telemetry.addData("velocityY", velocityY);
+        TELEMETRY.addData("velocityX", velocityX);
+        TELEMETRY.addData("velocityY", velocityY);
     }
     // returns the time between loop iterations - resets between calls!
     private double getDeltaTime(){
-        time = runtime.seconds();
-        runtime.reset();
+        double time = RUNTIME.seconds();
+        RUNTIME.reset();
         return time;
     }
 
@@ -110,7 +108,7 @@ public class GobildaPinpointModuleFirmware implements Localization {
 
     @Override
     /**
-     * Override the position of the robot based on external localisation values
+     * Override the position of the robot based on external localization values
      * @param x inches
      * @param y inches
      * @param angle degrees

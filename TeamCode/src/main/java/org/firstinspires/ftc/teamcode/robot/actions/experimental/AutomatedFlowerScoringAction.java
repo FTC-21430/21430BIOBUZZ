@@ -4,7 +4,7 @@ import com.broombots.sweep.Classes.Pos2D;
 import com.broombots.sweep.Classes.SWEEPAction;
 
 import org.firstinspires.ftc.teamcode.robot.BioBuzzRobot;
-
+@SuppressWarnings("unused")
 public class AutomatedFlowerScoringAction extends SWEEPAction {
     /**
      * Creates an example action that triggers around a pos2D and can run for a set amount of time.

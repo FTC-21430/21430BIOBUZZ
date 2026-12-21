@@ -9,7 +9,7 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.resources.PositionedVector2D;
 import org.firstinspires.ftc.teamcode.resources.TrajectoryKinematics;
 @Config
-/** Launcher configured for the pollen hardware devices. */
+// Launcher configured for the pollen hardware devices
 public class PollenTurretLauncher extends GenericTurretLauncher {
     /** Servo range of motion used to configure the ramp. */
     public static double servoROM = 420;

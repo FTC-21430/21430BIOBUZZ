@@ -63,8 +63,8 @@ public class PositionedVector2D {
 
     /**
      * translates the vector by an amount with respect to the starting position
-     * @param x
-     * @param y
+     * @param x - x value
+     * @param y - y value
      */
     public void setTranslationTo(double x, double y){
         if (Double.isNaN(x) || Double.isInfinite(x)) throw new IllegalArgumentException("Invalid Double X");

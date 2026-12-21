@@ -3,11 +3,10 @@ package org.firstinspires.ftc.teamcode.opmodes.utilities;
 import com.broombots.sweep.Classes.Robot;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.eventloop.opmode.Utility;
-
 import org.firstinspires.ftc.teamcode.robot.BioBuzzRobot;
 
 @TeleOp
+@SuppressWarnings("unused")
 public class DrivetrainTesting extends LinearOpMode {
     @Override
     public void runOpMode(){

@@ -9,6 +9,7 @@ import org.firstinspires.ftc.teamcode.robot.subsystems.launcher.Turret;
 
 @Utility
 @Config
+@SuppressWarnings("unused")
 public class SWTestBotTurretUtil extends LinearOpMode {
     private Turret turret;
     public static double P = 0.0085;

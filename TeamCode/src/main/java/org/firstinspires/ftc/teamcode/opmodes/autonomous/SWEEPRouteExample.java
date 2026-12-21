@@ -10,6 +10,7 @@ import org.firstinspires.ftc.teamcode.robot.BioBuzzRobotMovementParameters;
 
 @Disabled
 @Autonomous (group = "example")
+@SuppressWarnings("unused")
 public class SWEEPRouteExample extends SWEEPRoute {
     @Override
     public void defineRoute() {

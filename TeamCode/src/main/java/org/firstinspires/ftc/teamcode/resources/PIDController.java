@@ -6,7 +6,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 * all this does is takes in constants and the runtime, is given a target number and a current number.
 * then calculates what motor power would be needed to get there.
  * */
-
+@SuppressWarnings("unused")
 public class PIDController {
     //Connects with the PIDFController class
   
@@ -14,7 +14,7 @@ public class PIDController {
   private double pConstant,iConstant, dConstant;
   private double iSum=0;
 
-  private double iNormal;
+  private final double I_NORMAL;
   
   // The motor power (-1.0 ~ 1.0) the PD controller outputs
   private double power;
@@ -30,7 +30,7 @@ public class PIDController {
   private double lastTime, lastError;
   
   // The runtime instance from the main op-mode
-  private ElapsedTime runtime;
+  private final ElapsedTime RUNTIME;
   private boolean shouldWrap = true;
   
   private double minWrap = 0.0, maxWrap = 0.0;
@@ -38,7 +38,7 @@ public class PIDController {
   /**
    * This is the constructor for this class, this just assigns the constants from the specific mechanism.
    * @param pConstant - Proportional Constant - used for tuning the Proportional factor.
-   * @param iConstant - Integral Constant- used for tuning the Integral factor
+   * @param iConstant - Integral Constant - used for tuning the Integral factor
    * @param dConstant - Derivative Constant - used for tuning the Derivative factor
    * @param runtime - The runtime instance from the main op-mode
    */
@@ -46,10 +46,9 @@ public class PIDController {
     this.pConstant = pConstant;
     this.dConstant = dConstant;
     this.iConstant = iConstant;
-    this.runtime = runtime;
-    shouldWrap = true;
+    this.RUNTIME = runtime;
 
-    iNormal = iConstant;
+    I_NORMAL = iConstant;
 
     // to ensure lastTime is correct for the first iteration of update.
     lastTime = runtime.time();
@@ -58,10 +57,10 @@ public class PIDController {
     this.pConstant = pConstant;
     this.dConstant = dConstant;
     this.iConstant = iConstant;
-    this.runtime = runtime;
+    this.RUNTIME = runtime;
     this.shouldWrap = shouldWrap;
 
-    iNormal = iConstant;
+    I_NORMAL = iConstant;
 
     // to ensure lastTime is correct for the first iteration of update.
     lastTime = runtime.time();
@@ -79,12 +78,12 @@ public class PIDController {
    *                        this is a sensor output that is used to calculate the new error
    */
   public void update(double currentPosition) {
-     double deltaTime = (runtime.time()-lastTime);
+     double deltaTime = (RUNTIME.time()-lastTime);
     // the error of how far you are from where you want to be
     // added wrap to the error equation
     double error = currentPosition - target;
     if (shouldWrap) {
-      error = Utlities.wrap(error);
+      error = Utilities.wrap(error);
     }
     iSum += error *deltaTime;
 
@@ -132,13 +131,19 @@ public class PIDController {
     minWrap = min;
     maxWrap = max;
   }
+  public double getMinWrap(){
+    return minWrap;
+  }
+  public double getMaxWrap(){
+    return maxWrap;
+  }
 
   public void setIntegralMode(boolean mode){
     if(mode){
       if (iConstant == 0){
         iSum = 0;
       }
-      iConstant = iNormal;
+      iConstant = I_NORMAL;
     }else{
       iConstant = 0;
     }

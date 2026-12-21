@@ -12,6 +12,7 @@ import org.firstinspires.ftc.teamcode.robot.subsystems.launcher.NectarTurretLaun
 import org.firstinspires.ftc.teamcode.robot.subsystems.launcher.PollenTurretLauncher;
 
 /** Coordinates the pollen and nectar launchers and the shooting gate. */
+@SuppressWarnings("unused")
 public class ShootingControl implements Subsystem {
 
     /** Selects which types of balls can pass through the shooting gate. */
@@ -27,9 +28,7 @@ public class ShootingControl implements Subsystem {
     }
     private final PollenTurretLauncher pollenLauncher;
     private final NectarTurretLauncher nectarLauncher;
-    private ShootingMode activeMode = ShootingMode.INACTIVE;
-
-    private ServoPlus gateServo;
+    private final ServoPlus GATE_SERVO;
     //TODO: tune positions git issue - #61 https://github.com/FTC-21430/21430BIOBUZZ/issues/61
     /** Gate servo position for both ball types. */
     public static double GATE_BOTH_POSITION = 0.0; // degrees
@@ -57,7 +56,7 @@ public class ShootingControl implements Subsystem {
     public ShootingControl(HardwareMap hardwareMap, Telemetry telemetry, ElapsedTime runtime) {
         pollenLauncher = new PollenTurretLauncher(hardwareMap, telemetry, runtime);
         nectarLauncher = new NectarTurretLauncher(hardwareMap, telemetry, runtime);
-        gateServo = new ServoPlus(hardwareMap.get(Servo.class, "launcherGate"), GATE_SERVO_ROM, GATE_MIN,GATE_MIN+GATE_ROM);
+        GATE_SERVO = new ServoPlus(hardwareMap.get(Servo.class, "launcherGate"), GATE_SERVO_ROM, GATE_MIN,GATE_MIN+GATE_ROM);
     }
     @Override
     public void update(){
@@ -83,19 +82,18 @@ public class ShootingControl implements Subsystem {
      * @param mode desired shooting mode
      */
     public void setShootingMode(ShootingMode mode){
-        this.activeMode = mode;
         switch (mode){
             case ACTIVE_ALL:
-                gateServo.setServoPos(GATE_BOTH_POSITION);
+                GATE_SERVO.setServoPos(GATE_BOTH_POSITION);
                 break;
             case ACTIVE_POLLEN:
-                gateServo.setServoPos(GATE_POLLEN_POSITION);
+                GATE_SERVO.setServoPos(GATE_POLLEN_POSITION);
                 break;
             case ACTIVE_NECTAR:
-                gateServo.setServoPos(GATE_NECTAR_POSITION);
+                GATE_SERVO.setServoPos(GATE_NECTAR_POSITION);
                 break;
             default:
-                gateServo.setServoPos(GATE_CLOSED_POSITION);
+                GATE_SERVO.setServoPos(GATE_CLOSED_POSITION);
                 break;
         }
     }

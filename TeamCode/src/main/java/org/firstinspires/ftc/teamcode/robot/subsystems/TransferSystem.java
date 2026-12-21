@@ -5,28 +5,27 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 public class TransferSystem implements Subsystem {
-    private Telemetry telemetry = null;
-    private DcMotorEx transferSystem;
+    private final Telemetry TELEMETRY;
+    private final DcMotorEx TRANSFER_SYSTEM;
     private final double constantMotorSpeed = 1;
     private double motorPower = 0;
     private boolean isDisabled  = false;
 
     public TransferSystem(HardwareMap hardwareMap, Telemetry telemetry){
-        this.telemetry = telemetry;
-        this.transferSystem = hardwareMap.get(DcMotorEx.class, "transferMotor");
-        this.transferSystem.setDirection(DcMotorSimple.Direction.FORWARD);
-        this.transferSystem.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        this.TELEMETRY = telemetry;
+        this.TRANSFER_SYSTEM = hardwareMap.get(DcMotorEx.class, "transferMotor");
+        this.TRANSFER_SYSTEM.setDirection(DcMotorSimple.Direction.FORWARD);
+        this.TRANSFER_SYSTEM.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
     }
 
     @Override
     //This sets the motor power when it is not disabled
     public void update() {
         if(isDisabled){
-            transferSystem.setPower(0);
+            TRANSFER_SYSTEM.setPower(0);
         }
     }
 //This is what happens when it is disabled
@@ -38,21 +37,21 @@ public class TransferSystem implements Subsystem {
     //It sets the direction forward
     public void spinForward(){
       motorPower = constantMotorSpeed;
-      transferSystem.setPower(motorPower);
+      TRANSFER_SYSTEM.setPower(motorPower);
     }
     //It sets the direction reverse
     public void spinReverse(){
         motorPower = -constantMotorSpeed;
-        transferSystem.setPower(motorPower);
+        TRANSFER_SYSTEM.setPower(motorPower);
     }
     //It stops the motor
     public void stop(){
-        transferSystem.setPower(0);
+        TRANSFER_SYSTEM.setPower(0);
         motorPower = 0;
     }
     //It gives you the telemetry
     public void postTelemetry(){
-        telemetry.addLine("----TRANSFER");
-        telemetry.addData("Motor Power",motorPower);
+        TELEMETRY.addLine("----TRANSFER");
+        TELEMETRY.addData("Motor Power",motorPower);
     }
 }

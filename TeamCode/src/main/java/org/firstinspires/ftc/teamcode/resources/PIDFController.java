@@ -3,13 +3,13 @@ package org.firstinspires.ftc.teamcode.resources;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 //This class extends the PIDController class to allow the feed forward constant to be used for increased accuracy and efficiency
-
+@SuppressWarnings("unused")
 public class PIDFController extends PIDController{
     private double fConstant;
 
     /**
      * @param pConstant - Proportional Constant - used for tuning the Proportional factor.
-     * @param iConstant - Integral Constant- used for tuning the Integral factor
+     * @param iConstant - Integral Constant - used for tuning the Integral factor
      * @param dConstant - Derivative Constant - used for tuning the Derivative factor
      * @param fConstant - Feed forward - adds a constant power force to the output
      * @param runtime - The runtime instance from the main op-mode
@@ -21,7 +21,7 @@ public class PIDFController extends PIDController{
 
     /**
      * @param pConstant - Proportional Constant - used for tuning the Proportional factor.
-     * @param iConstant - Integral Constant- used for tuning the Integral factor
+     * @param iConstant - Integral Constant - used for tuning the Integral factor
      * @param dConstant - Derivative Constant - used for tuning the Derivative factor
      * @param fConstant - Feed forward - adds a constant power force to the output
      */

@@ -7,6 +7,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 
 @Config
 @Utility
+@SuppressWarnings("unused")
 public class ServoTestUtil extends LinearOpMode {
     public static String hardwareAddress = "";
     public static double PWM = 0.5;

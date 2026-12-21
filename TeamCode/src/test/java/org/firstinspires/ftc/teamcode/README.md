@@ -17,9 +17,9 @@ Gradle to use the same setup.
 - **Mirror the main package layout.** `Resources/ServoPlus.java` gets `Resources/ServoPlusTest.java`.
 - **Test names** follow `methodUnderTest_condition_expectedResult`.
 - **Mock what you don't own:** `HardwareMap`, `DcMotor`, `Servo`, `GoBildaPinpointDriver`, `Telemetry`, `ElapsedTime`.
-- **Use real objects for what you do own:** value objects (`Pose2D`, `Pos2D`) and static helpers (`Range`, `Utlities`).
+- **Use real objects for what you do own:** value objects (`Pose2D`, `Pos2D`) and static helpers (`Range`, `Utilities`).
 - Classes that use hardware run with `@RunWith(MockitoJUnitRunner.class)`. This runner creates `@Mock` / `@Captor` fields and fails a test that has unused stubs.
-- Pure-logic classes (`Utlities`, `BioBuzzRobotMovementParameters`) use plain JUnit, with no runner.
+- Pure-logic classes (`Utilities`, `BioBuzzRobotMovementParameters`) use plain JUnit, with no runner.
 
 ## Writing a test (Arrange / Act / Assert)
 

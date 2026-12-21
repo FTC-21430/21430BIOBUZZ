@@ -4,13 +4,13 @@ import com.broombots.sweep.Builder.SequenceBuilder;
 import com.broombots.sweep.Classes.Robot;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
-
 import org.firstinspires.ftc.teamcode.opmodes.autonomous.SWEEPRoute;
 import org.firstinspires.ftc.teamcode.robot.BioBuzzRobot;
 import org.firstinspires.ftc.teamcode.robot.BioBuzzRobotMovementParameters;
 
 @Disabled
 @Autonomous (group = "example")
+@SuppressWarnings("unused")
 public class BioBuzzRobotExampleAutonomous extends SWEEPRoute {
     @Override
     public void defineRoute() {

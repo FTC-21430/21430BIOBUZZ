@@ -1,49 +1,50 @@
 package org.firstinspires.ftc.teamcode.robot.subsystems.launcher;
 
 import com.broombots.sweep.Classes.Subsystem;
-
+@SuppressWarnings("unused")
 public class TurretLauncher implements Subsystem {
-    private LauncherRamp launcherRamp;
-    private Flywheel flywheel;
-    private Turret turret;
-    private boolean isDisabled = false;
+    private final LauncherRamp LAUNCHER_RAMP;
+    private final Flywheel FLYWHEEL;
+    private final Turret TURRET;
         public TurretLauncher(LauncherRamp launcherRamp, Flywheel flywheel, Turret turret) {
-                this.launcherRamp = launcherRamp;
-                this.flywheel = flywheel;
-                this.turret = turret;
+                this.LAUNCHER_RAMP = launcherRamp;
+                this.FLYWHEEL = flywheel;
+                this.TURRET = turret;
         }
         public void update(){
-            this.launcherRamp.update();
-            this.flywheel.update();
-            this.turret.update();
+            this.LAUNCHER_RAMP.update();
+            this.FLYWHEEL.update();
+            this.TURRET.update();
         }
     @Override
     public void setDisabled(boolean disabled){
-        isDisabled = disabled;
+        LAUNCHER_RAMP.setDisabled(disabled);
+        FLYWHEEL.setDisabled(disabled);
+        TURRET.setDisabled(disabled);
     }
         public void setTurretAngle(double angle) {
-                turret.setTurretAngle(angle);
+                TURRET.setTurretAngle(angle);
         }
         public void setHoodAngle(double angle) {
-                launcherRamp.setLaunchAngle(angle);
+                LAUNCHER_RAMP.setLaunchAngle(angle);
         }
 
         public void setFlywheelSpeed(double speed) {
-                flywheel.setTargetSpeed(speed);
+                FLYWHEEL.setTargetSpeed(speed);
         }
 
         public double getTurretAngle() {
-                return turret.getTurretAngle();
+                return TURRET.getTurretAngle();
         }
         public double getHoodAngle() {
-            return launcherRamp.getCurrentAngle();
+            return LAUNCHER_RAMP.getCurrentAngle();
         }
 
         public double getFlywheelSpeed() {
-            return flywheel.getCurrentSpeed();
+            return FLYWHEEL.getCurrentSpeed();
         }
 
         public boolean isReadyToFire(){
-            return flywheel.isAtSpeed() && launcherRamp.isAtTargetAngle() && turret.isAtAngle();
+            return FLYWHEEL.isAtSpeed() && LAUNCHER_RAMP.isAtTargetAngle() && TURRET.isAtAngle();
         }
 }

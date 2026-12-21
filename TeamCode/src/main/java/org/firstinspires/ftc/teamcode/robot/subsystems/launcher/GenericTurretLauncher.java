@@ -1,13 +1,10 @@
 package org.firstinspires.ftc.teamcode.robot.subsystems.launcher;
 
-import com.broombots.sweep.Classes.LerpFunction;
-import com.broombots.sweep.Classes.LerpFunctionBuilder;
 import com.broombots.sweep.Classes.Subsystem;
-
-import org.firstinspires.ftc.teamcode.resources.PositionedVector2D;
 import org.firstinspires.ftc.teamcode.resources.TrajectoryKinematics;
 
 /** Combines a turret, adjustable ramp, and flywheel into a launcher subsystem. */
+@SuppressWarnings("unused")
 public class GenericTurretLauncher implements Subsystem{
         LauncherRamp launcherRamp;
         Flywheel flywheel;

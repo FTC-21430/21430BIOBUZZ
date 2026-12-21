@@ -9,8 +9,8 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.resources.PositionedVector2D;
 import org.firstinspires.ftc.teamcode.resources.TrajectoryKinematics;
 @Config
-
-/** Launcher configured for the nectar hardware devices. */
+@SuppressWarnings("unused")
+// Launcher configured for the nectar hardware devices
 public class NectarTurretLauncher extends GenericTurretLauncher {
     /** Servo range of motion used to configure the ramp. */
     public static double servoROM = 1;

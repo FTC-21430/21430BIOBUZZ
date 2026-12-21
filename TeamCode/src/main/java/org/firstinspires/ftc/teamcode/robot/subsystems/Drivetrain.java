@@ -1,12 +1,10 @@
 package org.firstinspires.ftc.teamcode.robot.subsystems;
 
-import com.acmerobotics.dashboard.config.Config;
 import com.broombots.sweep.Classes.Subsystem;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
-
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.resources.PIDController;
@@ -16,11 +14,6 @@ import org.firstinspires.ftc.teamcode.resources.PIDController;
  * This class handles the control of the robot's drivetrain, including field-centric driving and telemetry.
  */
 public class Drivetrain implements Subsystem {
-    // Motor declarations for the four mecanum wheels
-    private final DcMotor FLMotor;
-    private final DcMotor FRMotor;
-    private final DcMotor BLMotor;
-    private final DcMotor BRMotor;
     // Array to hold the motors for easier iteration
     private final DcMotor[] MOTORS;
     // Flag to enable or disable field-centric driving
@@ -32,7 +25,7 @@ public class Drivetrain implements Subsystem {
     // Telemetry object for sending data to the driver station
     private final Telemetry telemetry;
     // Flag to enable or disable telemetry output
-    private boolean telemetryEnabled = false;
+    private final boolean TELEMETRY_ENABLED;
     // Flag to indicate if the subsystem is disabled
     private boolean disabled = false;
     private boolean automatedRotationControl = false;
@@ -47,10 +40,11 @@ public class Drivetrain implements Subsystem {
      * @param telemetryEnabled Flag to enable or disable telemetry output
      */
     public Drivetrain(HardwareMap hardwareMap, Telemetry telemetry, boolean telemetryEnabled){
-        FLMotor = hardwareMap.get(DcMotor.class, "fl");
-        FRMotor = hardwareMap.get(DcMotor.class, "fr");
-        BLMotor = hardwareMap.get(DcMotor.class, "bl");
-        BRMotor = hardwareMap.get(DcMotor.class, "br");
+        // Motor declarations for the four mecanum wheels
+        DcMotor FLMotor = hardwareMap.get(DcMotor.class, "fl");
+        DcMotor FRMotor = hardwareMap.get(DcMotor.class, "fr");
+        DcMotor BLMotor = hardwareMap.get(DcMotor.class, "bl");
+        DcMotor BRMotor = hardwareMap.get(DcMotor.class, "br");
 
         FLMotor.setDirection(DcMotorSimple.Direction.REVERSE);
         FRMotor.setDirection(DcMotorSimple.Direction.FORWARD);
@@ -58,13 +52,13 @@ public class Drivetrain implements Subsystem {
         BRMotor.setDirection(DcMotorSimple.Direction.FORWARD);
 
 
-        MOTORS = new DcMotor[]{FLMotor,FRMotor,BLMotor,BRMotor};
+        MOTORS = new DcMotor[]{FLMotor, FRMotor, BLMotor, BRMotor};
         for (DcMotor motor: MOTORS){
             motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
             motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         }
         this.telemetry = telemetry;
-        this.telemetryEnabled = telemetryEnabled;
+        this.TELEMETRY_ENABLED = telemetryEnabled;
     }
     /**
      * Create the PID controller used for automated rotation and enable automated rotation control.
@@ -104,7 +98,7 @@ public class Drivetrain implements Subsystem {
             Y = fieldVector[1];
         }
         setDrivePower(X,Y,Yaw);
-        if (telemetryEnabled){
+        if (TELEMETRY_ENABLED){
             postDrivetrainTelemetry();
         }
     }

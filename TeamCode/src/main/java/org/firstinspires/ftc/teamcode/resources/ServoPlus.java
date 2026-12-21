@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.util.Range;
 
 // This class is supposed to make servos easier to program by
 // converting the normal 0.0 - 1.0 input into degrees of rotation.
+@SuppressWarnings("unused")
 public class ServoPlus {
 
     // The servo you want to use

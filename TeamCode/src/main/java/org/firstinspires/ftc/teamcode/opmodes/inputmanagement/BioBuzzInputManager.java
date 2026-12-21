@@ -1,16 +1,15 @@
 package org.firstinspires.ftc.teamcode.opmodes.inputmanagement;
 
 import com.qualcomm.robotcore.hardware.Gamepad;
-
 import org.firstinspires.ftc.teamcode.opmodes.inputmanagement.inputs.InputDriveForward;
 import org.firstinspires.ftc.teamcode.opmodes.inputmanagement.inputs.InputDriveStrafe;
 import org.firstinspires.ftc.teamcode.opmodes.inputmanagement.inputs.InputDriveTurn;
 import org.firstinspires.ftc.teamcode.opmodes.inputmanagement.library.InputDriveStick;
 import org.firstinspires.ftc.teamcode.opmodes.inputmanagement.library.InputManager;
-
 import java.util.ArrayList;
 
 /** Registers the BioBuzz drive axes and controls their shared scaling. */
+@SuppressWarnings("unused")
 public class BioBuzzInputManager extends InputManager {
     private final ArrayList<InputDriveStick> DRIVE_STICKS = new ArrayList<>();
     /**

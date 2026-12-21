@@ -1,17 +1,17 @@
 package org.firstinspires.ftc.teamcode.opmodes.utilities;
-
+import android.annotation.SuppressLint;
 import com.broombots.sweep.Classes.LocalizationPacket;
 import com.broombots.sweep.Classes.Robot;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.Utility;
-
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 import org.firstinspires.ftc.teamcode.robot.BioBuzzRobot;
-
 import java.util.ArrayList;
 
 @Utility
+@SuppressLint("DefaultLocale")
+@SuppressWarnings("unused")
 public class AprilTagLocalizationTest extends LinearOpMode {
     @Override
     public void runOpMode() throws InterruptedException{

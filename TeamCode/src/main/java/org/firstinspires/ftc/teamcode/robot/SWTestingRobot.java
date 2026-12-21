@@ -1,8 +1,6 @@
 package org.firstinspires.ftc.teamcode.robot;
 
 import com.acmerobotics.dashboard.config.Config;
-import static com.broombots.sweep.Classes.Robot.Alliance;
-
 import com.broombots.sweep.Classes.Pos2D;
 import com.broombots.sweep.Classes.SWEEPRobot;
 import com.broombots.sweep.Classes.Subsystem;
@@ -13,13 +11,11 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Drivetrain;
 import org.firstinspires.ftc.teamcode.robot.subsystems.GobildaPinpointModuleFirmware;
-
+@SuppressWarnings("unused")
 @Config
 public class SWTestingRobot extends SWEEPRobot {
-    private final double X_ODOMETRY_POD_OFFSET = -2.705;
-    private final double Y_ODOMETRY_POD_OFFSET = -4.682;
 
-    private Drivetrain drivetrain;
+    private final Drivetrain DRIVETRAIN;
 
     /**
      * Creates the test robot with only the hardware used by the testing platform.
@@ -33,16 +29,18 @@ public class SWTestingRobot extends SWEEPRobot {
         setAlliance(alliance);
         this.telemetry = telemetry;
         runtime = new ElapsedTime();
+        double x_ODOMETRY_POD_OFFSET = -2.705;
+        double y_ODOMETRY_POD_OFFSET = -4.682;
         localization = new GobildaPinpointModuleFirmware(
-                hardwareMap, telemetry, X_ODOMETRY_POD_OFFSET, Y_ODOMETRY_POD_OFFSET, true);
+                hardwareMap, telemetry, x_ODOMETRY_POD_OFFSET, y_ODOMETRY_POD_OFFSET, true);
         sequenceInterpreter = new SequenceInterpreter(new BioBuzzRobotMovementParameters());
-        drivetrain = new Drivetrain(hardwareMap, telemetry, true);
-        subsystems = new Subsystem[]{drivetrain};
+        DRIVETRAIN = new Drivetrain(hardwareMap, telemetry, true);
+        subsystems = new Subsystem[]{DRIVETRAIN};
     }
 
     @Override
     public void initialize() {
-        drivetrain.enableFieldCentricDriving(false);
+        DRIVETRAIN.enableFieldCentricDriving(false);
     }
 
     /**
@@ -71,11 +69,11 @@ public class SWTestingRobot extends SWEEPRobot {
         telemetry.addData("power x", resultingPowers.x);
         telemetry.addData("power y", resultingPowers.y);
         telemetry.addData("power angle", resultingPowers.angle);
-        drivetrain.updateMovementVector(resultingPowers.y, resultingPowers.x, resultingPowers.angle);
-        drivetrain.update();
+        DRIVETRAIN.updateMovementVector(resultingPowers.y, resultingPowers.x, resultingPowers.angle);
+        DRIVETRAIN.update();
     }
 
     public Drivetrain getDrivetrain() {
-        return drivetrain;
+        return DRIVETRAIN;
     }
 }

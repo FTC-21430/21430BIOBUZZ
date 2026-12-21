@@ -7,6 +7,7 @@ import org.firstinspires.ftc.teamcode.robot.subsystems.BeamBreakSensor;
 
 /** Displays the turret beam-break state and detected edges for sensor testing. */
 @Utility
+@SuppressWarnings("unused")
 public class TurretBeamBreakUtil extends LinearOpMode {
     /** Samples the inverted sensor and reports its state every half-second while active. */
     @Override

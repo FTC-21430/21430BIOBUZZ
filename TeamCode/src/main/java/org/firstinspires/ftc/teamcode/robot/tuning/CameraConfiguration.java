@@ -3,11 +3,9 @@ package org.firstinspires.ftc.teamcode.robot.tuning;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.robotcore.external.navigation.Position;
 import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
-
 import android.util.Size;
-
 import java.util.ArrayList;
-
+@SuppressWarnings("unused")
 public abstract class CameraConfiguration {
     private final WebcamName NAME;
     private final Size cameraResolution;

@@ -10,6 +10,7 @@ import org.firstinspires.ftc.teamcode.resources.ServoPlus;
 
 /** Controls the launcher ramp servo and its target launch angle. */
 @Config
+@SuppressWarnings("unused")
 public class LauncherRamp implements Subsystem {
 
     // servo instance
@@ -23,7 +24,7 @@ public class LauncherRamp implements Subsystem {
     public static double timeout = 0.2;
     /** Position error tolerance used by the ramp's readiness checks. */
     public static double errorTolerance; //TODO: Find good error tolerance
-    private ElapsedTime movementTimeout;
+    private final ElapsedTime MOVEMENT_TIMEOUT;
     private boolean disabled = false;
     private double targetAngle;
 
@@ -38,7 +39,7 @@ public class LauncherRamp implements Subsystem {
      */
     public LauncherRamp(HardwareMap hardwareMap, String hardwareAddress, double servoROM, double rampROM, double minRampAngle) {
         rampServo = new ServoPlus(hardwareMap.get(Servo.class, hardwareAddress), servoROM * servoToRampRatio, rampAngleToServo(minRampAngle), rampAngleToServo(maxRampAngle));
-        movementTimeout = new ElapsedTime();
+        MOVEMENT_TIMEOUT = new ElapsedTime();
         this.rampROM = rampROM;
         this.minRampAngle = minRampAngle;
     }
@@ -50,7 +51,7 @@ public class LauncherRamp implements Subsystem {
     public void update() {
         if (disabled) {return;}
         if (Math.abs(rampServo.getServoPos() - rampAngleToServo(targetAngle)) > errorTolerance){
-            movementTimeout.reset();
+            MOVEMENT_TIMEOUT.reset();
         }
         rampServo.setServoPos(rampAngleToServo(targetAngle));
         servoToRampRatio = (double) 1 / 6;
@@ -119,6 +120,6 @@ public class LauncherRamp implements Subsystem {
      * @return whether the timer has reached {@link #timeout}
      */
     public boolean isReady(){
-        return movementTimeout.seconds() >= timeout;
+        return MOVEMENT_TIMEOUT.seconds() >= timeout;
     }
 }

@@ -1,5 +1,5 @@
 package org.firstinspires.ftc.teamcode.resources;
-
+@SuppressWarnings("unused")
 public class Vector2D {
     private final double x, y;
     public Vector2D(double x, double y){

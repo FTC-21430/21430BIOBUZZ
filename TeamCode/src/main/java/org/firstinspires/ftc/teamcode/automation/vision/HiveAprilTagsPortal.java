@@ -1,7 +1,8 @@
 package org.firstinspires.ftc.teamcode.automation.vision;
 
-import com.broombots.sweep.Classes.LocalizationPacket;
+import android.annotation.SuppressLint;
 
+import com.broombots.sweep.Classes.LocalizationPacket;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.matrices.OpenGLMatrix;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
@@ -18,7 +19,6 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagGameDatabase;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
-
 import java.util.ArrayList;
 
 /**
@@ -26,6 +26,8 @@ import java.util.ArrayList;
  * Call {@link #initProcessor()} once, {@link #updateProcess(double, double, boolean)} every loop, then read the result with {@link #getLocalizationPacket()}.
  * All distances are in inches and all angles are in degrees.
  */
+@SuppressWarnings("unused")
+@SuppressLint("DefaultLocale")
 public class HiveAprilTagsPortal {
     /** Which hive cell a tag cluster belongs to; positive or negative is the sign of the hive's x coordinate on the field. */
     public enum CELLS{
@@ -35,7 +37,6 @@ public class HiveAprilTagsPortal {
         BLUE_POSITIVE
     }
 
-    private VisionPortal visionPortal;
     private AprilTagProcessor aprilTagProcessor;
     private final Telemetry telemetry;
     private final AprilTagCameraConfiguration cameraConfiguration;
@@ -45,7 +46,7 @@ public class HiveAprilTagsPortal {
     private final OpenGLMatrix turretToRobotTransformation;
     // Latest averaged robot pose on the field; stays at the origin until the first detection.
     private Pose3D resultingLocalization = new Pose3D(new Position(DistanceUnit.INCH,0,0,0,0),new YawPitchRollAngles(AngleUnit.DEGREES, 0,0,0,0));
-    private ArrayList<Pose3D> hivePositions = new ArrayList<>();
+    private final ArrayList<Pose3D> HIVE_POSITIONS = new ArrayList<>();
 
     /**
      * Builds the fixed camera-to-turret and turret-to-robot transformations from the tuned camera configuration.
@@ -105,7 +106,7 @@ public class HiveAprilTagsPortal {
         builder.setCameraResolution(cameraConfiguration.getCameraResolution());
         builder.addProcessor(aprilTagProcessor);
         builder.setStreamFormat(VisionPortal.StreamFormat.MJPEG);
-        visionPortal = builder.build();
+        VisionPortal visionPortal = builder.build();
     }
 
     /**
@@ -147,7 +148,7 @@ public class HiveAprilTagsPortal {
         }
 
         ArrayList<Pose3D> poses = new ArrayList<>();
-        hivePositions.clear();
+        HIVE_POSITIONS.clear();
         for (HiveCellDetection detection : hiveCellDetections){
             // Post debug telemetry log of the raw cluster position relative to the camera.
             if (withTelemetry) {
@@ -157,7 +158,7 @@ public class HiveAprilTagsPortal {
                 telemetry.addLine(String.format("pyr (degrees): %.2f, %.2f, %.2f", rawOrientation.firstAngle, rawOrientation.secondAngle, rawOrientation.thirdAngle));
             }
             poses.add(detection.getFieldPose(turretAngle));
-            hivePositions.add(detection.getHivePosition());
+            HIVE_POSITIONS.add(detection.getHivePosition());
         }
         // sum every component of every pose, then divide by the count below to average them
         double i = 0;
@@ -199,6 +200,6 @@ public class HiveAprilTagsPortal {
         return new LocalizationPacket(resultingLocalization.getPosition().x,resultingLocalization.getPosition().y,resultingLocalization.getOrientation().getYaw(AngleUnit.DEGREES),0,0);
     }
     public ArrayList<Pose3D> getHivePositions(){
-        return hivePositions;
+        return HIVE_POSITIONS;
     }
 }

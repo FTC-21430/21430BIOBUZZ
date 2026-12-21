@@ -7,10 +7,11 @@ import com.broombots.sweep.Defaults.MecanumDriveAcceleration;
 import org.ejml.simple.SimpleMatrix;
 
 @Config
+@SuppressWarnings({"unused","DanglingJavadoc"})
 /** Provides baseline motion limits and tunable PID gains for a mecanum-drive robot. */
 public class BioBuzzRobotMovementParameters implements RobotMovementParameters {
     /** Assumed robot mass in kilograms; retained for API compatibility, not used by the fixed limits. */
-    private double robotMass;
+    private double ROBOT_MASS;
     /** Maximum linear acceleration in inches per squared. */
     public static double robotTopAcceleration = 25;
     /** Maximum angular acceleration in degrees per second squared. */
@@ -43,11 +44,11 @@ public class BioBuzzRobotMovementParameters implements RobotMovementParameters {
      * @param robotMass robot mass in kilograms
      */
     public BioBuzzRobotMovementParameters(double robotMass){
-        this.robotMass = robotMass;
+        this.ROBOT_MASS = robotMass;
     }
     /** Creates movement parameters with a 10 kg assumed robot mass. */
     public BioBuzzRobotMovementParameters(){
-        robotMass = 10;
+        ROBOT_MASS = 10;
     }
 
     /** {@inheritDoc} */
@@ -89,5 +90,13 @@ public class BioBuzzRobotMovementParameters implements RobotMovementParameters {
         coeffs.set(2,2,velocityD);
 
         return coeffs;
+    }
+
+    public double getRobotMass() {
+        return ROBOT_MASS;
+    }
+
+    public void setRobotMass(double robotMass) {
+        this.ROBOT_MASS = robotMass;
     }
 }

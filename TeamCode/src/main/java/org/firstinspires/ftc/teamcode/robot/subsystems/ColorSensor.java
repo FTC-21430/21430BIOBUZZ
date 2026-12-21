@@ -4,8 +4,7 @@ import android.graphics.Color;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.NormalizedColorSensor;
 import com.qualcomm.robotcore.hardware.NormalizedRGBA;
-import java.util.ArrayList;
-
+@SuppressWarnings("unused")
 public class ColorSensor {
 
     //    ColorSensor class used in example op modes from the FIRST SDK

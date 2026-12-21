@@ -4,7 +4,7 @@ import com.broombots.sweep.Classes.Pos2D;
 import com.broombots.sweep.Classes.SWEEPAction;
 
 import org.firstinspires.ftc.teamcode.robot.BioBuzzRobot;
-
+@SuppressWarnings("unused")
 public class ShootOneRoundAction extends SWEEPAction {
     public ShootOneRoundAction(BioBuzzRobot robot, Pos2D pos2D, double time, double range, double waitTime){
         super(robot, pos2D, time, range, waitTime);
