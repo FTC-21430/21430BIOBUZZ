@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.robot;
 
+import com.broombots.sweep.Classes.LocalizationPacket;
 import com.broombots.sweep.Classes.Pos2D;
 import com.broombots.sweep.Classes.Subsystem;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -8,6 +9,7 @@ import static com.broombots.sweep.Classes.Robot.Alliance;
 import static org.firstinspires.ftc.teamcode.robot.ShootingControl.ShootingMode;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.resources.Vector2D;
 import org.firstinspires.ftc.teamcode.robot.subsystems.ElementCounting;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.robot.subsystems.TransferSystem;
@@ -19,6 +21,12 @@ public class BallControl implements Subsystem {
     public ShootingControl shootingControl; // controls both turrets and ensures they are aiming correctly
     public TransferSystem transferSystem;
     public Intake intakeSystem;
+    public boolean intaking = false;
+    public boolean launching = false;
+
+    public static final int ELEMENT_LIMIT = 4;
+    //TODO - add intake vision system here please!
+
     // intake
     // transfer
     /**
@@ -42,7 +50,7 @@ public class BallControl implements Subsystem {
      * @param mode desired shooting mode
      */
     public void setShootingMode(ShootingMode mode){
-        shootingControl.setShootingMode(mode);
+        shootingControl.setActiveShootingMode(mode);
     }
     @Override
     public void update() {
@@ -50,6 +58,14 @@ public class BallControl implements Subsystem {
         transferSystem.update();
         elementCounting.update();
         intakeSystem.update();
+        checkForOpposingAllianceNectar();
+        checkForOverPossession();
+        if (shootingControl.getNectarLauncher().launchedElement()){
+            elementCounting.changeElement(-1);
+        }
+        if (shootingControl.getPollenLauncher().launchedElement()){
+            elementCounting.changeElement(-1);
+        }
     }
     @Override
     public void setDisabled(boolean disable) {
@@ -61,9 +77,13 @@ public class BallControl implements Subsystem {
      * Passes an aiming target to the shooting controller.
      *
      * @param pos target position
+     * @param localizationPacket
      */
-    public void setTargetAimPoint(Pos2D pos){
-        shootingControl.setAimPosition(pos);
+    public void setTargetAimPoint(Pos2D pos, LocalizationPacket localizationPacket){
+
+        Vector2D aimingVector = new Vector2D(pos.x - localizationPacket.getX(), pos.y - localizationPacket.getY());
+
+        shootingControl.setAimVector(aimingVector, localizationPacket);
     }
     /** Initialization of the ball-handling components. and set launchers to their starting position, calibrate turret encoders */
     public void initialize() {
@@ -95,7 +115,17 @@ public class BallControl implements Subsystem {
             elementCounting.stopEjecting();
         }
     }
+    private void checkForOverPossession(){
+         if (getBallCount() > ELEMENT_LIMIT){
+             setBallCount(0);
+             transferSystem.spinReverse(); // TODO - make reverse for time to briefly empty elements
+             intakeSystem.goBackwardFor(3);
+         }
+         if (getBallCount() == ELEMENT_LIMIT){
+             intakeSystem.goBackward();
+         }
+    }
     public void eject() {
-//         intakeSystem.reverseFor(3);  // TODO: resolve PR changes for the intake class, so that this syntax is valid!
+         intakeSystem.goBackwardFor(1.5);
     }
 }
