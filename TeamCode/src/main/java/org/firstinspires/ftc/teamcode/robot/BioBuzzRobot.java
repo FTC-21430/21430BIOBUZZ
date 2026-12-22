@@ -15,14 +15,17 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.automation.vision.HiveAprilTagsPortal;
 import org.firstinspires.ftc.teamcode.robot.actions.ExampleAction;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Drivetrain;
+import org.firstinspires.ftc.teamcode.robot.subsystems.FlowerWedge;
 import org.firstinspires.ftc.teamcode.robot.subsystems.GobildaPinpointModuleFirmware;
 import org.firstinspires.ftc.teamcode.robot.tuning.AprilTagCameraConfiguration;
+import org.intellij.lang.annotations.Flow;
 
 @Config
 public class BioBuzzRobot extends SWEEPRobot {
     // Robot subsystems
     Drivetrain drivetrain;
     BallControl ballControl;
+    FlowerWedge flowerWedge;
     Localization location;
     public BulkHubRead bulkHubRead;
 
@@ -46,10 +49,12 @@ public class BioBuzzRobot extends SWEEPRobot {
         super.localization = new GobildaPinpointModuleFirmware(hardwareMap, telemetry, X_ODOMETRY_POD_OFFSET, Y_ODOMETRY_POD_OFFSET, true);
         super.sequenceInterpreter = new SequenceInterpreter(new BioBuzzRobotMovementParameters());
         this.drivetrain = new Drivetrain(hardwareMap, telemetry, true);
+        this.flowerWedge = new FlowerWedge(hardwareMap, telemetry);
 
         subsystems = new Subsystem[]{
                 drivetrain,
-                ballControl
+                ballControl,
+                flowerWedge
         };
     }
     /**
@@ -123,6 +128,9 @@ public class BioBuzzRobot extends SWEEPRobot {
     }
     public BallControl getBallControl() {
         return ballControl;
+    }
+    public FlowerWedge getFlowerWedge(){
+        return flowerWedge;
     }
     public HiveAprilTagsPortal getHiveAprilTagsPortal() {
         return hiveAprilTagsPortal;
