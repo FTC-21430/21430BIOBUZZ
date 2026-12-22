@@ -21,6 +21,9 @@ public class BallControl implements Subsystem {
     public ShootingControl shootingControl; // controls both turrets and ensures they are aiming correctly
     public TransferSystem transferSystem;
     public Intake intakeSystem;
+    public boolean intaking = false;
+    public boolean launching = false;
+
     public static final int ELEMENT_LIMIT = 4;
     //TODO - add intake vision system here please!
 
@@ -47,7 +50,7 @@ public class BallControl implements Subsystem {
      * @param mode desired shooting mode
      */
     public void setShootingMode(ShootingMode mode){
-        shootingControl.setShootingMode(mode);
+        shootingControl.setActiveShootingMode(mode);
     }
     @Override
     public void update() {
@@ -80,7 +83,7 @@ public class BallControl implements Subsystem {
 
         Vector2D aimingVector = new Vector2D(pos.x - localizationPacket.getX(), pos.y - localizationPacket.getY());
 
-        shootingControl.setAimPosition(aimingVector, localizationPacket);
+        shootingControl.setAimVector(aimingVector, localizationPacket);
     }
     /** Initialization of the ball-handling components. and set launchers to their starting position, calibrate turret encoders */
     public void initialize() {

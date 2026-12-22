@@ -83,7 +83,7 @@ dependencies {
     implementation("dev.frozenmilk.sinister:Sloth:0.3.2")
     implementation("com.acmerobotics.slothboard:dashboard:0.3.2+0.6.0")
     implementation("org.ejml:ejml-all:0.46.1")
-    implementation("com.broombots.sweep:sweep-core:0.9.1-beta")
+    implementation("com.broombots.sweep:sweep-core:0.9.2-beta")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.mockito:mockito-core:${mockitoVersion}")
     testImplementation("org.robolectric:robolectric:4.18.1")

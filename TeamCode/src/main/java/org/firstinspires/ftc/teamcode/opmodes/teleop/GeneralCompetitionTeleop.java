@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.opmodes.inputmanagement.BioBuzzInputManager;
 import org.firstinspires.ftc.teamcode.robot.BioBuzzRobot;
+import org.firstinspires.ftc.teamcode.robot.ShootingControl;
 
 import java.util.ArrayList;
 
@@ -24,15 +25,16 @@ public abstract class GeneralCompetitionTeleop extends LinearOpMode {
     private static final double endOfMatchAlertTime1 = 120-15; // seconds, 15 seconds left
     private static final double endOfMatchAlertTime2 = 120-10; // seconds, 10 seconds left
     private static final double endOfMatchAlertTime3 = 120-5; //seconds, 5 seconds left
-
+    public BioBuzzInputManager inputs;
+    public BioBuzzRobot robot;
     public GeneralCompetitionTeleop(Robot.Alliance alliance){
         this.alliance = alliance;
     }
 
     @Override
     public void runOpMode(){
-        BioBuzzInputManager inputs = new BioBuzzInputManager(gamepad1,gamepad2);
-        BioBuzzRobot robot = new BioBuzzRobot(hardwareMap, telemetry, alliance);
+        inputs = new BioBuzzInputManager(gamepad1,gamepad2);
+        robot = new BioBuzzRobot(hardwareMap, telemetry, alliance);
         driverAlertQueue.clear();
         robot.initialize();
         robot.getDrivetrain().enableFieldCentricDriving(true);
@@ -57,6 +59,23 @@ public abstract class GeneralCompetitionTeleop extends LinearOpMode {
 
             // action / robot state control
 
+            robot.getBallControl().intaking = inputs.get("intake").getState();
+            robot.getBallControl().launching = inputs.get("launch").getState();
+
+            // Choose which turret stream to have enabled
+
+            if (inputs.get("launchPollen").getState() && !inputs.get("launchNectar").getState()){
+                robot.getBallControl().shootingControl.setActiveShootingMode(ShootingControl.ShootingMode.ACTIVE_POLLEN);
+            } else if (!inputs.get("launchPollen").getState() && inputs.get("launchNectar").getState()) {
+                robot.getBallControl().shootingControl.setActiveShootingMode(ShootingControl.ShootingMode.ACTIVE_NECTAR);
+            } else {
+                robot.getBallControl().shootingControl.setActiveShootingMode(ShootingControl.ShootingMode.ACTIVE_ALL);
+            }
+
+            // Select target cell
+            manualCellUpdate();
+
+
             // drive control
             if (inputs.get("slow").getState()) {
                 inputs.setDriveScalar(0.6);
@@ -69,6 +88,7 @@ public abstract class GeneralCompetitionTeleop extends LinearOpMode {
             robot.teleopUpdate();
         }
     }
+    public abstract void manualCellUpdate();
 
     /**
      * Queues a driver alert to be played on both gamepads rumble motors.

@@ -1,7 +1,6 @@
 package org.firstinspires.ftc.teamcode.robot;
 
 import com.broombots.sweep.Classes.LocalizationPacket;
-import com.broombots.sweep.Classes.Pos2D;
 import com.broombots.sweep.Classes.Subsystem;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
@@ -48,6 +47,7 @@ public class ShootingControl implements Subsystem {
     public static double GATE_MIN = 0.0; // degrees
     /** Gate servo range of motion in degrees. */
     public static double GATE_SERVO_ROM = 270; // degrees
+    private ShootingMode selectedMode = ShootingMode.INACTIVE;
 
     /**
      * Creates the launchers and gate servo.
@@ -84,7 +84,7 @@ public class ShootingControl implements Subsystem {
      *
      * @param mode desired shooting mode
      */
-    public void setShootingMode(ShootingMode mode){
+    public void setActiveShootingMode(ShootingMode mode){
         this.activeMode = mode;
         switch (mode){
             case ACTIVE_ALL:
@@ -110,5 +110,15 @@ public class ShootingControl implements Subsystem {
     public void idleFlywheels(){
         pollenLauncher.setFlywheelSpeed(PollenTurretLauncher.flywheelIdleRPM);
         nectarLauncher.setFlywheelSpeed(NectarTurretLauncher.flywheelIdleRPM);
+    }
+    public void selectShootingMode(ShootingMode mode){
+        selectedMode = mode;
+    }
+    public void launchingActive(boolean active){
+        if (active){
+            activeMode = selectedMode;
+        }else{
+            activeMode = ShootingMode.INACTIVE;
+        }
     }
 }
