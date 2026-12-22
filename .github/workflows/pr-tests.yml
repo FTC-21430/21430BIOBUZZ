@@ -35,8 +35,30 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      # Maven Central rate-limits (HTTP 429) shared GitHub runner IPs. Retry only
+      # when the failure is a dependency download problem; real test failures
+      # are returned immediately.
       - name: Run unit tests
-        run: ./gradlew :TeamCode:testDebugUnitTest --continue
+        run: |
+          max_attempts=4
+          for attempt in $(seq 1 $max_attempts); do
+            set +e
+            ./gradlew :TeamCode:testDebugUnitTest --continue 2>&1 | tee gradle-output.log
+            status=${PIPESTATUS[0]}
+            set -e
+            if [ "$status" -eq 0 ]; then
+              exit 0
+            fi
+            if ! grep -qE "Could not (resolve|GET|get resource)|status code 429|Connect timed out|Read timed out" gradle-output.log; then
+              exit "$status"
+            fi
+            if [ "$attempt" -lt "$max_attempts" ]; then
+              echo "::warning::Dependency download failed (attempt $attempt/$max_attempts); retrying in $((attempt * 60))s"
+              sleep $((attempt * 60))
+            fi
+          done
+          echo "::error::Dependency download still failing after $max_attempts attempts"
+          exit "$status"
 
       - name: Publish test results
         if: always()

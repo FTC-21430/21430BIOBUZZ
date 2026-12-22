@@ -74,21 +74,16 @@ public class Flywheel implements Subsystem {
         this.i = i;
         this.d = d;
         this.f = f;
+        flywheel = hardwareMap.get(DcMotorEx.class, hardwareAddress);
+        flywheel.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        flywheel.setMotorEnable();
+        flywheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        flywheel.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(p, i, d, f));
         //inatlize flywheel motor
         if (flywheelDirectionForward){
-            flywheel = hardwareMap.get(DcMotorEx.class, hardwareAddress);
-            flywheel.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-            flywheel.setMotorEnable();
-            flywheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
             flywheel.setDirection(DcMotorSimple.Direction.FORWARD);
-            flywheel.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(p, i, d, f));
         }else {
-            flywheel = hardwareMap.get(DcMotorEx.class, hardwareAddress);
-            flywheel.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-            flywheel.setMotorEnable();
-            flywheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
             flywheel.setDirection(DcMotorSimple.Direction.REVERSE);
-            flywheel.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(p, i, d, f));
         }
     }
 
@@ -108,8 +103,8 @@ public class Flywheel implements Subsystem {
 
     @Override
     public void update(){
-        flywheel.setVelocity(targetSpeed);
-        currentSpeed = flywheel.getVelocity();
+        flywheel.setVelocity(convertToTPS(targetSpeed));
+        currentSpeed = convertToRPM(flywheel.getVelocity());
         double currentPowerOut = flywheel.getPower();
         // element launch detection logic
         wasLaunching = launching;
@@ -173,8 +168,15 @@ public class Flywheel implements Subsystem {
      * @param rotationsPerMinute Target speed in rotations per minute
      */
     public void setTargetSpeed(double rotationsPerMinute){
-        //This is the conversion factor for angular rate so you can change it from rotations per minute into encoder ticks per minute
-        targetSpeed = 28*rotationsPerMinute*60;
+        //This is the conversion factor for angular rate so you can change it from rotations per minute into encoder ticks per second
+        targetSpeed = rotationsPerMinute;
+    }
+    public double convertToRPM(double ticksPerSecond){
+        //This is the conversation factor from ticksPerSecond back to Rotations per minute
+        return ticksPerSecond * 60/28;
+    }
+    public double convertToTPS(double rotationsPerMinute){
+        return rotationsPerMinute * 28/60;
     }
 
     /**

@@ -23,6 +23,7 @@ public abstract class SWEEPRoute extends LinearOpMode {
             robot.autonomousUpdate();
             if (!robot.sequenceInterpreter.hasActiveSequence()) requestOpModeStop();
         }
+        blackboard.put("localization", robot.localization.getLocalizationPacket());
     }
     /**
      * This method should be overridden in subclasses to define the specific route for the robot.
