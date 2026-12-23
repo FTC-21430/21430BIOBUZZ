@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.robot.subsystems;
 
 import com.broombots.sweep.Classes.Subsystem;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
@@ -11,7 +12,7 @@ public class Intake implements Subsystem {
     private Telemetry telemetry = null;
     private DcMotorEx intake;
     private boolean isDisabled = false;
-    private double constantIntakeSpeed = 1;
+    private double constantIntakeSpeed = 1.0;
     //Current power of the intake motor
     private double motorPower = 0;
     //This sets the time value for the intake so it runs for 3 seconds\
@@ -21,6 +22,7 @@ public class Intake implements Subsystem {
     public Intake(HardwareMap hardwareMap, Telemetry telemetry){
         this.telemetry = telemetry;
         this.intake = (hardwareMap.get(DcMotorEx.class,"intakeMotor"));
+        this.intake.setDirection(DcMotorSimple.Direction.REVERSE);
     }
     @Override
     public void update() {

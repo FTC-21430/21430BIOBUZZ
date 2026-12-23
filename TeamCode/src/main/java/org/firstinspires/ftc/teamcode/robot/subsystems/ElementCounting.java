@@ -1,24 +1,28 @@
 package org.firstinspires.ftc.teamcode.robot.subsystems;
 
+import com.acmerobotics.dashboard.config.Config;
 import com.broombots.sweep.Classes.Robot;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
+@Config
 public class ElementCounting {
-    private BeamBreakSensor beamBreakSensor;
-    private ElapsedTime runtime;
+    public BeamBreakSensor beamBreakSensor;
+    private ElapsedTime countingTimer;
     private ColorSensor colorSensor;
     private final ColorSensor.COLORS avoidColor;
-    private double pollenTimeout = 200; //In milliseconds
-    private double nectarTimeout = 250; //In milliseconds
+    public static double pollenTimeout = 120; //In milliseconds
+    public static double nectarTimeout = 650; //In milliseconds
     private int elementCount = 0; //Number of element in robot
     private boolean isPollen;
     private boolean isEjecting = false;
+    private boolean counting;
 
     /**
      * @param hardwareMap gets hardwareMap for the param of BeamBrakeSensor.java
      */
-    public ElementCounting(HardwareMap hardwareMap, ElapsedTime runtime, Robot.Alliance alliance) {
+    public ElementCounting(HardwareMap hardwareMap, Robot.Alliance alliance) {
         switch(alliance) {
             case RED:
                 avoidColor = ColorSensor.COLORS.BLUE;
@@ -26,31 +30,37 @@ public class ElementCounting {
             default:
                 avoidColor = ColorSensor.COLORS.RED;
         }
-        this.runtime=runtime;
-        String hardwareAddress = "beamBreak";
-        beamBreakSensor = new BeamBreakSensor(hardwareAddress,hardwareMap);
+        this.countingTimer = new ElapsedTime();
+        String hardwareAddress = "beam";
+        beamBreakSensor = new BeamBreakSensor(hardwareAddress,hardwareMap,true);
+        colorSensor = new ColorSensor(hardwareMap,"colorSensor");
     }
     
     /**
      * Checks for if the element timeout has passed and then if there's a new element
      */
     public void update(){
-        if(isPollen && pollenTimeout>runtime.milliseconds()){
-            return;
+        beamBreakSensor.update();
+
+        if (counting){
+            if(isPollen && pollenTimeout> countingTimer.milliseconds()){
+                return;
+            }
+            if(!isPollen && nectarTimeout> countingTimer.milliseconds()){
+                return;
+            }
+            counting = false;
         }
-        if(!isPollen && nectarTimeout>runtime.milliseconds()){
+        if(isEjecting){return;}
+        if (colorSensor.getDetectedColor() == avoidColor){
+            eject();
             return;
         }
         if(beamBreakSensor.isBeamBroken()){
-            if(isEjecting){return;}
             elementCount++;
-            if(colorSensor.getDetectedColor()== ColorSensor.COLORS.YELLOW){return;}
-            if (colorSensor.getDetectedColor() == avoidColor){
-                eject();
-                return;
-            }
-            isPollen = colorSensor.getDetectedColor() == ColorSensor.COLORS.YELLOW                                                                                      ;
-            runtime.reset();
+            isPollen = colorSensor.getDetectedColor() != ColorSensor.COLORS.RED && colorSensor.getDetectedColor() != ColorSensor.COLORS.BLUE                                                                                 ;
+            countingTimer.reset();
+            counting = true;
         }
     }
 
@@ -95,5 +105,22 @@ public class ElementCounting {
     }
     public void stopEjecting(){
         isEjecting = false;
+    }
+    public void postTelemetry(Telemetry telemetry){
+        if (isPollen){
+            telemetry.addData("Beam Broken", 1.0);
+        }else{
+            telemetry.addData("Beam Broken", 0.0);
+        }
+
+        telemetry.addData("Color Sensor Detection", colorSensor.getDetectedColor());
+        float[] rawColorValues = colorSensor.getRawData();
+        telemetry.addData("H",rawColorValues[0]);
+        telemetry.addData("S",rawColorValues[1]);
+        telemetry.addData("V", rawColorValues[2]);
+
+        telemetry.addData("CurrentCount", getElementCount());
+        telemetry.addData("Ejecting", isEjecting);
+
     }
 }

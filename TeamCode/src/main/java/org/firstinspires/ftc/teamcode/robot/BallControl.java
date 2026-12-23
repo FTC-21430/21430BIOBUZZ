@@ -39,7 +39,7 @@ public class BallControl implements Subsystem {
      */
     public BallControl(HardwareMap hardwareMap, Telemetry telemetry, ElapsedTime runtime, Alliance alliance) {
         shootingControl = new ShootingControl(hardwareMap,telemetry,runtime);
-        elementCounting = new ElementCounting(hardwareMap, new ElapsedTime(), alliance);
+        elementCounting = new ElementCounting(hardwareMap, alliance);
         transferSystem = new TransferSystem(hardwareMap, telemetry);
         intakeSystem = new Intake(hardwareMap, telemetry);
     }
