@@ -15,7 +15,7 @@ public class ElementCounting {
     public static double pollenTimeout = 120; //In milliseconds
     public static double nectarTimeout = 650; //In milliseconds
     private int elementCount = 0; //Number of element in robot
-    private boolean isPollen;
+    private boolean countingNectar = false;
     private boolean isEjecting = false;
     private boolean counting;
 
@@ -43,28 +43,32 @@ public class ElementCounting {
         beamBreakSensor.update();
 
         if (counting){
-            if(isPollen && pollenTimeout> countingTimer.milliseconds()){
+            if(countingNectar && nectarTimeout> countingTimer.milliseconds()){
                 return;
             }
-            if(!isPollen && nectarTimeout> countingTimer.milliseconds()){
+            if(!countingNectar && pollenTimeout> countingTimer.milliseconds()){
                 return;
             }
             counting = false;
         }
-        if(isEjecting){return;}
+
+        countingNectar = colorSensor.getDetectedColor() == ColorSensor.COLORS.RED || colorSensor.getDetectedColor() == ColorSensor.COLORS.BLUE;
+
+        if(isEjecting) return;
+
         if (colorSensor.getDetectedColor() == avoidColor){
             eject();
             return;
         }
+
         if(beamBreakSensor.isBeamBroken()){
             elementCount++;
-            isPollen = colorSensor.getDetectedColor() != ColorSensor.COLORS.RED && colorSensor.getDetectedColor() != ColorSensor.COLORS.BLUE                                                                                 ;
             countingTimer.reset();
             counting = true;
         }
     }
 
-    /**
+    /**eject
      * Sets element count, mostly for autos
      * @param newElementCount the new and correct quantity of element in the robot
      */
@@ -107,13 +111,29 @@ public class ElementCounting {
         isEjecting = false;
     }
     public void postTelemetry(Telemetry telemetry){
-        if (isPollen){
+        if (countingNectar){
             telemetry.addData("Beam Broken", 1.0);
         }else{
             telemetry.addData("Beam Broken", 0.0);
         }
 
-        telemetry.addData("Color Sensor Detection", colorSensor.getDetectedColor());
+
+        switch (colorSensor.getDetectedColor()){
+            case RED:
+                telemetry.addData("Color Sensor Detection", 1);
+                break;
+            case BLUE:
+                telemetry.addData("Color Sensor Detection", 2);
+                break;
+            case YELLOW:
+                telemetry.addData("Color Sensor Detection", 3);
+                break;
+            default:
+                telemetry.addData("Color Sensor Detection", 0);
+                break;
+        }
+
+
         float[] rawColorValues = colorSensor.getRawData();
         telemetry.addData("H",rawColorValues[0]);
         telemetry.addData("S",rawColorValues[1]);

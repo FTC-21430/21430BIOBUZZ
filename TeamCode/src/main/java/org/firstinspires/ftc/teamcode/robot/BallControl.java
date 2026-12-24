@@ -59,13 +59,13 @@ public class BallControl implements Subsystem {
         elementCounting.update();
         intakeSystem.update();
         checkForOpposingAllianceNectar();
-        checkForOverPossession();
-        if (shootingControl.getNectarLauncher().launchedElement()){
-            elementCounting.changeElement(-1);
-        }
-        if (shootingControl.getPollenLauncher().launchedElement()){
-            elementCounting.changeElement(-1);
-        }
+//        checkForOverPossession();
+//        if (shootingControl.getNectarLauncher().launchedElement()){
+//            elementCounting.changeElement(-1);
+//        }
+//        if (shootingControl.getPollenLauncher().launchedElement()){
+//            elementCounting.changeElement(-1);
+//        }
     }
     @Override
     public void setDisabled(boolean disable) {
@@ -126,6 +126,6 @@ public class BallControl implements Subsystem {
          }
     }
     public void eject() {
-         intakeSystem.goBackwardFor(1.5);
+         intakeSystem.goBackwardFor(0.5);
     }
 }
