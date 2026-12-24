@@ -14,12 +14,12 @@ public class ColorSensor {
     // constants for color ranges. At the moment the difference is calculated based on the Hue value in the HSV color space. One tuning set for each potential color we are searching for
 
     public static float[] blueLowValues = new float[]{
-            170,
+            200,
             0.4f,
-            0.0f
+            0.05f
     };
     public static float[] blueHighValues = new float[]{
-            290,
+            270,
             1.0f,
             1.0f
     };

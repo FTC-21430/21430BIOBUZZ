@@ -13,7 +13,7 @@ public class ElementCounting {
     private ColorSensor colorSensor;
     private final ColorSensor.COLORS avoidColor;
     public static double pollenTimeout = 120; //In milliseconds
-    public static double nectarTimeout = 650; //In milliseconds
+    public static double nectarTimeout = 720; //In milliseconds
     private int elementCount = 0; //Number of element in robot
     private boolean countingNectar = false;
     private boolean isEjecting = false;

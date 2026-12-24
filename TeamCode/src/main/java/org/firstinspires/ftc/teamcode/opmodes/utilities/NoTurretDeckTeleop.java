@@ -12,9 +12,9 @@ import org.firstinspires.ftc.teamcode.robot.ShootingControl;
 
 import java.util.ArrayList;
 @Utility
-public abstract class NoTurretDeckTeleop extends LinearOpMode {
+public class NoTurretDeckTeleop extends LinearOpMode {
 
-    final Robot.Alliance alliance;
+    final Robot.Alliance alliance = Robot.Alliance.RED;
 
     // Driver alert state
     private final ElapsedTime driverAlertTimer = new ElapsedTime(); // measures time since the current rumble pulse started
@@ -29,9 +29,6 @@ public abstract class NoTurretDeckTeleop extends LinearOpMode {
     private static final double endOfMatchAlertTime3 = 120-5; //seconds, 5 seconds left
     public BioBuzzInputManager inputs;
     public BioBuzzRobot robot;
-    public NoTurretDeckTeleop(){
-        this.alliance = Robot.Alliance.RED;
-    }
 
     @Override
     public void runOpMode(){
@@ -39,6 +36,7 @@ public abstract class NoTurretDeckTeleop extends LinearOpMode {
         robot = new BioBuzzRobot(hardwareMap, telemetry, alliance);
         driverAlertQueue.clear();
         robot.initialize();
+        robot.bulkHubRead.bulkReadingEnabled(true);
         robot.getDrivetrain().enableFieldCentricDriving(true);
         if (blackboard.containsKey("localization")){
             LocalizationPacket packet = (LocalizationPacket) blackboard.remove("localization");
@@ -48,6 +46,8 @@ public abstract class NoTurretDeckTeleop extends LinearOpMode {
 
         waitForStart();
         resetRuntime();
+
+        robot.getBallControl().transferSystem.spinForward();
         while (opModeIsActive()){
             // Driver alert triggers: each stage fires once, in order, based on alertsTriggered
             if (getRuntime() >= flowerOpenAlertTime && alertsTriggered == 0){
@@ -66,19 +66,27 @@ public abstract class NoTurretDeckTeleop extends LinearOpMode {
             updateDriverAlerts();
 
             // action / robot state control
-
             robot.getBallControl().intaking = inputs.get("intake").getState();
-//            robot.getBallControl().launching = inputs.get("launch").getState();
+            robot.getBallControl().launching = inputs.get("launch").getState();
+
+            if(inputs.get("resetHeading").isPressed()){
+                robot.resetYaw();
+            }
 
             // Choose which turret stream to have enabled
 
-//            if (inputs.get("launchPollen").getState() && !inputs.get("launchNectar").getState()){
-//                robot.getBallControl().shootingControl.setActiveShootingMode(ShootingControl.ShootingMode.ACTIVE_POLLEN);
-//            } else if (!inputs.get("launchPollen").getState() && inputs.get("launchNectar").getState()) {
-//                robot.getBallControl().shootingControl.setActiveShootingMode(ShootingControl.ShootingMode.ACTIVE_NECTAR);
-//            } else {
-//                robot.getBallControl().shootingControl.setActiveShootingMode(ShootingControl.ShootingMode.ACTIVE_ALL);
-//            }
+            if (inputs.get("launchPollen").getState() && !inputs.get("launchNectar").getState()){
+                robot.getBallControl().shootingControl.selectShootingMode(ShootingControl.ShootingMode.ACTIVE_POLLEN);
+            } else if (!inputs.get("launchPollen").getState() && inputs.get("launchNectar").getState()) {
+                robot.getBallControl().shootingControl.selectShootingMode(ShootingControl.ShootingMode.ACTIVE_NECTAR);
+            } else {
+                robot.getBallControl().shootingControl.selectShootingMode(ShootingControl.ShootingMode.ACTIVE_ALL);
+            }
+
+
+            if (gamepad1.x){
+                robot.getBallControl().setBallCount(0);
+            }
 
             // Select target cell
             manualCellUpdate();
@@ -90,13 +98,16 @@ public abstract class NoTurretDeckTeleop extends LinearOpMode {
             } else {
                 inputs.setDriveScalar(1);
             }
-            robot.getDrivetrain().updateMovementVector(inputs.getAnalog("drive forward").getValue(), inputs.getAnalog("drive strafe").getValue(), inputs.getAnalog("drive turn").getValue(),robot.localization.getLocalizationPacket().getYaw());
+            robot.getDrivetrain().updateMovementVector(inputs.getAnalog("driveForward").getValue(), inputs.getAnalog("driveStrafe").getValue(), inputs.getAnalog("driveTurn").getValue(),robot.localization.getLocalizationPacket().getYaw());
 
+            robot.getBallControl().elementCounting.postTelemetry(telemetry);
             // wrap up
             robot.teleopUpdate();
         }
     }
-    public abstract void manualCellUpdate();
+    public void manualCellUpdate(){
+
+    }
 
     /**
      * Queues a driver alert to be played on both gamepads rumble motors.

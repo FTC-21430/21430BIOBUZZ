@@ -53,7 +53,7 @@ public class Drivetrain implements Subsystem {
         BRMotor = hardwareMap.get(DcMotor.class, "br");
 
         FLMotor.setDirection(DcMotorSimple.Direction.REVERSE);
-        FRMotor.setDirection(DcMotorSimple.Direction.FORWARD);
+        FRMotor.setDirection(DcMotorSimple.Direction.REVERSE);
         BLMotor.setDirection(DcMotorSimple.Direction.REVERSE);
         BRMotor.setDirection(DcMotorSimple.Direction.FORWARD);
 

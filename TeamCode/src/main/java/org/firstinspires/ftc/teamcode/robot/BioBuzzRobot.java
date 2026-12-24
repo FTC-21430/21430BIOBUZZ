@@ -53,7 +53,7 @@ public class BioBuzzRobot extends SWEEPRobot {
         runtime = new ElapsedTime();
         this.ballControl = new BallControl(hardwareMap, telemetry, runtime, getAlliance());
         this.bulkHubRead = new BulkHubRead(hardwareMap);
-        this.hiveAprilTagsPortal = new HiveAprilTagsPortal(telemetry, new AprilTagCameraConfiguration(hardwareMap), getAlliance());
+//        this.hiveAprilTagsPortal = new HiveAprilTagsPortal(telemetry, new AprilTagCameraConfiguration(hardwareMap), getAlliance());
         super.telemetry = telemetry;
         super.localization = new GobildaPinpointModuleFirmware(hardwareMap, telemetry, X_ODOMETRY_POD_OFFSET, Y_ODOMETRY_POD_OFFSET, true);
         super.sequenceInterpreter = new SequenceInterpreter(new BioBuzzRobotMovementParameters());
@@ -73,7 +73,7 @@ public class BioBuzzRobot extends SWEEPRobot {
     public void initialize() {
         bulkHubRead.bulkReadingEnabled(false);
         ballControl.initialize(); // turret homing sequence and other init calibrations for ball systems
-        hiveAprilTagsPortal.initProcessor();
+//        hiveAprilTagsPortal.initProcessor();
     }
     /**
      * Initializes the robot's subsystems and sets up any necessary configurations.
@@ -92,9 +92,9 @@ public class BioBuzzRobot extends SWEEPRobot {
      * This method is called repeatedly during the teleop period.
      */
     public void teleopUpdate() {
-        hiveAprilTagsPortal.updateProcess(0, runtime.seconds(), true);
+//        hiveAprilTagsPortal.updateProcess(0, runtime.seconds(), true);
         if (automatedHiveSwitchEnabled){
-            setTargetCell(hiveAprilTagsPortal.getTargetHive());
+//            setTargetCell(hiveAprilTagsPortal.getTargetHive());
         }
         localization.update();
         updateActions();

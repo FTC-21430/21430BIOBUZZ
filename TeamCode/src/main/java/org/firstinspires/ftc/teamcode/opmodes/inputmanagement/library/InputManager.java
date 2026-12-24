@@ -32,7 +32,7 @@ public class InputManager {
      */
     public DigitalInput get(String key) {
         Input input = inputs.get(key);
-        if (input == null) throw new IllegalArgumentException("input is now registered");
+        if (input == null) throw new IllegalArgumentException("input is not registered");
         if (!(input instanceof DigitalInput)) throw new IllegalArgumentException("Input is not a digital input");
         return (DigitalInput) input;
     }
@@ -44,7 +44,7 @@ public class InputManager {
      */
     public AnalogInput getAnalog(String key) {
         Input input = inputs.get(key);
-        if (input == null) throw new IllegalArgumentException("input is now registered");
+        if (input == null) throw new IllegalArgumentException("input is not registered");
         if (!(input instanceof AnalogInput)) throw new IllegalArgumentException("Input is not an analog input");
         return (AnalogInput) input;
     }

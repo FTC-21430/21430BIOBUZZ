@@ -19,6 +19,8 @@ public class Intake implements Subsystem {
     private ElapsedTime runtime = new ElapsedTime();
     private double intakeTime = 0;
     private boolean restartQueued = false;
+    // Whether the timed reverse should resume forward or stop when it finishes; set by the owner each loop
+    private boolean forwardRequested = true;
     public Intake(HardwareMap hardwareMap, Telemetry telemetry){
         this.telemetry = telemetry;
         this.intake = (hardwareMap.get(DcMotorEx.class,"intakeMotor"));
@@ -32,8 +34,25 @@ public class Intake implements Subsystem {
         }
         if(runtime.seconds()>intakeTime && restartQueued) {
             restartQueued = false;
-            goForward();
+            if (forwardRequested){
+                goForward();
+            } else {
+                stopIntake();
+            }
         }
+    }
+    /**
+     * Sets whether the intake should resume forward after a timed reverse finishes.
+     * @param requested true to resume forward, false to stop
+     */
+    public void setForwardRequested(boolean requested){
+        forwardRequested = requested;
+    }
+    /**
+     * @return true while a timed reverse is in progress and has not yet finished
+     */
+    public boolean isReversing(){
+        return restartQueued;
     }
     @Override
     public void setDisabled(boolean disable) {
@@ -73,6 +92,9 @@ public class Intake implements Subsystem {
     public void postTelemetry(){
         telemetry.addLine("----INTAKE");
         telemetry.addData("Motor Power",motorPower);
+    }
+    public double getMotorPower(){
+        return motorPower;
     }
 
 }

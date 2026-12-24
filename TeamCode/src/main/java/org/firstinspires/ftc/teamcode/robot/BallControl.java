@@ -24,6 +24,11 @@ public class BallControl implements Subsystem {
     public boolean intaking = false;
     public boolean launching = false;
 
+    ElapsedTime generalTimer = new ElapsedTime();
+    // time the intake keeps running after reaching the element limit
+    private static final double LIMIT_STOP_DELAY = 0.3;
+    private final ElapsedTime limitTimer = new ElapsedTime();
+
     public static final int ELEMENT_LIMIT = 4;
     //TODO - add intake vision system here please!
 
@@ -42,6 +47,7 @@ public class BallControl implements Subsystem {
         elementCounting = new ElementCounting(hardwareMap, alliance);
         transferSystem = new TransferSystem(hardwareMap, telemetry);
         intakeSystem = new Intake(hardwareMap, telemetry);
+
     }
 
     /**
@@ -55,11 +61,21 @@ public class BallControl implements Subsystem {
     @Override
     public void update() {
         shootingControl.update();
+        intakeSystem.setForwardRequested(wantsIntake());
+        updateIntakeLogic();
+        shootingControl.launchingActive(launching);
+
+        if (transferSystem.getMotorPower() < 0){
+            transferSystem.spinForward();
+        }
+
         transferSystem.update();
         elementCounting.update();
         intakeSystem.update();
         checkForOpposingAllianceNectar();
-//        checkForOverPossession();
+        checkForOverPossession();
+
+
 //        if (shootingControl.getNectarLauncher().launchedElement()){
 //            elementCounting.changeElement(-1);
 //        }
@@ -87,6 +103,7 @@ public class BallControl implements Subsystem {
     }
     /** Initialization of the ball-handling components. and set launchers to their starting position, calibrate turret encoders */
     public void initialize() {
+
         // initialize intake, transfer, and ball counter systems
     }
 
@@ -116,16 +133,50 @@ public class BallControl implements Subsystem {
         }
     }
     private void checkForOverPossession(){
+         // A ball counted twice while partially inside must not dump the intake; hold the count at the limit
          if (getBallCount() > ELEMENT_LIMIT){
-             setBallCount(0);
-             transferSystem.spinReverse(); // TODO - make reverse for time to briefly empty elements
-             intakeSystem.goBackwardFor(3);
-         }
-         if (getBallCount() == ELEMENT_LIMIT){
-             intakeSystem.goBackward();
+             setBallCount(ELEMENT_LIMIT);
          }
     }
+    /**
+     * Drives the intake forward while it should be intaking, and stops it otherwise.
+     * Keeps running briefly after reaching the element limit so a partially-entered element can finish going in.
+     * Does nothing during a timed reverse so ejects are not cut short.
+     */
+    private void updateIntakeLogic(){
+        if (intakeSystem.isReversing()){
+            return;
+        }
+        if (wantsIntake() || launching){
+            if (intakeSystem.getMotorPower() <= 0){
+                intakeSystem.goForward();
+            }
+        } else if (intakeSystem.getMotorPower() != 0){
+            intakeSystem.stopIntake();
+
+        }
+        if (wantsIntake() || launching){
+            transferSystem.spinForward();
+        }
+        else{
+            transferSystem.stop();
+        }
+    }
+    /**
+     * @return true if the intake should be running right now
+     */
+    private boolean wantsIntake(){
+        if (!intaking){
+            return false;
+        }
+        if (getBallCount() < ELEMENT_LIMIT){
+            limitTimer.reset();
+            return true;
+        }
+        return limitTimer.seconds() < LIMIT_STOP_DELAY;
+    }
     public void eject() {
+         if (intakeSystem.isReversing()) return;
          intakeSystem.goBackwardFor(0.5);
     }
 }
