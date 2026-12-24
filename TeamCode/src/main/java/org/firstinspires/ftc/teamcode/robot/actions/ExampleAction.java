@@ -6,6 +6,7 @@ import com.broombots.sweep.Classes.SWEEPAction;
 import org.firstinspires.ftc.teamcode.robot.BioBuzzRobot;
 
 public class ExampleAction extends SWEEPAction {
+    BioBuzzRobot robot;
     /**
      * Creates an example action that triggers around a pos2D and can run for a set amount of time.
      * Used while running SWEEP Sequences
@@ -17,6 +18,7 @@ public class ExampleAction extends SWEEPAction {
      */
     public ExampleAction (BioBuzzRobot robot, Pos2D pos2D, double time, double range, double waitTime){
         super(robot, pos2D, time, range, waitTime);
+        this.robot = robot;
     }
 
     /**
@@ -25,6 +27,7 @@ public class ExampleAction extends SWEEPAction {
      */
     public ExampleAction (BioBuzzRobot robot){
         super(robot);
+        this.robot = robot;
     }
 
     @Override

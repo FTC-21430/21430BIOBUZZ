@@ -1,6 +1,6 @@
 package org.firstinspires.ftc.teamcode.robot;
 
-import com.broombots.sweep.Classes.Pos2D;
+import com.broombots.sweep.Classes.LocalizationPacket;
 import com.broombots.sweep.Classes.Subsystem;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
@@ -8,6 +8,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.resources.ServoPlus;
+import org.firstinspires.ftc.teamcode.resources.Vector2D;
 import org.firstinspires.ftc.teamcode.robot.subsystems.launcher.NectarTurretLauncher;
 import org.firstinspires.ftc.teamcode.robot.subsystems.launcher.PollenTurretLauncher;
 
@@ -46,6 +47,7 @@ public class ShootingControl implements Subsystem {
     public static double GATE_MIN = 0.0; // degrees
     /** Gate servo range of motion in degrees. */
     public static double GATE_SERVO_ROM = 270; // degrees
+    private ShootingMode selectedMode = ShootingMode.INACTIVE;
 
     /**
      * Creates the launchers and gate servo.
@@ -70,19 +72,19 @@ public class ShootingControl implements Subsystem {
         nectarLauncher.setDisabled(disable);
     }
     /**
-     * Reserves an aiming target; aiming is not yet implemented.
-     *
-     * @param pos target position
+     * Updates the aiming vector to both launchers
+     * @param aimVector
+     * @param localizationPacket
      */
-    public void setAimPosition(Pos2D pos){
-
+    public void setAimVector(Vector2D aimVector, LocalizationPacket localizationPacket){
+        pollenLauncher.updateAimVector(aimVector, localizationPacket);
     }
     /**
      * Selects the shooting mode and sets the corresponding gate position.
      *
      * @param mode desired shooting mode
      */
-    public void setShootingMode(ShootingMode mode){
+    public void setActiveShootingMode(ShootingMode mode){
         this.activeMode = mode;
         switch (mode){
             case ACTIVE_ALL:
@@ -97,6 +99,26 @@ public class ShootingControl implements Subsystem {
             default:
                 gateServo.setServoPos(GATE_CLOSED_POSITION);
                 break;
+        }
+    }
+    public PollenTurretLauncher getPollenLauncher(){
+        return pollenLauncher;
+    }
+    public NectarTurretLauncher getNectarLauncher(){
+        return nectarLauncher;
+    }
+    public void idleFlywheels(){
+        pollenLauncher.setFlywheelSpeed(PollenTurretLauncher.flywheelIdleRPM);
+        nectarLauncher.setFlywheelSpeed(NectarTurretLauncher.flywheelIdleRPM);
+    }
+    public void selectShootingMode(ShootingMode mode){
+        selectedMode = mode;
+    }
+    public void launchingActive(boolean active){
+        if (active){
+            activeMode = selectedMode;
+        }else{
+            activeMode = ShootingMode.INACTIVE;
         }
     }
 }

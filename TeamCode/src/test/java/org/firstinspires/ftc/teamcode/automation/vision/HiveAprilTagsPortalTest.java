@@ -4,6 +4,8 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
 
+import com.broombots.sweep.Classes.Robot;
+
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.matrices.GeneralMatrixF;
 import org.firstinspires.ftc.robotcore.external.matrices.MatrixF;
@@ -141,7 +143,7 @@ public class HiveAprilTagsPortalTest {
     }
 
     private void sweepRobotAndTurret(String cellName, int xSign, int ySign, double hivePitch) throws Exception {
-        HiveAprilTagsPortal portal = new HiveAprilTagsPortal(mock(Telemetry.class), createConfig());
+        HiveAprilTagsPortal portal = new HiveAprilTagsPortal(mock(Telemetry.class), createConfig(), Robot.Alliance.RED);
         for (double[] pose : ROBOT_POSES) {
             for (double turretAngle : TURRET_ANGLES) {
                 String label = String.format("%s robot=(%.0f, %.0f, %.0f) turret=%.0f hivePitch=%.0f",
@@ -153,7 +155,7 @@ public class HiveAprilTagsPortalTest {
 
     @Test
     public void ensureConfigurationBuildsTurretAndCameraTransforms() throws Exception {
-        HiveAprilTagsPortal portal = new HiveAprilTagsPortal(mock(Telemetry.class), createConfig());
+        HiveAprilTagsPortal portal = new HiveAprilTagsPortal(mock(Telemetry.class), createConfig(), Robot.Alliance.RED);
         OpenGLMatrix cam = privateMatrix(portal, "cameraToTurretAtZeroTransformation");
         OpenGLMatrix turret = privateMatrix(portal, "turretToRobotTransformation");
         assertEquals(AprilTagCameraConfiguration.turretToCameraPosX, cam.get(0, 3), 1e-4);
@@ -166,7 +168,7 @@ public class HiveAprilTagsPortalTest {
 
     @Test
     public void ensureCameraOpticalAxisPointsForwardAndDownByMountPitch() throws Exception {
-        HiveAprilTagsPortal portal = new HiveAprilTagsPortal(mock(Telemetry.class), createConfig());
+        HiveAprilTagsPortal portal = new HiveAprilTagsPortal(mock(Telemetry.class), createConfig(), Robot.Alliance.RED);
         OpenGLMatrix cam = privateMatrix(portal, "cameraToTurretAtZeroTransformation");
         double pitch = Math.toRadians(AprilTagCameraConfiguration.turretToCameraOrientationPitch);
 
@@ -322,7 +324,7 @@ public class HiveAprilTagsPortalTest {
 
     @Test
     public void red_scoring_localizesWithFineTurretSweepAtPitchLimits() throws Exception {
-        HiveAprilTagsPortal portal = new HiveAprilTagsPortal(mock(Telemetry.class), createConfig());
+        HiveAprilTagsPortal portal = new HiveAprilTagsPortal(mock(Telemetry.class), createConfig(), Robot.Alliance.RED);
         double[] pose = {12, -18, 30};
         for (double hivePitch : new double[]{-30, 30}) {
             for (double turretAngle = -180; turretAngle <= 180; turretAngle += 15) {
@@ -334,7 +336,7 @@ public class HiveAprilTagsPortalTest {
 
     @Test
     public void red_scoring_localizationIsIndependentOfRobotHeadingAtPitchLimits() throws Exception {
-        HiveAprilTagsPortal portal = new HiveAprilTagsPortal(mock(Telemetry.class), createConfig());
+        HiveAprilTagsPortal portal = new HiveAprilTagsPortal(mock(Telemetry.class), createConfig(), Robot.Alliance.RED);
         for (double hivePitch : new double[]{-30, 30}) {
             for (double heading = -180; heading <= 180; heading += 30) {
                 double[] pose = {5, 5, heading};
@@ -356,7 +358,7 @@ public class HiveAprilTagsPortalTest {
 
     @Test
     public void blue_scoring_localizesWithFineTurretSweepAtPitchLimits() throws Exception {
-        HiveAprilTagsPortal portal = new HiveAprilTagsPortal(mock(Telemetry.class), createConfig());
+        HiveAprilTagsPortal portal = new HiveAprilTagsPortal(mock(Telemetry.class), createConfig(), Robot.Alliance.RED);
         double[] pose = {12, -18, 30};
         for (double hivePitch : new double[]{-30, 30}) {
             for (double turretAngle = -180; turretAngle <= 180; turretAngle += 15) {
@@ -368,7 +370,7 @@ public class HiveAprilTagsPortalTest {
 
     @Test
     public void blue_scoring_localizationIsIndependentOfRobotHeadingAtPitchLimits() throws Exception {
-        HiveAprilTagsPortal portal = new HiveAprilTagsPortal(mock(Telemetry.class), createConfig());
+        HiveAprilTagsPortal portal = new HiveAprilTagsPortal(mock(Telemetry.class), createConfig(), Robot.Alliance.RED);
         for (double hivePitch : new double[]{-30, 30}) {
             for (double heading = -180; heading <= 180; heading += 30) {
                 double[] pose = {5, 5, heading};
@@ -390,7 +392,7 @@ public class HiveAprilTagsPortalTest {
 
     @Test
     public void red_audience_localizesWithFineTurretSweepAtPitchLimits() throws Exception {
-        HiveAprilTagsPortal portal = new HiveAprilTagsPortal(mock(Telemetry.class), createConfig());
+        HiveAprilTagsPortal portal = new HiveAprilTagsPortal(mock(Telemetry.class), createConfig(), Robot.Alliance.RED);
         double[] pose = {12, -18, 30};
         for (double hivePitch : new double[]{-30, 30}) {
             for (double turretAngle = -180; turretAngle <= 180; turretAngle += 15) {
@@ -402,7 +404,7 @@ public class HiveAprilTagsPortalTest {
 
     @Test
     public void red_audience_localizationIsIndependentOfRobotHeadingAtPitchLimits() throws Exception {
-        HiveAprilTagsPortal portal = new HiveAprilTagsPortal(mock(Telemetry.class), createConfig());
+        HiveAprilTagsPortal portal = new HiveAprilTagsPortal(mock(Telemetry.class), createConfig(), Robot.Alliance.RED);
         for (double hivePitch : new double[]{-30, 30}) {
             for (double heading = -180; heading <= 180; heading += 30) {
                 double[] pose = {5, 5, heading};
@@ -424,7 +426,7 @@ public class HiveAprilTagsPortalTest {
 
     @Test
     public void blue_audience_localizesWithFineTurretSweepAtPitchLimits() throws Exception {
-        HiveAprilTagsPortal portal = new HiveAprilTagsPortal(mock(Telemetry.class), createConfig());
+        HiveAprilTagsPortal portal = new HiveAprilTagsPortal(mock(Telemetry.class), createConfig(), Robot.Alliance.RED);
         double[] pose = {12, -18, 30};
         for (double hivePitch : new double[]{-30, 30}) {
             for (double turretAngle = -180; turretAngle <= 180; turretAngle += 15) {
@@ -436,7 +438,7 @@ public class HiveAprilTagsPortalTest {
 
     @Test
     public void blue_audience_localizationIsIndependentOfRobotHeadingAtPitchLimits() throws Exception {
-        HiveAprilTagsPortal portal = new HiveAprilTagsPortal(mock(Telemetry.class), createConfig());
+        HiveAprilTagsPortal portal = new HiveAprilTagsPortal(mock(Telemetry.class), createConfig(), Robot.Alliance.RED);
         for (double hivePitch : new double[]{-30, 30}) {
             for (double heading = -180; heading <= 180; heading += 30) {
                 double[] pose = {5, 5, heading};
