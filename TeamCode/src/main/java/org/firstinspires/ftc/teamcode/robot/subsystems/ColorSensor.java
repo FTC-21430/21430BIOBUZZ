@@ -20,6 +20,11 @@ public class ColorSensor {
     };
     public static float[] blueHighValues = new float[]{
             270,
+            0.4f,
+            0.0f
+    };
+    public static float[] blueHighValues = new float[]{
+            290,
             1.0f,
             1.0f
     };
