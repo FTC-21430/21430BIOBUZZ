@@ -17,7 +17,7 @@ public class SWEEPRouteExample extends SWEEPRoute {
         super.robot = robot; // override the SWEEP target robot
         sequence = new SequenceBuilder(new BioBuzzRobotMovementParameters())
                 .start(0, 0, 0) // All paths must have a start point as the first
-                .splineTo(10, 10, 0.5) // robot will move in a spline path toward end point from wherever the last point was (start), robot heading will follow the curve of the path
+//                .splineTo(10, 10, 0.5) // robot will move in a spline path toward end point from wherever the last point was (start), robot heading will follow the curve of the path
                 .splineToAngle(20, 20, 90, 0.5) // robot will move in a spline path toward end point from wherever the last point was, robot heading will follow the curve of the path and end at the specified angle
                 .addBreak() // adds a break in the path, robot will slow down and stop at the point, but immediately continue to the next point in the path
 //                .addAction(robot.exampleAction()) // adds an action to be executed at the current point in the path

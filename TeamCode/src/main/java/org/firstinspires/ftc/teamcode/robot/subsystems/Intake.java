@@ -12,7 +12,7 @@ public class Intake implements Subsystem {
     private Telemetry telemetry = null;
     private DcMotorEx intake;
     private boolean isDisabled = false;
-    private double constantIntakeSpeed = 1;
+    private double constantIntakeSpeed = 1.0;
     //Current power of the intake motor
     private double motorPower = 0;
     //This sets the time value for the intake so it runs for 3 seconds\
