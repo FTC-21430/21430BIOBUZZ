@@ -50,7 +50,11 @@ public class FlywheelTurretTesting extends LinearOpMode {
             nectarTurretLauncher.update();
             transferSystem.update();
             intake.update();
-
+            telemetry.update();
+            telemetry.addData("PollenSpeed",RPMPollen);
+            telemetry.addData("NectarSpeed",RPMNectar);
+            telemetry.addData("PollenAngle",TurretPollen);
+            telemetry.addData("NectarAngel",TurretNectar);
         }
     }
 }
