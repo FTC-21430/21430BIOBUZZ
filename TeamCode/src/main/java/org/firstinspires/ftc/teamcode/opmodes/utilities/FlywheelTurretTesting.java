@@ -40,7 +40,7 @@ public class FlywheelTurretTesting extends LinearOpMode {
             }
             pollenTurretLauncher.setFlywheelSpeed(RPMPollen);
             nectarTurretLauncher.setFlywheelSpeed(RPMNectar);
-            
+
             pollenTurretLauncher.setTurretAngle(TurretPollen);
             nectarTurretLauncher.setTurretAngle(TurretNectar);
 
