@@ -51,16 +51,16 @@ public class ShootingControl implements Subsystem {
      * @param runtime timer supplied to the launchers
      */
     public ShootingControl(HardwareMap hardwareMap, Telemetry telemetry, ElapsedTime runtime) {
-//        pollenLauncher = new PollenTurretLauncher(hardwareMap, telemetry, runtime);
-//        nectarLauncher = new NectarTurretLauncher(hardwareMap, telemetry, runtime);
+        pollenLauncher = new PollenTurretLauncher(hardwareMap, telemetry, runtime);
+        nectarLauncher = new NectarTurretLauncher(hardwareMap, telemetry, runtime);
         pollenGate = new TransferGate(hardwareMap, "pollenGate", pollenOpenedPos, pollenClosedPos);
         nectarGate = new TransferGate(hardwareMap, "nectarGate", nectarOpenedPos, nectarClosedPos);
         setActiveShootingMode(ShootingMode.INACTIVE);
     }
     @Override
     public void update(){
-//        pollenLauncher.update();
-//        nectarLauncher.update();
+        pollenLauncher.update();
+        nectarLauncher.update();
     }
     @Override
     public void setDisabled(boolean disable) {

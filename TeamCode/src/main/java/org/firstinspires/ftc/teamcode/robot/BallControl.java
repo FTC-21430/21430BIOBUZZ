@@ -76,12 +76,12 @@ public class BallControl implements Subsystem {
         checkForOverPossession();
 
 
-//        if (shootingControl.getNectarLauncher().launchedElement()){
-//            elementCounting.changeElement(-1);
-//        }
-//        if (shootingControl.getPollenLauncher().launchedElement()){
-//            elementCounting.changeElement(-1);
-//        }
+        if (shootingControl.getNectarLauncher().launchedElement()){
+            elementCounting.changeElement(-1);
+        }
+        if (shootingControl.getPollenLauncher().launchedElement()){
+            elementCounting.changeElement(-1);
+        }
     }
     @Override
     public void setDisabled(boolean disable) {
