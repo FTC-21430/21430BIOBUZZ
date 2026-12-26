@@ -22,7 +22,8 @@ public class Intake implements Subsystem {
     public Intake(HardwareMap hardwareMap, Telemetry telemetry){
         this.telemetry = telemetry;
         this.intake = (hardwareMap.get(DcMotorEx.class,"intakeMotor"));
-        this.intake.setDirection(DcMotorSimple.Direction.REVERSE);
+        //This is the correct direction of the intake
+        intake.setDirection(DcMotorSimple.Direction.REVERSE);
     }
     @Override
     public void update() {
