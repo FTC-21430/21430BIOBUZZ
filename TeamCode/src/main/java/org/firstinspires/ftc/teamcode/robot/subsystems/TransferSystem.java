@@ -55,4 +55,7 @@ public class TransferSystem implements Subsystem {
         telemetry.addLine("----TRANSFER");
         telemetry.addData("Motor Power",motorPower);
     }
+    public double getMotorPower(){
+        return motorPower;
+    }
 }

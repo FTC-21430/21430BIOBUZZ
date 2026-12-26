@@ -9,6 +9,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.resources.ServoPlus;
 import org.firstinspires.ftc.teamcode.resources.Vector2D;
+import org.firstinspires.ftc.teamcode.robot.subsystems.TransferGate;
 import org.firstinspires.ftc.teamcode.robot.subsystems.launcher.NectarTurretLauncher;
 import org.firstinspires.ftc.teamcode.robot.subsystems.launcher.PollenTurretLauncher;
 
@@ -26,27 +27,20 @@ public class ShootingControl implements Subsystem {
         /** Closes the gate. */
         INACTIVE
     }
-    private final PollenTurretLauncher pollenLauncher;
-    private final NectarTurretLauncher nectarLauncher;
+    private PollenTurretLauncher pollenLauncher;
+    private NectarTurretLauncher nectarLauncher;
     private ShootingMode activeMode = ShootingMode.INACTIVE;
 
-    private ServoPlus gateServo;
+    private TransferGate pollenGate;
+    private TransferGate nectarGate;
     //TODO: tune positions git issue - #61 https://github.com/FTC-21430/21430BIOBUZZ/issues/61
     /** Gate servo position for both ball types. */
-    public static double GATE_BOTH_POSITION = 0.0; // degrees
-    /** Gate servo position when closed. */
-    public static double GATE_CLOSED_POSITION = 10.0; //degrees
-    /** Gate servo position for pollen. */
-    public static double GATE_POLLEN_POSITION = 5; //degrees
-    /** Gate servo position for nectar. */
-    public static double GATE_NECTAR_POSITION = 2.5; //degrees
-    //ROM == range of motion, MIN == minimum position of servo
-    /** Gate range of motion in degrees. */
-    public static double GATE_ROM = 50; // degrees
-    /** Minimum gate position in degrees. */
-    public static double GATE_MIN = 0.0; // degrees
-    /** Gate servo range of motion in degrees. */
-    public static double GATE_SERVO_ROM = 270; // degrees
+
+    public static double nectarOpenedPos = 0.39;
+    public static double nectarClosedPos = 0.818;
+    public static double pollenOpenedPos = 0.32;
+    public static double pollenClosedPos = 0.725;
+
     private ShootingMode selectedMode = ShootingMode.INACTIVE;
 
     /**
@@ -57,14 +51,16 @@ public class ShootingControl implements Subsystem {
      * @param runtime timer supplied to the launchers
      */
     public ShootingControl(HardwareMap hardwareMap, Telemetry telemetry, ElapsedTime runtime) {
-        pollenLauncher = new PollenTurretLauncher(hardwareMap, telemetry, runtime);
-        nectarLauncher = new NectarTurretLauncher(hardwareMap, telemetry, runtime);
-        gateServo = new ServoPlus(hardwareMap.get(Servo.class, "launcherGate"), GATE_SERVO_ROM, GATE_MIN,GATE_MIN+GATE_ROM);
+//        pollenLauncher = new PollenTurretLauncher(hardwareMap, telemetry, runtime);
+//        nectarLauncher = new NectarTurretLauncher(hardwareMap, telemetry, runtime);
+        pollenGate = new TransferGate(hardwareMap, "pollenGate", pollenOpenedPos, pollenClosedPos);
+        nectarGate = new TransferGate(hardwareMap, "nectarGate", nectarOpenedPos, nectarClosedPos);
+        setActiveShootingMode(ShootingMode.INACTIVE);
     }
     @Override
     public void update(){
-        pollenLauncher.update();
-        nectarLauncher.update();
+//        pollenLauncher.update();
+//        nectarLauncher.update();
     }
     @Override
     public void setDisabled(boolean disable) {
@@ -77,7 +73,7 @@ public class ShootingControl implements Subsystem {
      * @param localizationPacket
      */
     public void setAimVector(Vector2D aimVector, LocalizationPacket localizationPacket){
-        pollenLauncher.updateAimVector(aimVector, localizationPacket);
+//        pollenLauncher.updateAimVector(aimVector, localizationPacket);
     }
     /**
      * Selects the shooting mode and sets the corresponding gate position.
@@ -88,16 +84,20 @@ public class ShootingControl implements Subsystem {
         this.activeMode = mode;
         switch (mode){
             case ACTIVE_ALL:
-                gateServo.setServoPos(GATE_BOTH_POSITION);
+                pollenGate.open();
+                nectarGate.open();
                 break;
             case ACTIVE_POLLEN:
-                gateServo.setServoPos(GATE_POLLEN_POSITION);
+                pollenGate.open();
+                nectarGate.close();
                 break;
             case ACTIVE_NECTAR:
-                gateServo.setServoPos(GATE_NECTAR_POSITION);
+                pollenGate.close();
+                nectarGate.open();
                 break;
-            default:
-                gateServo.setServoPos(GATE_CLOSED_POSITION);
+            case INACTIVE:
+                pollenGate.close();
+                nectarGate.close();
                 break;
         }
     }
@@ -116,9 +116,9 @@ public class ShootingControl implements Subsystem {
     }
     public void launchingActive(boolean active){
         if (active){
-            activeMode = selectedMode;
+            setActiveShootingMode(selectedMode);
         }else{
-            activeMode = ShootingMode.INACTIVE;
+            setActiveShootingMode(ShootingMode.INACTIVE);
         }
     }
 }

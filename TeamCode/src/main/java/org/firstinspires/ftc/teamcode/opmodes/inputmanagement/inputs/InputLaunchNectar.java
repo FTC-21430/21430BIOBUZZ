@@ -7,7 +7,7 @@ import org.firstinspires.ftc.teamcode.opmodes.inputmanagement.library.DigitalInp
 public class InputLaunchNectar extends DigitalInput {
     /** @param targetGamepad gamepad supplying the RightBumper button */
     public InputLaunchNectar(Gamepad targetGamepad){
-        super("template", targetGamepad);
+        super("launchNectar", targetGamepad);
     }
     /** @return the current X-button state */
     @Override

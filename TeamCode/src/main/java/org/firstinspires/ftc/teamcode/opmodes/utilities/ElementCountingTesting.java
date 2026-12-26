@@ -32,10 +32,6 @@ public class ElementCountingTesting extends LinearOpMode {
 
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
         while(opModeIsActive()){
-
-
-
-
             transferSystem.update();
             intake.update();
             counter.update();

@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.opmodes.inputmanagement;
 import com.qualcomm.robotcore.hardware.Gamepad;
 
 import org.firstinspires.ftc.teamcode.opmodes.inputmanagement.inputs.InputDriveForward;
+import org.firstinspires.ftc.teamcode.opmodes.inputmanagement.inputs.InputDriveSlow;
 import org.firstinspires.ftc.teamcode.opmodes.inputmanagement.inputs.InputDriveStrafe;
 import org.firstinspires.ftc.teamcode.opmodes.inputmanagement.inputs.InputDriveTurn;
 import org.firstinspires.ftc.teamcode.opmodes.inputmanagement.inputs.InputFlowerWedge;
@@ -10,6 +11,7 @@ import org.firstinspires.ftc.teamcode.opmodes.inputmanagement.inputs.InputIntake
 import org.firstinspires.ftc.teamcode.opmodes.inputmanagement.inputs.InputLaunch;
 import org.firstinspires.ftc.teamcode.opmodes.inputmanagement.inputs.InputLaunchNectar;
 import org.firstinspires.ftc.teamcode.opmodes.inputmanagement.inputs.InputLaunchPollen;
+import org.firstinspires.ftc.teamcode.opmodes.inputmanagement.inputs.InputResetHeading;
 import org.firstinspires.ftc.teamcode.opmodes.inputmanagement.inputs.InputSelectLeftCell;
 import org.firstinspires.ftc.teamcode.opmodes.inputmanagement.inputs.InputSelectRightCell;
 import org.firstinspires.ftc.teamcode.opmodes.inputmanagement.library.InputDriveStick;
@@ -30,6 +32,8 @@ public class BioBuzzInputManager extends InputManager {
         DRIVE_STICKS.add(new InputDriveForward(gamepad1));
         DRIVE_STICKS.add(new InputDriveStrafe(gamepad1));
         DRIVE_STICKS.add(new InputDriveTurn(gamepad1));
+        register(new InputDriveSlow(gamepad1));
+        register(new InputResetHeading(gamepad1));
 
         registerAnalog(DRIVE_STICKS.get(0));
         registerAnalog(DRIVE_STICKS.get(1));
