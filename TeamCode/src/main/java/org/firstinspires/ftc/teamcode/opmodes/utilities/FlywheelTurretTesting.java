@@ -1,0 +1,56 @@
+package org.firstinspires.ftc.teamcode.opmodes.utilities;
+
+import com.acmerobotics.dashboard.config.Config;
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.eventloop.opmode.Utility;
+import com.qualcomm.robotcore.util.ElapsedTime;
+
+import org.firstinspires.ftc.teamcode.robot.subsystems.Intake;
+import org.firstinspires.ftc.teamcode.robot.subsystems.TransferSystem;
+import org.firstinspires.ftc.teamcode.robot.subsystems.launcher.Flywheel;
+import org.firstinspires.ftc.teamcode.robot.subsystems.launcher.NectarTurretLauncher;
+import org.firstinspires.ftc.teamcode.robot.subsystems.launcher.PollenTurretLauncher;
+@Utility
+@Config
+public class FlywheelTurretTesting extends LinearOpMode {
+    TransferSystem transferSystem;
+    Intake intake;
+    PollenTurretLauncher pollenTurretLauncher;
+    NectarTurretLauncher nectarTurretLauncher;
+    public static double RPMPollen = 0;
+    public static double RPMNectar = 0;
+    public static double TurretPollen = 0;
+    public static double TurretNectar = 0;
+
+    @Override
+    public void runOpMode() {
+        transferSystem = new TransferSystem(hardwareMap,telemetry);
+        intake = new Intake(hardwareMap,telemetry);
+        pollenTurretLauncher = new PollenTurretLauncher(hardwareMap,telemetry, new ElapsedTime());
+        nectarTurretLauncher = new NectarTurretLauncher(hardwareMap,telemetry,new ElapsedTime());
+        waitForStart();
+        while (opModeIsActive()){
+            if (gamepad1.right_trigger_pressed) {
+                intake.goForward();
+                transferSystem.spinForward();
+            }
+            if (gamepad1.left_trigger_pressed) {
+                intake.stopIntake();
+                transferSystem.stop();
+            }
+            pollenTurretLauncher.setFlywheelSpeed(RPMPollen);
+            nectarTurretLauncher.setFlywheelSpeed(RPMNectar);
+            
+            pollenTurretLauncher.setTurretAngle(TurretPollen);
+            nectarTurretLauncher.setTurretAngle(TurretNectar);
+
+            pollenTurretLauncher.updatePIDFCoeffs();
+            nectarTurretLauncher.updatePIDFCoeffs();
+            pollenTurretLauncher.update();
+            nectarTurretLauncher.update();
+            transferSystem.update();
+            intake.update();
+
+        }
+    }
+}

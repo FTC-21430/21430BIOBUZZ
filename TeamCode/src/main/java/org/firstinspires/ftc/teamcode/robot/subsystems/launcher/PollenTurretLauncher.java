@@ -68,4 +68,7 @@ public class PollenTurretLauncher extends GenericTurretLauncher {
             )
         );
     }
+    public void updatePIDFCoeffs(){
+        flywheel.setPIDFCoefficients(flywheelPConstant,flywheelIConstant,flywheelDConstant,flywheelFConstant);
+    }
 }
