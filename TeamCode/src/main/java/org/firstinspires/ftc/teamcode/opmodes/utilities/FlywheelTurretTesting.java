@@ -42,7 +42,7 @@ public class FlywheelTurretTesting extends LinearOpMode {
             nectarTurretLauncher.setFlywheelSpeed(RPMNectar);
 
             pollenTurretLauncher.setTurretAngle(TurretPollen);
-            nectarTurretLauncher.setTurretAngle(TurretNectar);
+            nectarTurretLauncher.setTurretAngle(TurretPollen);
 
             pollenTurretLauncher.updatePIDFCoeffs();
             nectarTurretLauncher.updatePIDFCoeffs();
@@ -51,10 +51,11 @@ public class FlywheelTurretTesting extends LinearOpMode {
             transferSystem.update();
             intake.update();
             telemetry.update();
-            telemetry.addData("PollenSpeed",RPMPollen);
-            telemetry.addData("NectarSpeed",RPMNectar);
-            telemetry.addData("PollenAngle",TurretPollen);
-            telemetry.addData("NectarAngel",TurretNectar);
+            telemetry.addData("PollenSpeed",pollenTurretLauncher.getFlywheelSpeed());
+            telemetry.addData("NectarSpeed",nectarTurretLauncher.getFlywheelSpeed());
+            telemetry.addData("PollenAngle",pollenTurretLauncher.getTurretAngle());
+            telemetry.addData("NectarAngel",nectarTurretLauncher.getTurretAngle());
         }
     }
 }
+

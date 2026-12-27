@@ -18,24 +18,24 @@ public class PollenTurretLauncher extends GenericTurretLauncher {
     /** Minimum ramp angle. */
     public static double minRampAngle = 37.5;
     /** Encoder ticks per turret revolution supplied to the turret constructor. */
-    public static double encoderTicksToRevOfTurret = 4000*2.75;
-    public static double turretP = 8.5e-3;
-    public static double turretI = 9e-4;
-    public static double turretD = 1e-5;
+    public static double encoderTicksToRevOfTurret = -4000*2.75;
+    public static double turretP = 0.011;
+    public static double turretI = 0.008;
+    public static double turretD = 0;
     public static double errorTolerance = 3.0; // degrees
-    public static double turretROM = 420; //degrees of rotation for the turret
-    public static double homingPower = -0.05;
+    public static double turretROM = 387; //degrees of rotation for the turret
+    public static double homingPower = -0.12;
     static private final PositionedVector2D turretVector = new PositionedVector2D(6.913, new Pos2D(0,0,-140.18)); // Measurement taken from full robot assembly CAD Model 12/11/2026 at 11:11 pm
-    public static double turretZeroOffset = 30; // TODO find value
-    public static double turretZeroOffsetFromRobot = 180; // degrees from robot forward
+    public static double turretZeroOffset = 78.5; //  -78.5
+    public static double turretZeroOffsetFromRobot = 62.98; // degrees from robot forward -70.98
     public static double flywheelDropMeasurementInterval = 0.01; // Seconds
     public static double flywheelAccelerationThreshold = -30; // RPM/S
     public static double flywheelLaunchDetectionTimeout = 1.0; // Seconds a detected drop can last before it is cleared
     public static double flywheelMotorAffectOnAcceleration = 200; //RPM/s // TODO: tune values
-    public static double flywheelPConstant = 70;
-    public static double flywheelIConstant = 65;
-    public static double flywheelDConstant = 45;
-    public static double flywheelFConstant = 0;
+    public static double flywheelPConstant = 40;
+    public static double flywheelIConstant = 25;
+    public static double flywheelDConstant = 15;
+    public static double flywheelFConstant = 31;
     public static double movementVelocityAimingCompensation = 0.95;
     public static double flywheelErrorAimingCompensation = 0.03;
     public static double flywheelIdleRPM = 2000;
@@ -48,9 +48,9 @@ public class PollenTurretLauncher extends GenericTurretLauncher {
      */
     public PollenTurretLauncher(HardwareMap hardwareMap, Telemetry telemetry, ElapsedTime runtime) {
         super(
-            new LauncherRamp(hardwareMap, "pollenLauncherRamp",servoROM,rampROM,minRampAngle),
-            new Flywheel(hardwareMap, telemetry, runtime, "pollenFlywheel",true,flywheelMotorAffectOnAcceleration,flywheelAccelerationThreshold,flywheelDropMeasurementInterval,flywheelLaunchDetectionTimeout,flywheelPConstant,flywheelIConstant,flywheelDConstant,flywheelFConstant),
-            new Turret(hardwareMap, "pollenTurretServo", "pollenTurretEncoder","pollenTurretBeam",encoderTicksToRevOfTurret,turretP,turretI,turretD,errorTolerance,turretROM,homingPower,turretVector,turretZeroOffset,turretZeroOffsetFromRobot),
+            new LauncherRamp(hardwareMap, "pollenRamp",servoROM,rampROM,minRampAngle),
+            new Flywheel(hardwareMap, telemetry, runtime, "pollenFlywheel",false,flywheelMotorAffectOnAcceleration,flywheelAccelerationThreshold,flywheelDropMeasurementInterval,flywheelLaunchDetectionTimeout,flywheelPConstant,flywheelIConstant,flywheelDConstant,flywheelFConstant),
+            new Turret(hardwareMap, "pollenTurretServo", "bl","pollenHome",encoderTicksToRevOfTurret,turretP,turretI,turretD,errorTolerance,turretROM,homingPower,turretVector,turretZeroOffset,turretZeroOffsetFromRobot),
             new TrajectoryKinematics(
                     //construct regression values
                     // speed regression
@@ -67,8 +67,10 @@ public class PollenTurretLauncher extends GenericTurretLauncher {
 
             )
         );
+        turret.startHoming();
     }
     public void updatePIDFCoeffs(){
         flywheel.setPIDFCoefficients(flywheelPConstant,flywheelIConstant,flywheelDConstant,flywheelFConstant);
+        turret.setPIDCoefficients(turretP,turretI,turretD);
     }
 }

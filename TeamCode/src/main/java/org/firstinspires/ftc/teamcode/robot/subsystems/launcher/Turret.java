@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.robot.subsystems.launcher;
 
 import android.util.Log;
 
+import com.acmerobotics.dashboard.FtcDashboard;
 import com.broombots.sweep.Classes.Pos2D;
 import com.broombots.sweep.Classes.Subsystem;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -24,9 +25,9 @@ public class Turret implements Subsystem {
     private boolean isHoming = false;
     private final double HOMING_DIRECTION;
     private final double STOP_SPEED = 0.5; // Neutral continuous-rotation servo position.
-    private final double GOBILDA_TURRET_GEAR_RATIO = 2.75; // 2.75:1 ratio of turret to servo
-    private final double ENCODER_TICKS_PER_REV = 4000; // 4000 ticks per revolution of the encoder
-    private final double ENCODER_TICKS_TO_DEGREES_RATIO = 360/(ENCODER_TICKS_PER_REV*GOBILDA_TURRET_GEAR_RATIO);
+    private static final double GOBILDA_TURRET_GEAR_RATIO = 2.75; // 2.75:1 ratio of turret to servo
+    private static final double ENCODER_TICKS_PER_REV = 4000; // 4000 ticks per revolution of the encoder
+    public static final double ENCODER_TICKS_TO_DEGREES_RATIO = -360/(ENCODER_TICKS_PER_REV*GOBILDA_TURRET_GEAR_RATIO);
     private final double turretROM; // degrees of rotation of the turret, this is a guess and needs to be measured
     private final double turretZeroOffset; // degrees of offset from the zero position of the turret should be zero but...
     private final double errorTolerance; // degrees
@@ -129,7 +130,7 @@ public class Turret implements Subsystem {
             }
             return;
         }
-            turretServo.setPosition(scaleToPWMPower(servoPidController.getPower()));
+            turretServo.setPosition(scaleToPWMPower(-servoPidController.getPower()));
 
 
     }
@@ -140,7 +141,8 @@ public class Turret implements Subsystem {
      * @throws IllegalArgumentException if the angle is not finite
      */
     public void setTurretAngle(double angle){
-        servoPidController.setTarget(forceToTurretRange(angle-turretZeroOffsetFromRobot));
+        angle += turretZeroOffsetFromRobot;
+        servoPidController.setTarget(forceToTurretRange(angle));
     }
     /**
      * Returns the angle sampled during the most recent update.
@@ -148,7 +150,9 @@ public class Turret implements Subsystem {
      * @return turret angle in degrees from robot field of reference
      */
     public double getTurretAngle(){
-        return currentAngle + turretZeroOffsetFromRobot;
+        FtcDashboard.getInstance().getTelemetry().addData("turretAngleIrreg", currentAngle);
+        FtcDashboard.getInstance().getTelemetry().update();
+        return currentAngle - turretZeroOffsetFromRobot;
     }
     /**
      * Updates the turret PID coefficients.
