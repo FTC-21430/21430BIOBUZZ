@@ -48,26 +48,30 @@ public abstract class GeneralCompetitionTeleop extends LinearOpMode {
         waitForStart();
         resetRuntime();
         while (opModeIsActive()){
-            // Driver alert triggers: each stage fires once, in order, based on alertsTriggered
-            if (getRuntime() >= flowerOpenAlertTime && alertsTriggered == 0){
-                createDriverAlert(0.7,2); // flower open: two 0.7s rumbles
-            }
-            if (getRuntime() >= endOfMatchAlertTime1 && alertsTriggered == 1){
-                createDriverAlert(0.5,1); // 15s left: one 0.5s rumble
-            }
-            if (getRuntime() >= endOfMatchAlertTime2 && alertsTriggered == 2){
-                createDriverAlert(0.8,2); // 10s left: two 0.8s rumbles
-            }
-            if (getRuntime() >= endOfMatchAlertTime3 && alertsTriggered == 3){
-                createDriverAlert(1, 5); // 5s left: five 1s rumbles
-            }
-            // Plays the next queued rumble when the previous one has finished
-            updateDriverAlerts();
+//            // Driver alert triggers: each stage fires once, in order, based on alertsTriggered
+//            if (getRuntime() >= flowerOpenAlertTime && alertsTriggered == 0){
+//                createDriverAlert(0.7,2); // flower open: two 0.7s rumbles
+//            }
+//            if (getRuntime() >= endOfMatchAlertTime1 && alertsTriggered == 1){
+//                createDriverAlert(0.5,1); // 15s left: one 0.5s rumble
+//            }
+//            if (getRuntime() >= endOfMatchAlertTime2 && alertsTriggered == 2){
+//                createDriverAlert(0.8,2); // 10s left: two 0.8s rumbles
+//            }
+//            if (getRuntime() >= endOfMatchAlertTime3 && alertsTriggered == 3){
+//                createDriverAlert(1, 5); // 5s left: five 1s rumbles
+//            }
+//            // Plays the next queued rumble when the previous one has finished
+//            updateDriverAlerts();
             checkManualOdometryOverride();
 
             // action / robot state control
             robot.getBallControl().intaking = inputs.get("intake").getState();
             robot.getBallControl().launching = inputs.get("launch").getState();
+
+            if (gamepad1.crossWasPressed()){
+                robot.getBallControl().setBallCount(0);
+            }
 
             if(inputs.get("resetHeading").isPressed()){
                 robot.resetYaw();

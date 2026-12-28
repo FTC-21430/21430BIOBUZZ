@@ -28,7 +28,7 @@ public class NectarTurretLauncher extends GenericTurretLauncher {
     public static double homingPower = -0.10;
     static private final PositionedVector2D turretVector = new PositionedVector2D(4.188, new Pos2D(0,0,81.75)); // Measurement taken from full robot assembly CAD Model 12/11/2026 at 11:11 pm
     public static double turretZeroOffset = -83; // TODO find value
-    public static double turretZeroOffsetFromRobot = 100.2; // degrees from robot forward 96.2
+    public static double turretZeroOffsetFromRobot = 93.5; // degrees from robot forward 96.2
     public static double flywheelDropMeasurementInterval = 0.01; // Seconds
     public static double flywheelAccelerationThreshold = -30; // RPM/S
     public static double flywheelLaunchDetectionTimeout = 1.0; // Seconds a detected drop can last before it is cleared
@@ -60,7 +60,7 @@ public class NectarTurretLauncher extends GenericTurretLauncher {
                             .build(),
                     // speed regression
                     new LerpFunctionBuilder()
-                            .addPoint(0,2800)
+                            .addPoint(0,3120)
                             .build(),
                     turretVector,
                     movementVelocityAimingCompensation,

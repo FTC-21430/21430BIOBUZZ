@@ -27,7 +27,7 @@ public class PollenTurretLauncher extends GenericTurretLauncher {
     public static double homingPower = -0.12;
     static private final PositionedVector2D turretVector = new PositionedVector2D(6.913, new Pos2D(0,0,-140.18)); // Measurement taken from full robot assembly CAD Model 12/11/2026 at 11:11 pm
     public static double turretZeroOffset = 78.5; //  -78.5
-    public static double turretZeroOffsetFromRobot = 62.98; // degrees from robot forward 62.98
+    public static double turretZeroOffsetFromRobot = 68.28; // degrees from robot forward 62.98
     public static double flywheelDropMeasurementInterval = 0.01; // Seconds
     public static double flywheelAccelerationThreshold = -30; // RPM/S
     public static double flywheelLaunchDetectionTimeout = 1.0; // Seconds a detected drop can last before it is cleared
@@ -59,7 +59,7 @@ public class PollenTurretLauncher extends GenericTurretLauncher {
                         .build(),
                     // speed regression
                     new LerpFunctionBuilder()
-                        .addPoint(0,3100)
+                        .addPoint(0,3010)
                         .build(),
                     turretVector,
                     movementVelocityAimingCompensation,

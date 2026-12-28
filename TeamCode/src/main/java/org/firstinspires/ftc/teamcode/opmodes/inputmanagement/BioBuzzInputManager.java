@@ -39,14 +39,14 @@ public class BioBuzzInputManager extends InputManager {
         registerAnalog(DRIVE_STICKS.get(1));
         registerAnalog(DRIVE_STICKS.get(2));
 
-        register(new InputIntake(gamepad2));
-        register(new InputLaunch(gamepad2));
+        register(new InputIntake(gamepad1));
+        register(new InputLaunch(gamepad1));
 
         register(new InputLaunchNectar(gamepad2));
         register(new InputLaunchPollen(gamepad2));
 
-        register(new InputSelectLeftCell(gamepad2));
-        register(new InputSelectRightCell(gamepad2));
+        register(new InputSelectLeftCell(gamepad1));
+        register(new InputSelectRightCell(gamepad1));
 
         register(new InputFlowerWedge(gamepad2));
     }

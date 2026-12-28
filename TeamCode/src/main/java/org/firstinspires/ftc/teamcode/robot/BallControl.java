@@ -97,6 +97,7 @@ public class BallControl implements Subsystem {
      */
     public void setTargetAimPoint(Pos2D pos, LocalizationPacket localizationPacket){
 
+        // Field-frame offset from the robot to the target; robot heading is applied to the turret angle in TrajectoryKinematics.
         Vector2D aimingVector = new Vector2D(pos.x - localizationPacket.getX(), pos.y - localizationPacket.getY());
 
         shootingControl.setAimVector(aimingVector, localizationPacket);

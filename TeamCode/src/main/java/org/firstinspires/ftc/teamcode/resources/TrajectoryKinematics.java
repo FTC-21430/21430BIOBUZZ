@@ -94,7 +94,8 @@ public class TrajectoryKinematics {
 
         resultSpeed = magnitudeToSpeed.getValue(magnitude);
         resultRampAngle = magnitudeToAngle.getValue(magnitude);
-        resultTurretAngle = turretVector.getEndpointAngleToPosition(translatedTarget);
+        // The endpoint angle is field-referenced; the turret is robot-referenced, so remove the robot heading.
+        resultTurretAngle = turretVector.getEndpointAngleToPosition(translatedTarget) - localizationPacket.getYaw();
 
         // Correct the mapped ramp angle by the difference between target and current RPM.
         resultRampAngle += (resultSpeed - currentFlywheelRPM) * flywheelErrorToAngle;
