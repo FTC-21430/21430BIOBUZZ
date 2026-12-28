@@ -19,7 +19,7 @@ public class PollenTurretLauncher extends GenericTurretLauncher {
     public static double minRampAngle = 37.5;
     /** Encoder ticks per turret revolution supplied to the turret constructor. */
     public static double encoderTicksToRevOfTurret = -4000*2.75;
-    public static double turretP = 0.011;
+    public static double turretP = 0.0125;
     public static double turretI = 0.008;
     public static double turretD = 0;
     public static double errorTolerance = 3.0; // degrees
@@ -27,7 +27,7 @@ public class PollenTurretLauncher extends GenericTurretLauncher {
     public static double homingPower = -0.12;
     static private final PositionedVector2D turretVector = new PositionedVector2D(6.913, new Pos2D(0,0,-140.18)); // Measurement taken from full robot assembly CAD Model 12/11/2026 at 11:11 pm
     public static double turretZeroOffset = 78.5; //  -78.5
-    public static double turretZeroOffsetFromRobot = 62.98; // degrees from robot forward -70.98
+    public static double turretZeroOffsetFromRobot = 62.98; // degrees from robot forward 62.98
     public static double flywheelDropMeasurementInterval = 0.01; // Seconds
     public static double flywheelAccelerationThreshold = -30; // RPM/S
     public static double flywheelLaunchDetectionTimeout = 1.0; // Seconds a detected drop can last before it is cleared
@@ -50,16 +50,16 @@ public class PollenTurretLauncher extends GenericTurretLauncher {
         super(
             new LauncherRamp(hardwareMap, "pollenRamp",servoROM,rampROM,minRampAngle),
             new Flywheel(hardwareMap, telemetry, runtime, "pollenFlywheel",false,flywheelMotorAffectOnAcceleration,flywheelAccelerationThreshold,flywheelDropMeasurementInterval,flywheelLaunchDetectionTimeout,flywheelPConstant,flywheelIConstant,flywheelDConstant,flywheelFConstant),
-            new Turret(hardwareMap, "pollenTurretServo", "bl","pollenHome",encoderTicksToRevOfTurret,turretP,turretI,turretD,errorTolerance,turretROM,homingPower,turretVector,turretZeroOffset,turretZeroOffsetFromRobot),
+            new Turret(hardwareMap, "pollenTurretServo", "bl","pollenHome",turretP,turretI,turretD,errorTolerance,turretROM,homingPower,turretVector,turretZeroOffset,turretZeroOffsetFromRobot),
             new TrajectoryKinematics(
                     //construct regression values
-                    // speed regression
-                    new LerpFunctionBuilder()
-                        .addPoint(0,0)
-                        .build(),
                     // angle regression
                     new LerpFunctionBuilder()
                         .addPoint(0,0)
+                        .build(),
+                    // speed regression
+                    new LerpFunctionBuilder()
+                        .addPoint(0,2800)
                         .build(),
                     turretVector,
                     movementVelocityAimingCompensation,
@@ -67,7 +67,6 @@ public class PollenTurretLauncher extends GenericTurretLauncher {
 
             )
         );
-        turret.startHoming();
     }
     public void updatePIDFCoeffs(){
         flywheel.setPIDFCoefficients(flywheelPConstant,flywheelIConstant,flywheelDConstant,flywheelFConstant);

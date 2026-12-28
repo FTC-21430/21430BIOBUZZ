@@ -19,9 +19,9 @@ public class NectarTurretLauncher extends GenericTurretLauncher {
     /** Minimum ramp angle. */
     public static double minRampAngle = 37.5;
     /** Encoder ticks per turret revolution supplied to the turret constructor. */
-    public static double encoderTicksToRevOfTurret = -4000*2.75;
-    public static double turretP = 0.011;
-    public static double turretI = 0.008;
+    public static double encoderTicksToRevOfTurret = 4000*2.75;
+    public static double turretP = 0.01;
+    public static double turretI = 0.0002;
     public static double turretD = 0.0;
     public static double errorTolerance = 3.0; // degrees
     public static double turretROM = 386; //degrees of rotation for the turret
@@ -51,16 +51,16 @@ public class NectarTurretLauncher extends GenericTurretLauncher {
         super(
             new LauncherRamp(hardwareMap, "nectarRamp",servoROM,rampROM,minRampAngle),
             new Flywheel(hardwareMap, telemetry, runtime, "nectarFlywheel",false,flywheelMotorAffectOnAcceleration,flywheelAccelerationThreshold,flywheelDropMeasurementInterval,flywheelLaunchDetectionTimeout,flywheelPConstant,flywheelIConstant,flywheelDConstant,flywheelFConstant),
-            new Turret(hardwareMap, "nectarTurretServo", "fl","nectarHome",encoderTicksToRevOfTurret,turretP,turretI,turretD,errorTolerance,turretROM,homingPower, turretVector, turretZeroOffset, turretZeroOffsetFromRobot),
+            new Turret(hardwareMap, "nectarTurretServo", "fl","nectarHome",turretP,turretI,turretD,errorTolerance,turretROM,homingPower, turretVector, turretZeroOffset, turretZeroOffsetFromRobot),
             new TrajectoryKinematics(
                     //construct regression values
-                    // speed regression
-                    new LerpFunctionBuilder()
-                            .addPoint(0,0)
-                            .build(),
                     // angle regression
                     new LerpFunctionBuilder()
                             .addPoint(0,0)
+                            .build(),
+                    // speed regression
+                    new LerpFunctionBuilder()
+                            .addPoint(0,2800)
                             .build(),
                     turretVector,
                     movementVelocityAimingCompensation,
@@ -68,7 +68,6 @@ public class NectarTurretLauncher extends GenericTurretLauncher {
 
             )
         );
-        turret.startHoming();
     }
     public void updatePIDFCoeffs(){
         flywheel.setPIDFCoefficients(flywheelPConstant,flywheelIConstant,flywheelDConstant,flywheelFConstant);

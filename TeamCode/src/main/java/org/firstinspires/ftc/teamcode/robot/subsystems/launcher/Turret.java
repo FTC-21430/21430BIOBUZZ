@@ -6,6 +6,7 @@ import com.acmerobotics.dashboard.FtcDashboard;
 import com.broombots.sweep.Classes.Pos2D;
 import com.broombots.sweep.Classes.Subsystem;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
@@ -27,7 +28,7 @@ public class Turret implements Subsystem {
     private final double STOP_SPEED = 0.5; // Neutral continuous-rotation servo position.
     private static final double GOBILDA_TURRET_GEAR_RATIO = 2.75; // 2.75:1 ratio of turret to servo
     private static final double ENCODER_TICKS_PER_REV = 4000; // 4000 ticks per revolution of the encoder
-    public static final double ENCODER_TICKS_TO_DEGREES_RATIO = -360/(ENCODER_TICKS_PER_REV*GOBILDA_TURRET_GEAR_RATIO);
+    public static final double ENCODER_TICKS_TO_DEGREES_RATIO = 360/(ENCODER_TICKS_PER_REV*GOBILDA_TURRET_GEAR_RATIO);
     private final double turretROM; // degrees of rotation of the turret, this is a guess and needs to be measured
     private final double turretZeroOffset; // degrees of offset from the zero position of the turret should be zero but...
     private final double errorTolerance; // degrees
@@ -41,14 +42,13 @@ public class Turret implements Subsystem {
      * @param servoHardwareAddress configured name of the turret servo
      * @param encoderHardwareAddress configured name of the turret encoder
      * @param beamBreakSensorHardwareAddress configured name of the homing sensor
-     * @param encoderTicksToRevOfTurret encoder ticks per turret revolution; currently unused
      * @param pConstant proportional PID coefficient
      * @param iConstant integral PID coefficient
      * @param dConstant derivative PID coefficient
      * @param errorTolerance acceptable aiming error in degrees
      * @param ROM turret range of motion in degrees
      */
-    public Turret(HardwareMap hardwareMap, String servoHardwareAddress, String encoderHardwareAddress, String beamBreakSensorHardwareAddress, double encoderTicksToRevOfTurret, double pConstant, double iConstant, double dConstant, double errorTolerance, double ROM, double homingPower) {
+    public Turret(HardwareMap hardwareMap, String servoHardwareAddress, String encoderHardwareAddress, String beamBreakSensorHardwareAddress, double pConstant, double iConstant, double dConstant, double errorTolerance, double ROM, double homingPower) {
         this.turretZeroOffset = 0;
         this.turretZeroOffsetFromRobot = 0;
 
@@ -56,6 +56,7 @@ public class Turret implements Subsystem {
         this.turretROM = ROM;
         turretServo = hardwareMap.get(Servo.class, servoHardwareAddress);
         turretEncoder = hardwareMap.get(DcMotor.class, encoderHardwareAddress);
+        turretEncoder.setDirection(DcMotorSimple.Direction.REVERSE);
         homingSensor = new BeamBreakSensor(beamBreakSensorHardwareAddress, hardwareMap, true);
         turretEncoder.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         turretEncoder.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
@@ -73,7 +74,6 @@ public class Turret implements Subsystem {
      * @param servoHardwareAddress configured name of the turret servo
      * @param encoderHardwareAddress configured name of the turret encoder
      * @param beamBreakSensorHardwareAddress configured name of the homing sensor
-     * @param encoderTicksToRevOfTurret encoder ticks per turret revolution; currently unused
      * @param pConstant proportional PID coefficient
      * @param iConstant integral PID coefficient
      * @param dConstant derivative PID coefficient
@@ -83,7 +83,7 @@ public class Turret implements Subsystem {
      * @param turretZeroOffset the degrees of counterclockwise rotation the turret's zero is from the center of its range of motion
      * @param turretZeroOffsetFromRobot the degrees of counterclockwise rotation from the robot zero heading to the turret zero heading
      */
-    public Turret(HardwareMap hardwareMap, String servoHardwareAddress, String encoderHardwareAddress, String beamBreakSensorHardwareAddress, double encoderTicksToRevOfTurret, double pConstant, double iConstant, double dConstant, double errorTolerance, double ROM, double homingPower, PositionedVector2D turretVectorToRobot, double turretZeroOffset, double turretZeroOffsetFromRobot) {
+    public Turret(HardwareMap hardwareMap, String servoHardwareAddress, String encoderHardwareAddress, String beamBreakSensorHardwareAddress, double pConstant, double iConstant, double dConstant, double errorTolerance, double ROM, double homingPower, PositionedVector2D turretVectorToRobot, double turretZeroOffset, double turretZeroOffsetFromRobot) {
         this.errorTolerance = errorTolerance;
         this.turretZeroOffsetFromRobot = turretZeroOffsetFromRobot;
         this.turretROM = ROM;

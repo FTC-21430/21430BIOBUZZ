@@ -20,7 +20,7 @@ public class SWTestBotTurretUtil extends LinearOpMode {
     public static double PWMPower = -0.5;
     public static double targetAngle = 0;
     public void initTurret(){
-        turret = new Turret(hardwareMap, "pollenTurretServo", "bl","turretBeam",-4000*2.75, P, I, D, errorTolerance, ROM, homingPower);
+        turret = new Turret(hardwareMap, "pollenTurretServo", "bl","turretBeam", P, I, D, errorTolerance, ROM, homingPower);
     }
 
     @Override

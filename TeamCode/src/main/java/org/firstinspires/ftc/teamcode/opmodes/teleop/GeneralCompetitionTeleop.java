@@ -37,7 +37,7 @@ public abstract class GeneralCompetitionTeleop extends LinearOpMode {
         inputs = new BioBuzzInputManager(gamepad1,gamepad2);
         robot = new BioBuzzRobot(hardwareMap, telemetry, alliance);
         driverAlertQueue.clear();
-        robot.initialize();
+        robot.initialize(true);
         robot.getDrivetrain().enableFieldCentricDriving(true);
         if (blackboard.containsKey("localization")){
             LocalizationPacket packet = (LocalizationPacket) blackboard.remove("localization");
@@ -65,18 +65,26 @@ public abstract class GeneralCompetitionTeleop extends LinearOpMode {
             updateDriverAlerts();
 
             // action / robot state control
-
             robot.getBallControl().intaking = inputs.get("intake").getState();
             robot.getBallControl().launching = inputs.get("launch").getState();
+
+            if(inputs.get("resetHeading").isPressed()){
+                robot.resetYaw();
+            }
 
             // Choose which turret stream to have enabled
 
             if (inputs.get("launchPollen").getState() && !inputs.get("launchNectar").getState()){
-                robot.getBallControl().shootingControl.setActiveShootingMode(ShootingControl.ShootingMode.ACTIVE_POLLEN);
+                robot.getBallControl().shootingControl.selectShootingMode(ShootingControl.ShootingMode.ACTIVE_POLLEN);
             } else if (!inputs.get("launchPollen").getState() && inputs.get("launchNectar").getState()) {
-                robot.getBallControl().shootingControl.setActiveShootingMode(ShootingControl.ShootingMode.ACTIVE_NECTAR);
+                robot.getBallControl().shootingControl.selectShootingMode(ShootingControl.ShootingMode.ACTIVE_NECTAR);
             } else {
-                robot.getBallControl().shootingControl.setActiveShootingMode(ShootingControl.ShootingMode.ACTIVE_ALL);
+                robot.getBallControl().shootingControl.selectShootingMode(ShootingControl.ShootingMode.ACTIVE_ALL);
+            }
+
+
+            if (gamepad1.x){
+                robot.getBallControl().setBallCount(0);
             }
 
             // Select target cell
@@ -89,8 +97,9 @@ public abstract class GeneralCompetitionTeleop extends LinearOpMode {
             } else {
                 inputs.setDriveScalar(1);
             }
-            robot.getDrivetrain().updateMovementVector(inputs.getAnalog("drive forward").getValue(), inputs.getAnalog("drive strafe").getValue(), inputs.getAnalog("drive turn").getValue(),robot.localization.getLocalizationPacket().getYaw());
+            robot.getDrivetrain().updateMovementVector(inputs.getAnalog("driveForward").getValue(), inputs.getAnalog("driveStrafe").getValue(), inputs.getAnalog("driveTurn").getValue(),robot.localization.getLocalizationPacket().getYaw());
 
+            robot.getBallControl().elementCounting.postTelemetry(telemetry);
             // wrap up
             robot.teleopUpdate();
         }
@@ -129,4 +138,5 @@ public abstract class GeneralCompetitionTeleop extends LinearOpMode {
             gamepad2.rumble((int)time); // start effect on 2
         }
     }
+    public abstract void checkManualOdometryOverride();
 }

@@ -136,4 +136,11 @@ public class GenericTurretLauncher implements Subsystem{
         public boolean isReadyToFire(){
             return flywheel.isAtSpeed() && launcherRamp.isAtTargetAngle() && turret.isAtAngle();
         }
+
+        /**
+         * Home the turret
+         */
+        public void home(){
+                turret.startHoming();
+        }
 }

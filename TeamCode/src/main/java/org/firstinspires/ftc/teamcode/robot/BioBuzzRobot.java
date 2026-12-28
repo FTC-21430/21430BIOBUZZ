@@ -29,6 +29,8 @@ public class BioBuzzRobot extends SWEEPRobot {
     FlowerWedge flowerWedge;
     Localization location;
     public BulkHubRead bulkHubRead;
+    public static double aimDebugTargetX = 0;
+    public static double aimDebugTargetY = 0;
 
     private final double X_ODOMETRY_POD_OFFSET = -2.705;
     private final double Y_ODOMETRY_POD_OFFSET = -4.682;
@@ -57,7 +59,7 @@ public class BioBuzzRobot extends SWEEPRobot {
         super.telemetry = telemetry;
         super.localization = new GobildaPinpointModuleFirmware(hardwareMap, telemetry, X_ODOMETRY_POD_OFFSET, Y_ODOMETRY_POD_OFFSET, true);
         super.sequenceInterpreter = new SequenceInterpreter(new BioBuzzRobotMovementParameters());
-        this.drivetrain = new Drivetrain(hardwareMap, telemetry, true);
+        this.drivetrain = new Drivetrain(hardwareMap, telemetry, false);
         this.flowerWedge = new FlowerWedge(hardwareMap, telemetry);
 
         subsystems = new Subsystem[]{
@@ -82,6 +84,7 @@ public class BioBuzzRobot extends SWEEPRobot {
     public void initialize(boolean bulkReadingEnabled) {
         drivetrain.enableFieldCentricDriving(false);
         bulkHubRead.bulkReadingEnabled(bulkReadingEnabled);
+        ballControl.initialize();
     }
 
     public void setAutomatedHiveSwitchEnabled(boolean enabled){
@@ -97,10 +100,12 @@ public class BioBuzzRobot extends SWEEPRobot {
 //            setTargetCell(hiveAprilTagsPortal.getTargetHive());
         }
         localization.update();
+        ballControl.setTargetAimPoint(getAimTarget(),localization.getLocalizationPacket());
         updateActions();
         for (Subsystem subsystem : subsystems){
             subsystem.update();
         }
+
         telemetry.update();
         bulkHubRead.clearCache();
     }
@@ -130,6 +135,7 @@ public class BioBuzzRobot extends SWEEPRobot {
         }
         //Other sweep logic
         telemetry.update();
+        bulkHubRead.clearCache();
 
     }
 

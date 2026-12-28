@@ -5,6 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.Utility;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.teamcode.robot.subsystems.Drivetrain;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.robot.subsystems.TransferSystem;
 import org.firstinspires.ftc.teamcode.robot.subsystems.launcher.Flywheel;
@@ -17,6 +18,7 @@ public class FlywheelTurretTesting extends LinearOpMode {
     Intake intake;
     PollenTurretLauncher pollenTurretLauncher;
     NectarTurretLauncher nectarTurretLauncher;
+    Drivetrain drivetrain;
     public static double RPMPollen = 0;
     public static double RPMNectar = 0;
     public static double TurretPollen = 0;
@@ -26,9 +28,12 @@ public class FlywheelTurretTesting extends LinearOpMode {
     public void runOpMode() {
         transferSystem = new TransferSystem(hardwareMap,telemetry);
         intake = new Intake(hardwareMap,telemetry);
+        drivetrain = new Drivetrain(hardwareMap, telemetry, false);
         pollenTurretLauncher = new PollenTurretLauncher(hardwareMap,telemetry, new ElapsedTime());
         nectarTurretLauncher = new NectarTurretLauncher(hardwareMap,telemetry,new ElapsedTime());
         waitForStart();
+        pollenTurretLauncher.home();
+        nectarTurretLauncher.home();
         while (opModeIsActive()){
             if (gamepad1.right_trigger_pressed) {
                 intake.goForward();
@@ -50,6 +55,7 @@ public class FlywheelTurretTesting extends LinearOpMode {
             nectarTurretLauncher.update();
             transferSystem.update();
             intake.update();
+            drivetrain.update();
             telemetry.update();
             telemetry.addData("PollenSpeed",pollenTurretLauncher.getFlywheelSpeed());
             telemetry.addData("NectarSpeed",nectarTurretLauncher.getFlywheelSpeed());

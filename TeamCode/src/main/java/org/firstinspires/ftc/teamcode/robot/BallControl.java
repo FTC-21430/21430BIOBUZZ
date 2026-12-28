@@ -103,7 +103,8 @@ public class BallControl implements Subsystem {
     }
     /** Initialization of the ball-handling components. and set launchers to their starting position, calibrate turret encoders */
     public void initialize() {
-
+        shootingControl.getPollenLauncher().home();
+        shootingControl.getNectarLauncher().home();
         // initialize intake, transfer, and ball counter systems
     }
 

@@ -199,12 +199,11 @@ public class Drivetrain implements Subsystem {
     private void setDrivePower(double forward, double strafe, double rotate) {
         if (disabled) return;
 
-        telemetry.addLine("DRIVE POWER RUNNING! %%%%%%%%%%%%%%%%5");
         // Mecanum drive: distribute robot forces to individual motors
         double[] powers = {
                 forward + strafe + rotate, //FL
-                forward - strafe - rotate, //FR
-                forward - strafe + rotate, //BL
+                forward - strafe + rotate, //FR
+                -forward + strafe + rotate, //BL
                 forward + strafe - rotate  //BR
         };
         // Calculate the max power value out of all possible solutions
