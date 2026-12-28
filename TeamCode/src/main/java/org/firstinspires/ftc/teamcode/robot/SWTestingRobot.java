@@ -36,7 +36,7 @@ public class SWTestingRobot extends SWEEPRobot {
         localization = new GobildaPinpointModuleFirmware(
                 hardwareMap, telemetry, X_ODOMETRY_POD_OFFSET, Y_ODOMETRY_POD_OFFSET, true);
         sequenceInterpreter = new SequenceInterpreter(new BioBuzzRobotMovementParameters());
-        drivetrain = new Drivetrain(hardwareMap, telemetry, true);
+        drivetrain = new Drivetrain(hardwareMap, telemetry, Alliance.RED,true);
         subsystems = new Subsystem[]{drivetrain};
     }
 

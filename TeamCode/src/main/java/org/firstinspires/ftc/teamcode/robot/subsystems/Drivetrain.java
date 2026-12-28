@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.robot.subsystems;
 
 import com.acmerobotics.dashboard.config.Config;
+import com.broombots.sweep.Classes.Robot;
 import com.broombots.sweep.Classes.Subsystem;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -38,6 +39,8 @@ public class Drivetrain implements Subsystem {
     private boolean automatedRotationControl = false;
     private PIDController angleController;
     private double rotationSensitivity;
+    private double driverCentricOffset = 0;
+
 
 
     /**
@@ -46,7 +49,14 @@ public class Drivetrain implements Subsystem {
      * @param telemetry The telemetry object for sending data to the driver station
      * @param telemetryEnabled Flag to enable or disable telemetry output
      */
-    public Drivetrain(HardwareMap hardwareMap, Telemetry telemetry, boolean telemetryEnabled){
+    public Drivetrain(HardwareMap hardwareMap, Telemetry telemetry, Robot.Alliance alliance, boolean telemetryEnabled){
+        if (alliance == Robot.Alliance.RED){
+            driverCentricOffset = 0;
+        }else{
+            driverCentricOffset = 180;
+        }
+
+
         FLMotor = hardwareMap.get(DcMotor.class, "fl");
         FRMotor = hardwareMap.get(DcMotor.class, "fr");
         BLMotor = hardwareMap.get(DcMotor.class, "bl");
@@ -131,6 +141,7 @@ public class Drivetrain implements Subsystem {
             angleController.setTarget(angleController.getTarget() + (Yaw * rotationSensitivity));
             angleController.update(robotYaw);
             updateMovementVector(X, Y, angleController.getPower());
+            this.robotYaw = robotYaw;
         } else {
             updateMovementVector(X,Y,Yaw);
             this.robotYaw = robotYaw;
@@ -185,7 +196,9 @@ public class Drivetrain implements Subsystem {
      * @return An array containing the transformed X and Y movement values
      */
     private double[] calculateFieldCentric(double angle){
-        angle = AngleUnit.DEGREES.toRadians(angle); // convert to radians
+        angle -= driverCentricOffset;
+        // Negated: the robot yaw is CCW-positive, so the stick vector must rotate opposite to it.
+        angle = -AngleUnit.DEGREES.toRadians(angle);
         double fieldY = Y * Math.cos(angle) + X * Math.sin(angle);
         double fieldX = -Y * Math.sin(angle) + X * Math.cos(angle);
         return new double[]{fieldX,fieldY};

@@ -36,8 +36,8 @@ public class PollenTurretLauncher extends GenericTurretLauncher {
     public static double flywheelIConstant = 25;
     public static double flywheelDConstant = 15;
     public static double flywheelFConstant = 31;
-    public static double movementVelocityAimingCompensation = 0.95;
-    public static double flywheelErrorAimingCompensation = 0.03;
+    public static double movementVelocityAimingCompensation = 0;
+    public static double flywheelErrorAimingCompensation = 0;
     public static double flywheelIdleRPM = 2000;
     /**
      * Creates the pollen launcher using its configured hardware names.
@@ -59,7 +59,7 @@ public class PollenTurretLauncher extends GenericTurretLauncher {
                         .build(),
                     // speed regression
                     new LerpFunctionBuilder()
-                        .addPoint(0,2800)
+                        .addPoint(0,3100)
                         .build(),
                     turretVector,
                     movementVelocityAimingCompensation,

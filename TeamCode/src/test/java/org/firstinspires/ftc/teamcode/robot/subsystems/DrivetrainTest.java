@@ -4,6 +4,8 @@ import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.junit.Assert.assertEquals;
+
+import com.broombots.sweep.Classes.Robot;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
@@ -40,7 +42,7 @@ public class DrivetrainTest {
         when(hardwareMap.get(DcMotor.class, "bl")).thenReturn(BLMotor);
         when(hardwareMap.get(DcMotor.class, "br")).thenReturn(BRMotor);
 
-        drivetrain = new Drivetrain(hardwareMap, telemetry, true);
+        drivetrain = new Drivetrain(hardwareMap, telemetry, Robot.Alliance.RED, true);
     }
 
     @Test

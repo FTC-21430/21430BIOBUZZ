@@ -32,8 +32,8 @@ public class BioBuzzRobot extends SWEEPRobot {
     public static double aimDebugTargetX = 0;
     public static double aimDebugTargetY = 0;
 
-    private final double X_ODOMETRY_POD_OFFSET = -2.705;
-    private final double Y_ODOMETRY_POD_OFFSET = -4.682;
+    private final double X_ODOMETRY_POD_OFFSET = -2.65598;
+    private final double Y_ODOMETRY_POD_OFFSET = -4.680;
     private boolean automatedHiveSwitchEnabled = false;
     private HiveAprilTagsPortal.CELLS currentTargetCell;
 
@@ -59,7 +59,7 @@ public class BioBuzzRobot extends SWEEPRobot {
         super.telemetry = telemetry;
         super.localization = new GobildaPinpointModuleFirmware(hardwareMap, telemetry, X_ODOMETRY_POD_OFFSET, Y_ODOMETRY_POD_OFFSET, true);
         super.sequenceInterpreter = new SequenceInterpreter(new BioBuzzRobotMovementParameters());
-        this.drivetrain = new Drivetrain(hardwareMap, telemetry, false);
+        this.drivetrain = new Drivetrain(hardwareMap, telemetry, alliance, false);
         this.flowerWedge = new FlowerWedge(hardwareMap, telemetry);
 
         subsystems = new Subsystem[]{
@@ -140,13 +140,20 @@ public class BioBuzzRobot extends SWEEPRobot {
     }
 
     /**
-     * Resets the yaw to 0, and manually makes the target angle
-     * to whatever the robot is at currently
+     * Field heading (degrees) the driver faces from their station. Red driver faces field +Y, Blue faces -Y.
+     * Field-centric driving treats this direction as forward.
+     */
+    public double getDriverHeading(){
+        return getAlliance() == Alliance.RED ? 90 : -90;
+    }
+    /**
+     * Sets the robot's heading to the driver's forward direction at its current position,
+     * so forward on the stick drives the robot forward from the driver's point of view.
      */
     public void resetYaw(){
         LocalizationPacket location = localization.getLocalizationPacket();
-        localization.overrideLocalization(location.getX(),location.getY(),0);
-        drivetrain.setTargetAngle(0);
+        localization.overrideLocalization(location.getX(),location.getY(),getDriverHeading());
+        drivetrain.setTargetAngle(getDriverHeading());
     }
     // Subsystem getters
     public Drivetrain getDrivetrain() {

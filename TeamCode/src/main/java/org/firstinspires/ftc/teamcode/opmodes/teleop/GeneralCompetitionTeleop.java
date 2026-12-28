@@ -63,6 +63,7 @@ public abstract class GeneralCompetitionTeleop extends LinearOpMode {
             }
             // Plays the next queued rumble when the previous one has finished
             updateDriverAlerts();
+            checkManualOdometryOverride();
 
             // action / robot state control
             robot.getBallControl().intaking = inputs.get("intake").getState();
@@ -97,9 +98,10 @@ public abstract class GeneralCompetitionTeleop extends LinearOpMode {
             } else {
                 inputs.setDriveScalar(1);
             }
-            robot.getDrivetrain().updateMovementVector(inputs.getAnalog("driveForward").getValue(), inputs.getAnalog("driveStrafe").getValue(), inputs.getAnalog("driveTurn").getValue(),robot.localization.getLocalizationPacket().getYaw());
+            robot.getDrivetrain().updateMovementVector(-inputs.getAnalog("driveForward").getValue(), inputs.getAnalog("driveStrafe").getValue(), inputs.getAnalog("driveTurn").getValue(),robot.localization.getLocalizationPacket().getYaw());
 
             robot.getBallControl().elementCounting.postTelemetry(telemetry);
+
             // wrap up
             robot.teleopUpdate();
         }
@@ -138,5 +140,6 @@ public abstract class GeneralCompetitionTeleop extends LinearOpMode {
             gamepad2.rumble((int)time); // start effect on 2
         }
     }
+
     public abstract void checkManualOdometryOverride();
 }

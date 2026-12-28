@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.opmodes.utilities;
 
 import com.acmerobotics.dashboard.config.Config;
+import com.broombots.sweep.Classes.Robot;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.Utility;
 import com.qualcomm.robotcore.util.ElapsedTime;
@@ -28,7 +29,7 @@ public class FlywheelTurretTesting extends LinearOpMode {
     public void runOpMode() {
         transferSystem = new TransferSystem(hardwareMap,telemetry);
         intake = new Intake(hardwareMap,telemetry);
-        drivetrain = new Drivetrain(hardwareMap, telemetry, false);
+        drivetrain = new Drivetrain(hardwareMap, telemetry, Robot.Alliance.RED, false);
         pollenTurretLauncher = new PollenTurretLauncher(hardwareMap,telemetry, new ElapsedTime());
         nectarTurretLauncher = new NectarTurretLauncher(hardwareMap,telemetry,new ElapsedTime());
         waitForStart();
