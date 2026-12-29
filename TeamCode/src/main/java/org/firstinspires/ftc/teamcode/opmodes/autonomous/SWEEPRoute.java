@@ -18,7 +18,6 @@ public abstract class SWEEPRoute extends LinearOpMode {
         robot.initialize();
         waitForStart();
         robot.setPath(sequence);
-        robot.localization.overrideLocalization(robot.sequenceInterpreter.getPathPoint().position.x, robot.sequenceInterpreter.getPathPoint().position.y, robot.sequenceInterpreter.getPathPoint().position.angle);
         while (opModeIsActive()) {
             robot.autonomousUpdate();
             if (!robot.sequenceInterpreter.hasActiveSequence()) requestOpModeStop();

@@ -32,8 +32,8 @@ public class BioBuzzRobot extends SWEEPRobot {
     public static double aimDebugTargetX = 0;
     public static double aimDebugTargetY = 0;
 
-    private final double X_ODOMETRY_POD_OFFSET = -2.65598;
-    private final double Y_ODOMETRY_POD_OFFSET = -4.680;
+    private final double X_ODOMETRY_POD_OFFSET = 2.65598;
+    private final double Y_ODOMETRY_POD_OFFSET = -4.68189;
     private boolean automatedHiveSwitchEnabled = false;
     private HiveAprilTagsPortal.CELLS currentTargetCell;
 
@@ -114,26 +114,26 @@ public class BioBuzzRobot extends SWEEPRobot {
      * This method is called repeatedly during the autonomous period.
      */
     public void autonomousUpdate() {
-        hiveAprilTagsPortal.updateProcess(ballControl.shootingControl.getPollenLauncher().getTurretAngle(),getGameTime(),false);
-        if (automatedHiveSwitchEnabled){
-            setTargetCell(hiveAprilTagsPortal.getTargetHive());
-        }
         bulkHubRead.clearCache();
         localization.update();
+//        hiveAprilTagsPortal.updateProcess(ballControl.shootingControl.getPollenLauncher().getTurretAngle(),getGameTime(),false);
+        if (automatedHiveSwitchEnabled){
+//            setTargetCell(hiveAprilTagsPortal.getTargetHive());
+        }
+
         Pos2D resultingPowers = new Pos2D(0,0,0);
         if (sequenceInterpreter.hasActiveSequence()){
             resultingPowers = sequenceInterpreter.update(localization.getLocalizationPacket());
         }
+
         updateActions();
-        telemetry.addData("power x", resultingPowers.x);
-        telemetry.addData("power y", resultingPowers.y);
-        telemetry.addData("power angle", resultingPowers.angle);
+        ballControl.setTargetAimPoint(getAimTarget(), localization.getLocalizationPacket());
         //noinspection SuspiciousNameCombination
         drivetrain.updateMovementVector(resultingPowers.y, resultingPowers.x, resultingPowers.angle);
         for (Subsystem subsystem : subsystems){
             subsystem.update();
         }
-        //Other sweep logic
+
         telemetry.update();
         bulkHubRead.clearCache();
 

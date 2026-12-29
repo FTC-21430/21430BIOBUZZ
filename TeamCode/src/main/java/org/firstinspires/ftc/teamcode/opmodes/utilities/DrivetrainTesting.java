@@ -15,7 +15,7 @@ import org.firstinspires.ftc.teamcode.robot.subsystems.GobildaPinpointModuleFirm
 @Config
 public class DrivetrainTesting extends LinearOpMode {
     public static double X_ODOMETRY_POD_OFFSET = 2.65598;
-    public static double Y_ODOMETRY_POD_OFFSET = -4.680;
+    public static double Y_ODOMETRY_POD_OFFSET = -4.68189;;
     @Override
     public void runOpMode(){
         Drivetrain drivetrain = new Drivetrain(hardwareMap, telemetry, Robot.Alliance.RED, true);

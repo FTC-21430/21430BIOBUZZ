@@ -143,4 +143,7 @@ public class GenericTurretLauncher implements Subsystem{
         public void home(){
                 turret.startHoming();
         }
+        public TrajectoryKinematics getTrajectoryKinematicsProcessor(){
+            return trajectoryKinematics;
+        }
 }

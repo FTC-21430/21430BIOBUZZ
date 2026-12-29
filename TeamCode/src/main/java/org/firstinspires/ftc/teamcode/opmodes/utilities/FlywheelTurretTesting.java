@@ -1,6 +1,8 @@
 package org.firstinspires.ftc.teamcode.opmodes.utilities;
 
+import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
+import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.broombots.sweep.Classes.Robot;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.Utility;
@@ -20,8 +22,8 @@ public class FlywheelTurretTesting extends LinearOpMode {
     PollenTurretLauncher pollenTurretLauncher;
     NectarTurretLauncher nectarTurretLauncher;
     Drivetrain drivetrain;
-    public static double RPMPollen = 0;
-    public static double RPMNectar = 0;
+    public static double RPMPollen = 3160;
+    public static double RPMNectar = 3160;
     public static double TurretPollen = 0;
     public static double TurretNectar = 0;
 
@@ -29,6 +31,7 @@ public class FlywheelTurretTesting extends LinearOpMode {
     public void runOpMode() {
         transferSystem = new TransferSystem(hardwareMap,telemetry);
         intake = new Intake(hardwareMap,telemetry);
+        telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
         drivetrain = new Drivetrain(hardwareMap, telemetry, Robot.Alliance.RED, false);
         pollenTurretLauncher = new PollenTurretLauncher(hardwareMap,telemetry, new ElapsedTime());
         nectarTurretLauncher = new NectarTurretLauncher(hardwareMap,telemetry,new ElapsedTime());

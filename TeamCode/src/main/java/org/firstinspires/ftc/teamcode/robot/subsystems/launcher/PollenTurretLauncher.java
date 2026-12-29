@@ -32,10 +32,10 @@ public class PollenTurretLauncher extends GenericTurretLauncher {
     public static double flywheelAccelerationThreshold = -30; // RPM/S
     public static double flywheelLaunchDetectionTimeout = 1.0; // Seconds a detected drop can last before it is cleared
     public static double flywheelMotorAffectOnAcceleration = 200; //RPM/s // TODO: tune values
-    public static double flywheelPConstant = 40;
-    public static double flywheelIConstant = 25;
-    public static double flywheelDConstant = 15;
-    public static double flywheelFConstant = 31;
+    public static double flywheelPConstant = 49;
+    public static double flywheelIConstant = 0.7;
+    public static double flywheelDConstant = 10;
+    public static double flywheelFConstant = 9.6;
     public static double movementVelocityAimingCompensation = 0;
     public static double flywheelErrorAimingCompensation = 0;
     public static double flywheelIdleRPM = 2000;
@@ -59,7 +59,10 @@ public class PollenTurretLauncher extends GenericTurretLauncher {
                         .build(),
                     // speed regression
                     new LerpFunctionBuilder()
-                        .addPoint(0,0)
+                        .addPoint(39,3525)
+                        .addPoint(51.53,3300)
+                        .addPoint(66.62,3300)
+                        .addPoint(86.76,3550)
                         .build(),
                     turretVector,
                     movementVelocityAimingCompensation,
