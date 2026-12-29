@@ -19,9 +19,9 @@ public class PollenTurretLauncher extends GenericTurretLauncher {
     public static double minRampAngle = 37.5;
     /** Encoder ticks per turret revolution supplied to the turret constructor. */
     public static double encoderTicksToRevOfTurret = -4000*2.75;
-    public static double turretP = 0.0125;
-    public static double turretI = 0.008;
-    public static double turretD = 0;
+    public static double turretP = 0.01;
+    public static double turretI = 0.00002;
+    public static double turretD = 0.00000001;
     public static double errorTolerance = 3.0; // degrees
     public static double turretROM = 387; //degrees of rotation for the turret
     public static double homingPower = -0.12;
@@ -59,7 +59,7 @@ public class PollenTurretLauncher extends GenericTurretLauncher {
                         .build(),
                     // speed regression
                     new LerpFunctionBuilder()
-                        .addPoint(0,3010)
+                        .addPoint(0,0)
                         .build(),
                     turretVector,
                     movementVelocityAimingCompensation,

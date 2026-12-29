@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.opmodes.utilities;
 
+import com.acmerobotics.dashboard.config.Config;
 import com.broombots.sweep.Classes.Localization;
 import com.broombots.sweep.Classes.Robot;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
@@ -10,10 +11,11 @@ import org.firstinspires.ftc.teamcode.robot.BioBuzzRobot;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Drivetrain;
 import org.firstinspires.ftc.teamcode.robot.subsystems.GobildaPinpointModuleFirmware;
 
-@TeleOp
+@Utility
+@Config
 public class DrivetrainTesting extends LinearOpMode {
-    private final double X_ODOMETRY_POD_OFFSET = 2.65598;
-    private final double Y_ODOMETRY_POD_OFFSET = -4.680;
+    public static double X_ODOMETRY_POD_OFFSET = 2.65598;
+    public static double Y_ODOMETRY_POD_OFFSET = -4.680;
     @Override
     public void runOpMode(){
         Drivetrain drivetrain = new Drivetrain(hardwareMap, telemetry, Robot.Alliance.RED, true);
