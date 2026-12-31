@@ -21,7 +21,7 @@ public class AprilTagLocalizationTest extends LinearOpMode {
         waitForStart();
         while(opModeIsActive()){
             // No turret in this test, so the camera is treated as being at turret zero.
-            hiveAprilTagsPortal.updateProcess(45, getRuntime(), true);
+            hiveAprilTagsPortal.updateProcess(0, getRuntime(), true);
             ArrayList<Pose3D> hivePositions = hiveAprilTagsPortal.getHivePositions();
             for (Pose3D pos : hivePositions){
                 telemetry.addLine("---Hive Cell Position");
