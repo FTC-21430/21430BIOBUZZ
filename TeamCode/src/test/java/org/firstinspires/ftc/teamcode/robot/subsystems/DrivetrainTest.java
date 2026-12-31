@@ -65,14 +65,16 @@ public class DrivetrainTest {
         drivetrain.enableFieldCentricDriving(false);
         drivetrain.updateMovementVector(1, 0, 0);
         drivetrain.update();
-        for (DcMotor motor : MOTORS) {
-            verify(motor).setPower(1);
-        }
+        verify(FLMotor).setPower(1);
+        verify(FRMotor).setPower(1);
+        verify(BLMotor).setPower(-1);
+        verify(BRMotor).setPower(1);
         drivetrain.updateMovementVector(-1, 0, 0);
         drivetrain.update();
-        for (DcMotor motor : MOTORS) {
-            verify(motor).setPower(-1);
-        }
+        verify(FLMotor).setPower(-1);
+        verify(FRMotor).setPower(-1);
+        verify(BLMotor).setPower(1);
+        verify(BRMotor).setPower(-1);
     }
 
     @Test
@@ -80,23 +82,16 @@ public class DrivetrainTest {
         drivetrain.enableFieldCentricDriving(false);
         drivetrain.updateMovementVector(0, 1, 0);
         drivetrain.update();
-        for (DcMotor motor : MOTORS) {
-            if (motor == FLMotor || motor == BRMotor) {
-                verify(motor).setPower(1);
-            } else {
-                verify(motor).setPower(-1);
-
-            }
-        }
+        verify(FLMotor).setPower(1);
+        verify(FRMotor).setPower(-1);
+        verify(BLMotor).setPower(1);
+        verify(BRMotor).setPower(1);
         drivetrain.updateMovementVector(0, -1, 0);
         drivetrain.update();
-        for (DcMotor motor : MOTORS) {
-            if (motor == FLMotor || motor == BRMotor) {
-                verify(motor).setPower(-1);
-            } else {
-                verify(motor).setPower(1);
-            }
-        }
+        verify(FLMotor).setPower(-1);
+        verify(FRMotor).setPower(1);
+        verify(BLMotor).setPower(-1);
+        verify(BRMotor).setPower(-1);
     }
 
     @Test
@@ -104,22 +99,16 @@ public class DrivetrainTest {
         drivetrain.enableFieldCentricDriving(false);
         drivetrain.updateMovementVector(0, 0, 1);
         drivetrain.update();
-        for (DcMotor motor : MOTORS) {
-            if (motor == FLMotor || motor == BLMotor) {
-                verify(motor).setPower(1);
-            } else {
-                verify(motor).setPower(-1);
-            }
-        }
+        verify(FLMotor).setPower(1);
+        verify(FRMotor).setPower(1);
+        verify(BLMotor).setPower(1);
+        verify(BRMotor).setPower(-1);
         drivetrain.updateMovementVector(0, 0, -1);
         drivetrain.update();
-        for (DcMotor motor : MOTORS) {
-            if (motor == FLMotor || motor == BLMotor) {
-                verify(motor).setPower(-1);
-            } else {
-                verify(motor).setPower(1);
-            }
-        }
+        verify(FLMotor).setPower(-1);
+        verify(FRMotor).setPower(-1);
+        verify(BLMotor).setPower(-1);
+        verify(BRMotor).setPower(1);
     }
 
     @Test
@@ -128,13 +117,13 @@ public class DrivetrainTest {
         drivetrain.updateMovementVector(1, 1, 1);
         drivetrain.update();
         verify(FLMotor).setPower(1);
-        verify(FRMotor).setPower(-1 / 3.0);
+        verify(FRMotor).setPower(1 / 3.0);
         verify(BLMotor).setPower(1 / 3.0);
         verify(BRMotor).setPower(1 / 3.0);
         drivetrain.updateMovementVector(-1, -1, -1);
         drivetrain.update();
         verify(FLMotor).setPower(-1);
-        verify(FRMotor).setPower(1 / 3.0);
+        verify(FRMotor).setPower(-1 / 3.0);
         verify(BLMotor).setPower(-1 / 3.0);
         verify(BRMotor).setPower(-1 / 3.0);
     }
@@ -145,13 +134,13 @@ public class DrivetrainTest {
         drivetrain.updateMovementVector(0.25, 0.25, 0.25);
         drivetrain.update();
         verify(FLMotor).setPower(0.75);
-        verify(FRMotor).setPower(-0.25);
+        verify(FRMotor).setPower(0.25);
         verify(BLMotor).setPower(0.25);
         verify(BRMotor).setPower(0.25);
         drivetrain.updateMovementVector(-0.25, -0.25, -0.25);
         drivetrain.update();
         verify(FLMotor).setPower(-0.75);
-        verify(FRMotor).setPower(0.25);
+        verify(FRMotor).setPower(-0.25);
         verify(BLMotor).setPower(-0.25);
         verify(BRMotor).setPower(-0.25);
     }
@@ -173,10 +162,10 @@ public class DrivetrainTest {
 
         drivetrain.update();
 
-        assertMotorPower(FLMotor, 1);
-        assertMotorPower(FRMotor, 0);
-        assertMotorPower(BLMotor, 0);
-        assertMotorPower(BRMotor, 1);
+        assertMotorPower(FLMotor, 0);
+        assertMotorPower(FRMotor, 1);
+        assertMotorPower(BLMotor, -1);
+        assertMotorPower(BRMotor, 0);
     }
 
     private void assertMotorPower(DcMotor motor, double expectedPower) {
@@ -207,9 +196,10 @@ public class DrivetrainTest {
         drivetrain.setDisabled(false);
         drivetrain.updateMovementVector(1, 0, 0);
         drivetrain.update();
-        for (DcMotor motor : MOTORS) {
-            verify(motor).setPower(1);
-        }
+        verify(FLMotor).setPower(1);
+        verify(FRMotor).setPower(1);
+        verify(BLMotor).setPower(-1);
+        verify(BRMotor).setPower(1);
     }
 
     @Test
@@ -218,7 +208,7 @@ public class DrivetrainTest {
         drivetrain.updateMovementVector(0, 0, 0.5, 30);
         drivetrain.update();
         assertMotorPower(FLMotor, 0.5);
-        assertMotorPower(FRMotor, -0.5);
+        assertMotorPower(FRMotor, 0.5);
         assertMotorPower(BLMotor, 0.5);
         assertMotorPower(BRMotor, -0.5);
     }
@@ -231,7 +221,7 @@ public class DrivetrainTest {
         drivetrain.update();
         // Target moves to 10 degrees; with the robot at 0 the P-only output is 0.1, not the raw input of 1.
         assertMotorPower(FLMotor, 0.1);
-        assertMotorPower(FRMotor, -0.1);
+        assertMotorPower(FRMotor, 0.1);
         assertMotorPower(BLMotor, 0.1);
         assertMotorPower(BRMotor, -0.1);
     }

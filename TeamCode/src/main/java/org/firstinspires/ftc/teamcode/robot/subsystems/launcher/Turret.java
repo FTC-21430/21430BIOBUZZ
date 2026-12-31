@@ -150,8 +150,6 @@ public class Turret implements Subsystem {
      * @return turret angle in degrees from robot field of reference
      */
     public double getTurretAngle(){
-        FtcDashboard.getInstance().getTelemetry().addData("turretAngleIrreg", currentAngle);
-        FtcDashboard.getInstance().getTelemetry().update();
         return currentAngle - turretZeroOffsetFromRobot;
     }
     /**
