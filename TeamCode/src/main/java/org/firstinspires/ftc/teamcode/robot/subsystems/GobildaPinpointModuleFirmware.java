@@ -36,7 +36,7 @@ public class GobildaPinpointModuleFirmware implements Localization {
     public GobildaPinpointModuleFirmware(HardwareMap hardwareMap, Telemetry telemetry, double xPodOffset, double yPodOffset, boolean reset){
 
         pinpoint = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
-        pinpoint.setOffsets(xPodOffset,yPodOffset,DistanceUnit.INCH);
+        pinpoint.setOffsets(2.65598,-4.680,DistanceUnit.INCH);
         pinpoint.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
         pinpoint.setEncoderDirections(
             GoBildaPinpointDriver.EncoderDirection.REVERSED,

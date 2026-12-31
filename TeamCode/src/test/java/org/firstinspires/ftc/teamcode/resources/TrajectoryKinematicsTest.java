@@ -79,7 +79,7 @@ public class TrajectoryKinematicsTest {
         verify(magnitudeToSpeed, times(2)).getValue(8);
         assertEquals(30, trajectoryKinematics.getResultAngle(), DELTA);
         assertEquals(1500, trajectoryKinematics.getResultSpeed(), DELTA);
-        assertEquals(90, trajectoryKinematics.getResultTurretAngle(), DELTA);
+        assertEquals(0, trajectoryKinematics.getResultTurretAngle(), DELTA); // target is straight ahead of the turret
     }
 
     @Test
@@ -260,7 +260,7 @@ public class TrajectoryKinematicsTest {
 
         assertEquals(18, calculator.getResultAngle(), DELTA);
         assertEquals(900, calculator.getResultSpeed(), DELTA);
-        assertEquals(90, calculator.getResultTurretAngle(), DELTA);
+        assertEquals(0, calculator.getResultTurretAngle(), DELTA); // target is straight ahead of the turret
     }
 
     @Test

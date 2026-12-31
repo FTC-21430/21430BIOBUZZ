@@ -19,4 +19,10 @@ public class BlueTeleop extends GeneralCompetitionTeleop {
             robot.setTargetCell(HiveAprilTagsPortal.CELLS.BLUE_NEGATIVE);
         }
     }
+    @Override
+    public void checkManualOdometryOverride(){
+        if (gamepad1.squareWasPressed()){
+            robot.localization.overrideLocalization(-48,24,0);
+        }
+    }
 }

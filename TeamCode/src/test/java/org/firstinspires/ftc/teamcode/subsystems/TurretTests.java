@@ -52,7 +52,7 @@ public class TurretTests {
         when(hardwareMap.get(DcMotor.class, "encoder")).thenReturn(encoder);
         when(hardwareMap.get(DigitalChannel.class, "beam")).thenReturn(homingSensor);
         turret = new Turret(hardwareMap, "servo", "encoder", "beam",
-                TICKS_PER_TURRET_REVOLUTION, 0.1, 0, 0, 2, ROM,0.1);
+                0.1, 0, 0, 2, ROM, 0.1, new PositionedVector2D(1, new Pos2D(0,0,0)), 0, 0);
     }
 
     @Test
@@ -173,7 +173,7 @@ public class TurretTests {
         ArgumentCaptor<Double> position = ArgumentCaptor.forClass(Double.class);
         verify(servo).setPosition(position.capture());
         assertTrue("The turret must move toward -140 degrees, not past the maximum",
-                position.getValue() > 0.5); // turret gearing makes negative values of drive servo positive rotation and vice versa.
+                position.getValue() < 0.5); // negative error maps to a servo position below stop
     }
 
     @Test
@@ -221,13 +221,13 @@ public class TurretTests {
         turret.update();
         ArgumentCaptor<Double> position = ArgumentCaptor.forClass(Double.class);
         verify(servo).setPosition(position.capture());
-        assertTrue("The turret should move toward the positive target", position.getValue() < 0.5); // servo direction is inverted due to gearing
+        assertTrue("The turret should move toward the positive target", position.getValue() > 0.5); // positive error maps to a servo position above stop
     }
 
     @Test
     public void narrowRangeRejectsUnreachableTargetsThenAcceptsValidTarget() {
         turret = new Turret(hardwareMap, "servo", "encoder", "beam",
-                TICKS_PER_TURRET_REVOLUTION, 0.1, 0, 0, 2, 180,0.1);
+                0.1, 0, 0, 2, 180, 0.1);
         turret.setTurretAngle(45);
 
         try (MockedStatic<Log> log = Mockito.mockStatic(Log.class)) {
@@ -302,12 +302,12 @@ public class TurretTests {
         verify(encoder).setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         verify(encoder).setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         assertFalse(turret.isHoming());
-        assertEquals(180, turret.getTurretAngle(), EPSILON);
+        assertEquals(-180, turret.getTurretAngle(), EPSILON);
 
         when(encoder.getCurrentPosition()).thenReturn(0);
         turret.update();
-        assertEquals("Encoder zero must remain robot-relative 180 degrees after homing",
-                180, turret.getTurretAngle(), EPSILON);
+        assertEquals("Encoder zero must remain robot-relative -180 degrees (equivalent to 180) after homing",
+                -180, turret.getTurretAngle(), EPSILON);
     }
 
     @Test
@@ -344,9 +344,9 @@ public class TurretTests {
     public void offCenterZeroDoesNotShiftEncoderReadings() {
         configureOffCenterTurret(30, 180);
         updateAtAngle(90);
-        assertEquals(270, turret.getTurretAngle(), EPSILON);
+        assertEquals(-90, turret.getTurretAngle(), EPSILON);
         updateAtAngle(-90);
-        assertEquals(90, turret.getTurretAngle(), EPSILON);
+        assertEquals(-270, turret.getTurretAngle(), EPSILON);
     }
 
     @Test
@@ -408,14 +408,14 @@ public class TurretTests {
     @Test
     public void reportedAngleIncludesRobotOffsetBeforeAnyUpdate() {
         configureOffCenterTurret(30, 180);
-        assertEquals(180, turret.getTurretAngle(), EPSILON);
+        assertEquals(-180, turret.getTurretAngle(), EPSILON);
     }
 
     @Test
     public void negativeRobotOffsetShiftsReportedAngle() {
         configureOffCenterTurret(0, -90);
         updateAtAngle(45);
-        assertEquals(-45, turret.getTurretAngle(), EPSILON);
+        assertEquals(135, turret.getTurretAngle(), EPSILON);
     }
 
     @Test
@@ -432,7 +432,7 @@ public class TurretTests {
     @Test
     public void customHomingPowerIsAppliedWhileSearching() {
         turret = new Turret(hardwareMap, "servo", "encoder", "beam",
-                TICKS_PER_TURRET_REVOLUTION, 0.1, 0, 0, 2, ROM, 0.25);
+                0.1, 0, 0, 2, ROM, 0.25);
         when(homingSensor.getState()).thenReturn(true);
         turret.startHoming();
         clearInvocations(servo);
@@ -463,8 +463,8 @@ public class TurretTests {
 
         ArgumentCaptor<Double> position = ArgumentCaptor.forClass(Double.class);
         verify(servo).setPosition(position.capture());
-        assertTrue("Increasing angle requires servo position below stop",
-                position.getValue() < 0.5);
+        assertTrue("Increasing angle requires servo position above stop",
+                position.getValue() > 0.5);
     }
 
     @Test
@@ -477,8 +477,8 @@ public class TurretTests {
 
         ArgumentCaptor<Double> position = ArgumentCaptor.forClass(Double.class);
         verify(servo).setPosition(position.capture());
-        assertTrue("Decreasing angle requires servo position above stop",
-                position.getValue() > 0.5);
+        assertTrue("Decreasing angle requires servo position below stop",
+                position.getValue() < 0.5);
     }
 
     @Test
@@ -588,7 +588,7 @@ public class TurretTests {
 
     private void configureOffCenterTurret(double zeroOffset, double robotOffset) {
         turret = new Turret(hardwareMap, "servo", "encoder", "beam",
-                TICKS_PER_TURRET_REVOLUTION, 0.1, 0, 0, 2, ROM, 0.1,
+                0.1, 0, 0, 2, ROM, 0.1,
                 new PositionedVector2D(0, new Pos2D(0, 0, 0)), zeroOffset, robotOffset);
     }
 

@@ -76,12 +76,12 @@ public class BallControl implements Subsystem {
         checkForOverPossession();
 
 
-//        if (shootingControl.getNectarLauncher().launchedElement()){
-//            elementCounting.changeElement(-1);
-//        }
-//        if (shootingControl.getPollenLauncher().launchedElement()){
-//            elementCounting.changeElement(-1);
-//        }
+        if (shootingControl.getNectarLauncher().launchedElement()){
+            elementCounting.changeElement(-1);
+        }
+        if (shootingControl.getPollenLauncher().launchedElement()){
+            elementCounting.changeElement(-1);
+        }
     }
     @Override
     public void setDisabled(boolean disable) {
@@ -97,13 +97,15 @@ public class BallControl implements Subsystem {
      */
     public void setTargetAimPoint(Pos2D pos, LocalizationPacket localizationPacket){
 
+        // Field-frame offset from the robot to the target; robot heading is applied to the turret angle in TrajectoryKinematics.
         Vector2D aimingVector = new Vector2D(pos.x - localizationPacket.getX(), pos.y - localizationPacket.getY());
 
         shootingControl.setAimVector(aimingVector, localizationPacket);
     }
     /** Initialization of the ball-handling components. and set launchers to their starting position, calibrate turret encoders */
     public void initialize() {
-
+        shootingControl.getPollenLauncher().home();
+        shootingControl.getNectarLauncher().home();
         // initialize intake, transfer, and ball counter systems
     }
 

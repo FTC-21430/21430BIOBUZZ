@@ -22,4 +22,8 @@ public class Vector2D {
         // Distance formula with zero offset
         return Math.sqrt(Math.pow(x,2.0)+Math.pow(y,2.0));
     }
+    public void rotateBy(double degrees){
+        double resultingX = getMagnitude() * Math.cos(Math.toRadians(getAngleDegrees() + degrees));
+        double resultingY = getMagnitude() * Math.sin(Math.toRadians(getAngleDegrees() + degrees));
+    }
 }

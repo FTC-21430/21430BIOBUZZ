@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.robot;
 
+import com.acmerobotics.dashboard.config.Config;
 import com.broombots.sweep.Classes.LocalizationPacket;
 import com.broombots.sweep.Classes.Subsystem;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -12,6 +13,7 @@ import org.firstinspires.ftc.teamcode.resources.Vector2D;
 import org.firstinspires.ftc.teamcode.robot.subsystems.TransferGate;
 import org.firstinspires.ftc.teamcode.robot.subsystems.launcher.NectarTurretLauncher;
 import org.firstinspires.ftc.teamcode.robot.subsystems.launcher.PollenTurretLauncher;
+@Config
 
 /** Coordinates the pollen and nectar launchers and the shooting gate. */
 public class ShootingControl implements Subsystem {
@@ -32,6 +34,7 @@ public class ShootingControl implements Subsystem {
     private ShootingMode activeMode = ShootingMode.INACTIVE;
 
     private TransferGate pollenGate;
+    private final Telemetry telemetry;
     private TransferGate nectarGate;
     //TODO: tune positions git issue - #61 https://github.com/FTC-21430/21430BIOBUZZ/issues/61
     /** Gate servo position for both ball types. */
@@ -40,6 +43,7 @@ public class ShootingControl implements Subsystem {
     public static double nectarClosedPos = 0.818;
     public static double pollenOpenedPos = 0.32;
     public static double pollenClosedPos = 0.725;
+    public static double turretTarget = 0;
 
     private ShootingMode selectedMode = ShootingMode.INACTIVE;
 
@@ -51,16 +55,17 @@ public class ShootingControl implements Subsystem {
      * @param runtime timer supplied to the launchers
      */
     public ShootingControl(HardwareMap hardwareMap, Telemetry telemetry, ElapsedTime runtime) {
-//        pollenLauncher = new PollenTurretLauncher(hardwareMap, telemetry, runtime);
-//        nectarLauncher = new NectarTurretLauncher(hardwareMap, telemetry, runtime);
+        this.telemetry = telemetry;
+        pollenLauncher = new PollenTurretLauncher(hardwareMap, telemetry, runtime);
+        nectarLauncher = new NectarTurretLauncher(hardwareMap, telemetry, runtime);
         pollenGate = new TransferGate(hardwareMap, "pollenGate", pollenOpenedPos, pollenClosedPos);
         nectarGate = new TransferGate(hardwareMap, "nectarGate", nectarOpenedPos, nectarClosedPos);
         setActiveShootingMode(ShootingMode.INACTIVE);
     }
     @Override
     public void update(){
-//        pollenLauncher.update();
-//        nectarLauncher.update();
+        pollenLauncher.update();
+        nectarLauncher.update();
     }
     @Override
     public void setDisabled(boolean disable) {
@@ -73,7 +78,8 @@ public class ShootingControl implements Subsystem {
      * @param localizationPacket
      */
     public void setAimVector(Vector2D aimVector, LocalizationPacket localizationPacket){
-//        pollenLauncher.updateAimVector(aimVector, localizationPacket);
+        pollenLauncher.updateAimVector(aimVector, localizationPacket);
+        nectarLauncher.updateAimVector(aimVector,localizationPacket);
     }
     /**
      * Selects the shooting mode and sets the corresponding gate position.

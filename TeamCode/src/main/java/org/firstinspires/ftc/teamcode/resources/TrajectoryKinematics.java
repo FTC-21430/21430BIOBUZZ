@@ -31,6 +31,7 @@ public class TrajectoryKinematics {
     private LerpFunction magnitudeToSpeed;
     /** Turret offset from the robot center, including its mounting direction. */
     private final PositionedVector2D turretVector;
+    private double lastMagnitude = 0;
 
     /**
      * Creates a trajectory calculator using the supplied distance mappings and
@@ -94,10 +95,12 @@ public class TrajectoryKinematics {
 
         resultSpeed = magnitudeToSpeed.getValue(magnitude);
         resultRampAngle = magnitudeToAngle.getValue(magnitude);
-        resultTurretAngle = turretVector.getEndpointAngleToPosition(translatedTarget);
+        // The endpoint angle is field-referenced; the turret is robot-referenced, so remove the robot heading.
+        resultTurretAngle = turretVector.getEndpointAngleToPosition(translatedTarget) - localizationPacket.getYaw();
 
         // Correct the mapped ramp angle by the difference between target and current RPM.
         resultRampAngle += (resultSpeed - currentFlywheelRPM) * flywheelErrorToAngle;
+        lastMagnitude = magnitude;
     }
 
     /**
@@ -130,4 +133,10 @@ public class TrajectoryKinematics {
     public double getResultSpeed(){
        return resultSpeed;
     }
+
+    /**
+     * return whatever last magnitude was calculated
+     * @return
+     */
+    public double getLastMagnitude() {return lastMagnitude;}
 }
