@@ -1,7 +1,9 @@
 package org.firstinspires.ftc.teamcode.robot;
 
+import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
 
+import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.broombots.sweep.Classes.Action;
 import com.broombots.sweep.Classes.Localization;
 import com.broombots.sweep.Classes.LocalizationPacket;
@@ -58,6 +60,36 @@ public class BioBuzzRobot extends SWEEPRobot {
 //        this.hiveAprilTagsPortal = new HiveAprilTagsPortal(telemetry, new AprilTagCameraConfiguration(hardwareMap), getAlliance());
         super.telemetry = telemetry;
         super.localization = new GobildaPinpointModuleFirmware(hardwareMap, telemetry, X_ODOMETRY_POD_OFFSET, Y_ODOMETRY_POD_OFFSET, true);
+        super.sequenceInterpreter = new SequenceInterpreter(new BioBuzzRobotMovementParameters());
+        this.drivetrain = new Drivetrain(hardwareMap, telemetry, alliance, false);
+        this.flowerWedge = new FlowerWedge(hardwareMap, telemetry);
+
+        subsystems = new Subsystem[]{
+                drivetrain,
+                ballControl,
+                flowerWedge
+        };
+    }
+    /**
+     * Creates the robot and initializes its drivetrain and launchers.
+     *
+     * @param hardwareMap The hardware map used to access the robot's hardware components.
+     * @param telemetry   The telemetry object used for sending data to the driver station.
+     */
+    public BioBuzzRobot(HardwareMap hardwareMap, Telemetry telemetry, Alliance alliance, boolean localizationReset){
+        super.setAlliance(alliance);
+        if (alliance == Alliance.RED){
+            currentTargetCell = HiveAprilTagsPortal.CELLS.RED_POSITIVE; // default starting position of red hive
+        }else{
+            currentTargetCell = HiveAprilTagsPortal.CELLS.BLUE_NEGATIVE; // default starting position of blue hive
+        }
+
+        runtime = new ElapsedTime();
+        this.ballControl = new BallControl(hardwareMap, telemetry, runtime, getAlliance());
+        this.bulkHubRead = new BulkHubRead(hardwareMap);
+//        this.hiveAprilTagsPortal = new HiveAprilTagsPortal(telemetry, new AprilTagCameraConfiguration(hardwareMap), getAlliance());
+        super.telemetry = telemetry;
+        super.localization = new GobildaPinpointModuleFirmware(hardwareMap, telemetry, X_ODOMETRY_POD_OFFSET, Y_ODOMETRY_POD_OFFSET, localizationReset);
         super.sequenceInterpreter = new SequenceInterpreter(new BioBuzzRobotMovementParameters());
         this.drivetrain = new Drivetrain(hardwareMap, telemetry, alliance, false);
         this.flowerWedge = new FlowerWedge(hardwareMap, telemetry);
@@ -128,12 +160,18 @@ public class BioBuzzRobot extends SWEEPRobot {
 
         updateActions();
         ballControl.setTargetAimPoint(getAimTarget(), localization.getLocalizationPacket());
-        //noinspection SuspiciousNameCombination
-        drivetrain.updateMovementVector(resultingPowers.y, resultingPowers.x, resultingPowers.angle);
+
+        drivetrain.updateMovementVector(resultingPowers.x, resultingPowers.y, resultingPowers.angle);
+        telemetry.addData("drive X", resultingPowers.x);
+        telemetry.addData("drive Y", resultingPowers.y);
+        telemetry.addData("drive Yaw", resultingPowers.angle);
         for (Subsystem subsystem : subsystems){
             subsystem.update();
         }
-
+        postLocalizationTelemetry();
+        telemetry.addData("SWEEP X Target", sequenceInterpreter.getPathPoint().position.x);
+        telemetry.addData("SWEEP Y Target", sequenceInterpreter.getPathPoint().position.y);
+        telemetry.addData("SWEEP Yaw Target", sequenceInterpreter.getPathPoint().position.angle);
         telemetry.update();
         bulkHubRead.clearCache();
 
@@ -212,7 +250,19 @@ public class BioBuzzRobot extends SWEEPRobot {
     public void setTargetCell(HiveAprilTagsPortal.CELLS cell){
         currentTargetCell = cell;
     }
+    public void postLocalizationTelemetry(){
+        LocalizationPacket packet = localization.getLocalizationPacket();
+        telemetry.addData("Robot X", packet.getX());
+        telemetry.addData("Robot Y", packet.getY());
+        telemetry.addData("Robot Yaw", packet.getYaw());
+        TelemetryPacket telemetryPacket = new TelemetryPacket(false);
+        telemetryPacket.put("x", packet.getX());
+        telemetryPacket.put("y", packet.getY());
+        telemetryPacket.put("yaw", packet.getYaw());
+        telemetryPacket.fieldOverlay().fillCircle(packet.getX(), packet.getY(), 2);
 
+        FtcDashboard.getInstance().sendTelemetryPacket(telemetryPacket);
+    }
 
 
 

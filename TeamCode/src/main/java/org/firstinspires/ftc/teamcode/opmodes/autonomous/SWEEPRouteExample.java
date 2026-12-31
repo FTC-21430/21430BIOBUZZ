@@ -13,7 +13,7 @@ import org.firstinspires.ftc.teamcode.robot.BioBuzzRobotMovementParameters;
 public class SWEEPRouteExample extends SWEEPRoute {
     @Override
     public void defineRoute() {
-        BioBuzzRobot robot = new BioBuzzRobot(hardwareMap, telemetry, Robot.Alliance.RED);
+        BioBuzzRobot robot = new BioBuzzRobot(hardwareMap, telemetry, Robot.Alliance.RED,false);
         super.robot = robot; // override the SWEEP target robot
         sequence = new SequenceBuilder(new BioBuzzRobotMovementParameters())
                 .start(0, 0, 0) // All paths must have a start point as the first
