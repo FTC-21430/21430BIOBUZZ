@@ -1,20 +1,26 @@
 package org.firstinspires.ftc.teamcode.automation.vision;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.matrices.OpenGLMatrix;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.AxesOrder;
+import org.firstinspires.ftc.robotcore.external.navigation.AxesReference;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.Orientation;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 import org.firstinspires.ftc.robotcore.external.navigation.Position;
 import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
 import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
 import org.firstinspires.ftc.teamcode.automation.vision.HiveAprilTagsPortal.CELLS;
 import org.firstinspires.ftc.vision.apriltag.AprilTagPoseRaw;
+import org.opencv.features2d.ORB;
 
 @SuppressWarnings({"FieldCanBeLocal", "unused"})
 public class HiveCellDetection {
     // The cluster detection found by the AprilTag Processor
     AprilTagClusterDetection clusterDetection;
-    private final double TIPPING_THRESHOLD = 5.0; // degrees, how far does the hive have to be from rest to be considered mid-tip
+    Telemetry telemetry;
+    private final double TIPPING_THRESHOLD = 5.0; // degrees, how far does the cell have to be from rest to be considered mid-tip
     // ## Cell to field constants measured from BIO BUZZ official CAD model.
     private final double CELL_PIVOT_TO_OPEN_X = 21.189; //Inches
     private final double CELL_PIVOT_TO_OPEN_Z = 4.253; //Inches
@@ -33,23 +39,24 @@ public class HiveCellDetection {
     // Rotation from the field-aligned tag frame to the real AprilTag frame (x right, y down, z into the tag).
     private final OpenGLMatrix tagAxesFromFieldAxes;
     //tuned valued from camera configuration class.
-    private final OpenGLMatrix cameraToTurretZeroTransformation;
-    private final OpenGLMatrix turretToRobotTransformation;
+    private final OpenGLMatrix turretToCameraTransformation;
+    private final OpenGLMatrix robotToTurretTransformationAtZero;
     private final long acquisitionTime; // nanoseconds, when was this data collected during runtime?
-    private Pose3D hivePosition;
+    private Pose3D cellPosition;
 
     /**
      * Constructor for one instance of a Hive cell detection
      * must call {@link getFieldPose(double turretAngle)} to calculate position, then use class getters.
      * @param clusterDetection the detection from AprilTagProcessor
-     * @param cameraToTurretAtZeroTransformation Where is the pivot of the turret to camera? (X+ is forward, Y+ is to the left, counterclockwise rotation degrees)
-     * @param turretToRobotTransformation where is the pivot of the turret to the camera? NOTE: must be the same pivot point as the previous transformer.
+     * @param turretToCameraTransformation Where is the pivot of the turret to camera? (X+ is forward, Y+ is to the left, counterclockwise rotation degrees)
+     * @param robotToTurretTransformation where is the pivot of the turret to the camera? NOTE: must be the same pivot point as the previous transformer.
      * @param acquisitionTime time (nanoseconds) when this sample was collected.
      */
-    public HiveCellDetection(AprilTagClusterDetection clusterDetection, OpenGLMatrix cameraToTurretAtZeroTransformation, OpenGLMatrix turretToRobotTransformation, long acquisitionTime){
+    public HiveCellDetection(AprilTagClusterDetection clusterDetection, OpenGLMatrix turretToCameraTransformation, OpenGLMatrix robotToTurretTransformation, long acquisitionTime, Telemetry telemetry){
+        this.telemetry = telemetry;
         this.clusterDetection = clusterDetection;
-        this.cameraToTurretZeroTransformation = cameraToTurretAtZeroTransformation;
-        this.turretToRobotTransformation = turretToRobotTransformation;
+        this.turretToCameraTransformation = turretToCameraTransformation;
+        this.robotToTurretTransformationAtZero = robotToTurretTransformation;
         this.acquisitionTime = acquisitionTime;
         // convert from FTC string labels to enum and set quadrant.
         switch (clusterDetection.metadata.shortName){
@@ -95,52 +102,102 @@ public class HiveCellDetection {
      * @return the robot's 3D position on the field
      */
     public Pose3D getFieldPose(double turretAngle){
-        OpenGLMatrix robotToTag = turretToRobotTransformation
-                .multiplied(OpenGLMatrix.rotation(AngleUnit.DEGREES, (float) turretAngle, 0, 0, 1))
-                .multiplied(cameraToTurretZeroTransformation)
-                .multiplied(rawPoseMatrix())
-                .multiplied(tagAxesFromFieldAxes.inverted());
+        telemetry.addData("robotToTurretTransformationAtZero", robotToTurretTransformationAtZero);
+        OpenGLMatrix robotToTurretAtAngle = robotToTurretTransformationAtZero.rotated(
+                AxesReference.INTRINSIC,
+                AxesOrder.ZXY,
+                AngleUnit.DEGREES,
+                (float)turretAngle,
+                0,
+                0
+        );
+        telemetry.addData("robotToTurretAtAngle", robotToTurretAtAngle);
+        telemetry.addData("turretToCameraTransformation", turretToCameraTransformation);
+
+        OpenGLMatrix cameraToTagTransformation = cameraToTagTransformation();
+        telemetry.addData("cameraToTagTransformation", cameraToTagTransformation);
+
+        OpenGLMatrix robotToTag = robotToTurretAtAngle
+                .multiplied(turretToCameraTransformation)
+                .multiplied(cameraToTagTransformation);
+
+        telemetry.addData("robotToTag",robotToTag);
+
         //TODO make the matrix multiplication labels better, and check signs and exact math.
-        // The robot is planar with the floor, so the tag's tilt relative to the robot is the hive pitch.
-        double hivePitchRad = PITCH_SIGN * Math.asin(clamp(-robotToTag.get(2, 0)));
-        double hivePitchDeg = Math.toDegrees(hivePitchRad);
+        // The robot is planar with the floor, so the tag's tilt relative to the robot is the cell pitch.
 
-        double hiveX = CELL_PIVOT_TO_OPEN_HYPOT * Math.cos(hivePitchRad + CELL_ANGLE_TO_OPEN) * X_SIGN;
-        double hiveY = HIVE_Y_OFFSET * Y_SIGN;
-        double hiveZ = CELL_PIVOT_TO_OPEN_HYPOT * Math.sin(hivePitchRad + CELL_ANGLE_TO_OPEN) + FRAME_PIVOT_HEIGHT_FROM_GROUND;
+        Orientation cellOrientation = Orientation.getOrientation(robotToTag, AxesReference.INTRINSIC, AxesOrder.ZXY, AngleUnit.DEGREES);
 
-        hivePosition = new Pose3D(new Position(DistanceUnit.INCH, hiveX, hiveY,hiveZ,0), new YawPitchRollAngles(AngleUnit.DEGREES,0,hivePitchDeg,0,0));
+        telemetry.addData("cellOrientation",cellOrientation);
+        double cellPitchDeg = -X_SIGN*cellOrientation.secondAngle;
+        telemetry.addData("cellPitchDeg",cellPitchDeg);
 
-        OpenGLMatrix fieldToRobot = OpenGLMatrix.translation((float) hiveX, (float) hiveY, (float) hiveZ)
-                .multiplied(OpenGLMatrix.rotation(AngleUnit.DEGREES, (float) (PITCH_SIGN * hivePitchDeg), 0, 1, 0))
+        // EVERYTHING ABOVE HERE WORKING, NO TOUCH!!!
+
+        double cellX = CELL_PIVOT_TO_OPEN_HYPOT * Math.cos(Math.toRadians(cellPitchDeg)) * X_SIGN;
+        double cellY = HIVE_Y_OFFSET * Y_SIGN;
+        double cellZ = CELL_PIVOT_TO_OPEN_HYPOT * Math.sin(Math.toRadians(cellPitchDeg)) + FRAME_PIVOT_HEIGHT_FROM_GROUND;
+
+        cellPosition = new Pose3D(new Position(DistanceUnit.INCH, cellX, cellY,cellZ,0), new YawPitchRollAngles(AngleUnit.DEGREES,0,cellPitchDeg,0,0));
+
+        float cellRotationX;
+        float cellRotationY;
+        float cellRotationZ;
+
+        if (X_SIGN > 0){
+            cellRotationZ = 90;
+            cellRotationX = (float) -cellPitchDeg;
+            cellRotationY = 0;
+        }else{
+            cellRotationZ = -90;
+            cellRotationX = (float) cellPitchDeg;
+            cellRotationY = 0;
+        }
+
+        OpenGLMatrix fieldToTag = new OpenGLMatrix().identityMatrix()
+                .translated(
+                        (float)cellX,
+                        (float)cellY,
+                        (float)cellZ
+                )
+                .rotated(AxesReference.INTRINSIC,AxesOrder.ZXY, AngleUnit.DEGREES, cellRotationZ , cellRotationX, cellRotationY);
+
+        telemetry.addData("fieldToTag", fieldToTag);
+
+        OpenGLMatrix fieldToRobot = fieldToTag
                 .multiplied(robotToTag.inverted());
 
-        double yaw = Math.toDegrees(Math.atan2(fieldToRobot.get(1, 0), fieldToRobot.get(0, 0)));
-        double pitch = Math.toDegrees(Math.asin(clamp(-fieldToRobot.get(2, 0))));
-        double roll = Math.toDegrees(Math.atan2(fieldToRobot.get(2, 1), fieldToRobot.get(2, 2)));
+        Orientation robotOrientation = Orientation.getOrientation(fieldToRobot,AxesReference.INTRINSIC, AxesOrder.ZXY,AngleUnit.DEGREES);
+        double yaw = robotOrientation.firstAngle;
+        double pitch = robotOrientation.secondAngle;
+        double roll = robotOrientation.thirdAngle;
+
+        double robotX = fieldToRobot.get(0, 3);
+        double robotY = fieldToRobot.get(1, 3);
+        double robotZ = fieldToRobot.get(2, 3);
 
         return new Pose3D(
-                new Position(DistanceUnit.INCH, fieldToRobot.get(0, 3), fieldToRobot.get(1, 3), fieldToRobot.get(2, 3),getAcquisitionTimeNanoSeconds()),
+                new Position(DistanceUnit.INCH, robotX, robotY, robotZ, getAcquisitionTimeNanoSeconds()),
                 new YawPitchRollAngles(AngleUnit.DEGREES, yaw, pitch, roll, 0));
     }
 
     /**
      * get the Hive cell position relative to the field origin.
      * Must be called after {@link getFieldPose(double turretAngle)}
-     * @return Pose3D of hive cell position
+     * @return Pose3D of cell cell position
      */
     public Pose3D getHivePosition(){
-        if (hivePosition == null) throw new RuntimeException("Must call getFieldPose First to calculate the hive position");
-        return hivePosition;
+        if (cellPosition == null) throw new RuntimeException("Must call getFieldPose First to calculate the cell position");
+        return cellPosition;
     }
 
     /**
-     * If the reported hive pitch is between its resting points, its tipping!
+     * If the reported cell pitch is between its resting points, its tipping!
      * Must be called after {@link getFieldPose(double turretAngle)}
      * @return boolean true if mid-tip
      */
     public boolean isTipping(){
-        return hivePosition.getOrientation().getPitch() < 30-TIPPING_THRESHOLD && hivePosition.getOrientation().getPitch() > -30+TIPPING_THRESHOLD;
+        return cellPosition.getOrientation().getPitch() < 30-TIPPING_THRESHOLD && cellPosition.getOrientation().getPitch() > -30+TIPPING_THRESHOLD;
     }
 
     /**
@@ -165,7 +222,7 @@ public class HiveCellDetection {
      * Get the raw Position of the Tag to Camera relative in OpenGLMatrix form
      * @return OpenGL Matrix
      */
-    private OpenGLMatrix rawPoseMatrix() {
+    private OpenGLMatrix cameraToTagTransformation() {
         AprilTagPoseRaw p = clusterDetection.rawPose;
         OpenGLMatrix m = OpenGLMatrix.identityMatrix();
         for (int r = 0; r < 3; r++)

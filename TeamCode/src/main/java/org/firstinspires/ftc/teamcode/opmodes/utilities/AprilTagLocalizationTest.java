@@ -7,7 +7,8 @@ import com.qualcomm.robotcore.eventloop.opmode.Utility;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
-import org.firstinspires.ftc.teamcode.robot.BioBuzzRobot;
+import org.firstinspires.ftc.teamcode.automation.vision.HiveAprilTagsPortal;
+import org.firstinspires.ftc.teamcode.robot.tuning.AprilTagCameraConfiguration;
 
 import java.util.ArrayList;
 
@@ -15,18 +16,19 @@ import java.util.ArrayList;
 public class AprilTagLocalizationTest extends LinearOpMode {
     @Override
     public void runOpMode() throws InterruptedException{
-        BioBuzzRobot robot = new BioBuzzRobot(hardwareMap, telemetry, Robot.Alliance.RED);
-        robot.initialize();
+        HiveAprilTagsPortal hiveAprilTagsPortal = new HiveAprilTagsPortal(telemetry, new AprilTagCameraConfiguration(hardwareMap), Robot.Alliance.RED);
+        hiveAprilTagsPortal.initProcessor();
         waitForStart();
         while(opModeIsActive()){
-            robot.teleopUpdate();
-            ArrayList<Pose3D> hivePositions = robot.getHiveAprilTagsPortal().getHivePositions();
+            // No turret in this test, so the camera is treated as being at turret zero.
+            hiveAprilTagsPortal.updateProcess(0, getRuntime(), true);
+            ArrayList<Pose3D> hivePositions = hiveAprilTagsPortal.getHivePositions();
             for (Pose3D pos : hivePositions){
                 telemetry.addLine("---Hive Cell Position");
                 telemetry.addLine(String.format("Cell xyz: %.2f, %.2f, %.2f",pos.getPosition().x,pos.getPosition().y,pos.getPosition().z));
                 telemetry.addLine(String.format("Cell pry: %.2f, %.2f, %.2f",pos.getOrientation().getPitch(AngleUnit.DEGREES),pos.getOrientation().getYaw(AngleUnit.DEGREES),pos.getOrientation().getRoll(AngleUnit.DEGREES)));
             }
-            LocalizationPacket result = robot.getHiveAprilTagsPortal().getLocalizationPacket();
+            LocalizationPacket result = hiveAprilTagsPortal.getLocalizationPacket();
             telemetry.addLine("--Hive Cell Localization Packet--");
             telemetry.addData("x", result.getX());
             telemetry.addData("y", result.getY());

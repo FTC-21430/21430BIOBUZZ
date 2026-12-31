@@ -11,6 +11,8 @@ import org.firstinspires.ftc.robotcore.external.matrices.GeneralMatrixF;
 import org.firstinspires.ftc.robotcore.external.matrices.MatrixF;
 import org.firstinspires.ftc.robotcore.external.matrices.OpenGLMatrix;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.AxesOrder;
+import org.firstinspires.ftc.robotcore.external.navigation.AxesReference;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 import org.firstinspires.ftc.robotcore.external.navigation.Position;
@@ -39,21 +41,9 @@ public class HiveAprilTagsPortalTest {
     private static final double[][] ROBOT_POSES = { // x, y, heading deg; always planar
             {0, 0, 0}, {24, -12, 45}, {-30, 40, 170}, {50, 10, -90}, {-10, -60, -135}};
 
+    // The portal builds its transforms from the AprilTagCameraConfiguration statics, so the mock only needs to exist.
     private AprilTagCameraConfiguration createConfig() {
-        AprilTagCameraConfiguration c = mock(AprilTagCameraConfiguration.class);
-        c.cameraToTurretZero = new Pose3D(
-                new Position(DistanceUnit.INCH, AprilTagCameraConfiguration.turretToCameraPosX,
-                        AprilTagCameraConfiguration.turretToCameraPosY,
-                        AprilTagCameraConfiguration.turretToCameraPosZ, 0),
-                new YawPitchRollAngles(AngleUnit.DEGREES, AprilTagCameraConfiguration.turretToCameraOrientationYaw,
-                        AprilTagCameraConfiguration.turretToCameraOrientationPitch,
-                        AprilTagCameraConfiguration.turretToCameraOrientationRoll, 0));
-        c.turretCenterToRobot = new Pose3D(
-                new Position(DistanceUnit.INCH, AprilTagCameraConfiguration.robotToTurretPosX,
-                        AprilTagCameraConfiguration.robotToTurretPosY,
-                        AprilTagCameraConfiguration.robotToTurretPosZ, 0),
-                new YawPitchRollAngles(AngleUnit.DEGREES, 0, 0, 0, 0));
-        return c;
+        return mock(AprilTagCameraConfiguration.class);
     }
 
     private static OpenGLMatrix translation(double x, double y, double z) {
@@ -90,29 +80,23 @@ public class HiveAprilTagsPortalTest {
     }
 
     /**
-     * Cell opening pose in the field frame. Hives at +X are mirror images of hives at -X, so
-     * positive pitch always raises the opening and the rotation about Y flips with the side.
+     * Cell opening pose in the field frame, using the same construction as HiveCellDetection.
+     * The opening is taken as pivot + R(pitch) * (h, 0, 0) and the tag rotation follows the cell pitch.
      */
     private static OpenGLMatrix fieldToTag(int xSign, int ySign, double hivePitchDeg) {
-        double p = Math.toRadians(hivePitchDeg);
-        double open = Math.atan2(CELL_Z, CELL_X);
         double h = Math.hypot(CELL_X, CELL_Z);
-        return translation(h * Math.cos(p + open) * xSign, HIVE_Y * ySign,
-                h * Math.sin(p + open) + PIVOT_H).multiplied(rotation(-xSign * hivePitchDeg, 0, 1, 0));
+        double p = Math.toRadians(hivePitchDeg);
+        float rotZ = xSign > 0 ? 90 : -90;
+        float rotX = (float) (xSign > 0 ? -hivePitchDeg : hivePitchDeg);
+        return new OpenGLMatrix().identityMatrix()
+                .translated((float) (h * Math.cos(p) * xSign), (float) (HIVE_Y * ySign), (float) (h * Math.sin(p) + PIVOT_H))
+                .rotated(AxesReference.INTRINSIC, AxesOrder.ZXY, AngleUnit.DEGREES, rotZ, rotX, 0);
     }
 
-    /** Real AprilTag frame: x image-right, y down, z into the tag, whose normal points away from the pivot. */
-    private static OpenGLMatrix tagAxesFromFieldAxes(int xSign) {
-        OpenGLMatrix m = OpenGLMatrix.identityMatrix();
-        m.put(0, 0, 0); m.put(0, 1, 0); m.put(0, 2, -xSign);
-        m.put(1, 0, xSign); m.put(1, 1, 0); m.put(1, 2, 0);
-        m.put(2, 0, 0); m.put(2, 1, -1); m.put(2, 2, 0);
-        return m;
-    }
-
+    /** Field-to-camera pose for a robot pose (x, y, heading) and turret angle, from the portal's own mount transforms. */
     private static OpenGLMatrix fieldToCamera(HiveAprilTagsPortal portal, double[] pose, double turretAngle) throws Exception {
-        OpenGLMatrix camToTurretZero = privateMatrix(portal, "cameraToTurretAtZeroTransformation");
-        OpenGLMatrix turretToRobot = privateMatrix(portal, "turretToRobotTransformation");
+        OpenGLMatrix camToTurretZero = privateMatrix(portal, "turretToCameraTransformation");
+        OpenGLMatrix turretToRobot = privateMatrix(portal, "robotToTurretTransformationAtZeroAngle");
         return translation(pose[0], pose[1], 0)
                 .multiplied(rotation(pose[2], 0, 0, 1))
                 .multiplied(turretToRobot)
@@ -123,12 +107,12 @@ public class HiveAprilTagsPortalTest {
     private static Pose3D localize(HiveAprilTagsPortal portal, String cellName, int xSign, int ySign,
                                    double hivePitch, double[] pose, double turretAngle) throws Exception {
         OpenGLMatrix cameraToTag = fieldToCamera(portal, pose, turretAngle).inverted()
-                .multiplied(fieldToTag(xSign, ySign, hivePitch))
-                .multiplied(tagAxesFromFieldAxes(xSign));
+                .multiplied(fieldToTag(xSign, ySign, hivePitch));
         HiveCellDetection detection = new HiveCellDetection(
                 createDetection(cellName, cameraToTag),
-                privateMatrix(portal, "cameraToTurretAtZeroTransformation"),
-                privateMatrix(portal, "turretToRobotTransformation"),0);
+                privateMatrix(portal, "turretToCameraTransformation"),
+                privateMatrix(portal, "robotToTurretTransformationAtZeroAngle"),
+                0L, mock(Telemetry.class));
         return detection.getFieldPose(turretAngle);
     }
 
@@ -156,8 +140,8 @@ public class HiveAprilTagsPortalTest {
     @Test
     public void ensureConfigurationBuildsTurretAndCameraTransforms() throws Exception {
         HiveAprilTagsPortal portal = new HiveAprilTagsPortal(mock(Telemetry.class), createConfig(), Robot.Alliance.RED);
-        OpenGLMatrix cam = privateMatrix(portal, "cameraToTurretAtZeroTransformation");
-        OpenGLMatrix turret = privateMatrix(portal, "turretToRobotTransformation");
+        OpenGLMatrix cam = privateMatrix(portal, "turretToCameraTransformation");
+        OpenGLMatrix turret = privateMatrix(portal, "robotToTurretTransformationAtZeroAngle");
         assertEquals(AprilTagCameraConfiguration.turretToCameraPosX, cam.get(0, 3), 1e-4);
         assertEquals(AprilTagCameraConfiguration.turretToCameraPosY, cam.get(1, 3), 1e-4);
         assertEquals(AprilTagCameraConfiguration.turretToCameraPosZ, cam.get(2, 3), 1e-4);
@@ -167,15 +151,16 @@ public class HiveAprilTagsPortalTest {
     }
 
     @Test
-    public void ensureCameraOpticalAxisPointsForwardAndDownByMountPitch() throws Exception {
+    public void ensureCameraOpticalAxisPointsForwardAndTiltedByMountPitch() throws Exception {
         HiveAprilTagsPortal portal = new HiveAprilTagsPortal(mock(Telemetry.class), createConfig(), Robot.Alliance.RED);
-        OpenGLMatrix cam = privateMatrix(portal, "cameraToTurretAtZeroTransformation");
-        double pitch = Math.toRadians(AprilTagCameraConfiguration.turretToCameraOrientationPitch);
+        OpenGLMatrix cam = privateMatrix(portal, "turretToCameraTransformation");
+        double pitch = Math.toRadians(AprilTagCameraConfiguration.turretToCameraOrientationX);
 
-        // Optical z (viewing direction) in the turret frame: forward and tilted down.
-        assertEquals(Math.cos(pitch), cam.get(0, 2), 1e-4);
+        // Optical z (viewing direction) in the turret frame: forward, tilted by the mount pitch.
+        // A negative configured pitch tilts the lens up toward the hive opening, which sits above the camera.
+        assertEquals(-Math.sin(pitch), cam.get(0, 2), 1e-4);
         assertEquals(0.0, cam.get(1, 2), 1e-4);
-        assertEquals(-Math.sin(pitch), cam.get(2, 2), 1e-4);
+        assertEquals(Math.cos(pitch), cam.get(2, 2), 1e-4);
         // Optical x (image right) points to the robot's right, parallel to the floor.
         assertEquals(0.0, cam.get(0, 0), 1e-4);
         assertEquals(-1.0, cam.get(1, 0), 1e-4);
