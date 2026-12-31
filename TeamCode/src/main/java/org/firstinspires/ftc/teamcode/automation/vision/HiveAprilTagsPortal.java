@@ -41,9 +41,9 @@ public class HiveAprilTagsPortal {
     private final Telemetry telemetry;
     private final AprilTagCameraConfiguration cameraConfiguration;
     // Camera to turret pivot with the turret at 0 degrees, in the optical-to-body corrected form HiveCellDetection expects.
-    private final OpenGLMatrix cameraToTurretAtZeroTransformation;
+    private final OpenGLMatrix turretToCameraTransformation;
     // Turret pivot to the robot center.
-    private final OpenGLMatrix turretToRobotTransformation;
+    private final OpenGLMatrix robotToTurretTransformationAtZeroAngle;
     // Latest averaged robot pose on the field; stays at the origin until the first detection.
     private Pose3D resultingLocalization = new Pose3D(new Position(DistanceUnit.INCH,0,0,0,0),new YawPitchRollAngles(AngleUnit.DEGREES, 0,0,0,0));
     private ArrayList<Pose3D> hivePositions = new ArrayList<>();
@@ -67,27 +67,25 @@ public class HiveAprilTagsPortal {
             lastDetectedUp = CELLS.BLUE_NEGATIVE;
         }
 
-        turretToRobotTransformation = OpenGLMatrix.identityMatrix()
+        robotToTurretTransformationAtZeroAngle = OpenGLMatrix.identityMatrix()
                 .translated(
-                        (float) cameraConfiguration.turretCenterToRobot.getPosition().x,
-                        (float) cameraConfiguration.turretCenterToRobot.getPosition().y,
-                        (float) cameraConfiguration.turretCenterToRobot.getPosition().z);
+                        (float) AprilTagCameraConfiguration.robotToTurretPosX,
+                        (float) AprilTagCameraConfiguration.robotToTurretPosY,
+                        (float) AprilTagCameraConfiguration.robotToTurretPosZ);
 
-        // Maps the AprilTag optical frame (x right, y down, z forward) onto the camera body frame (x forward, y left, z up).
-        OpenGLMatrix opticalToBody = OpenGLMatrix.identityMatrix();
-        opticalToBody.put(0, 0, 0); opticalToBody.put(0, 1, 0); opticalToBody.put(0, 2, 1);
-        opticalToBody.put(1, 0, -1); opticalToBody.put(1, 1, 0); opticalToBody.put(1, 2, 0);
-        opticalToBody.put(2, 0, 0); opticalToBody.put(2, 1, -1); opticalToBody.put(2, 2, 0);
-
-        cameraToTurretAtZeroTransformation = OpenGLMatrix.identityMatrix()
+        turretToCameraTransformation = OpenGLMatrix.identityMatrix()
                 .translated(
-                        (float) cameraConfiguration.cameraToTurretZero.getPosition().x,
-                        (float) cameraConfiguration.cameraToTurretZero.getPosition().y,
-                        (float) cameraConfiguration.cameraToTurretZero.getPosition().z)
-                .rotated(AngleUnit.DEGREES, (float) cameraConfiguration.cameraToTurretZero.getOrientation().getYaw(AngleUnit.DEGREES), 0, 0, 1)
-                .rotated(AngleUnit.DEGREES, (float) cameraConfiguration.cameraToTurretZero.getOrientation().getPitch(AngleUnit.DEGREES), 0, 1, 0)
-                .rotated(AngleUnit.DEGREES, (float) cameraConfiguration.cameraToTurretZero.getOrientation().getRoll(AngleUnit.DEGREES), 1, 0, 0)
-                .multiplied(opticalToBody);
+                        (float) AprilTagCameraConfiguration.turretToCameraPosX,
+                        (float) AprilTagCameraConfiguration.turretToCameraPosY,
+                        (float) AprilTagCameraConfiguration.turretToCameraPosZ)
+                .rotated(
+                        AxesReference.INTRINSIC,
+                        AxesOrder.ZXY,
+                        AngleUnit.DEGREES,
+                        (float)AprilTagCameraConfiguration.turretToCameraOrientationZ,
+                        (float)AprilTagCameraConfiguration.turretToCameraOrientationX,
+                        (float)AprilTagCameraConfiguration.turretToCameraOrientationY
+                        );
     }
 
     /**
@@ -110,6 +108,8 @@ public class HiveAprilTagsPortal {
                 .setOutputUnits(DistanceUnit.INCH, AngleUnit.DEGREES)
                 .setLensIntrinsics(fx, fy, cx, cy)
                 .build();
+
+        aprilTagProcessor.setDecimation(1);
 
         VisionPortal.Builder builder = new VisionPortal.Builder();
         builder.setCamera(cameraConfiguration.getNAME());
@@ -145,10 +145,11 @@ public class HiveAprilTagsPortal {
         ArrayList<AprilTagDetection> detections = aprilTagProcessor.getDetections();
         for (AprilTagDetection detection : detections){
             if (detection instanceof AprilTagClusterDetection){
-                hiveCellDetections.add(new HiveCellDetection((AprilTagClusterDetection) detection, cameraToTurretAtZeroTransformation, turretToRobotTransformation, acquisitionTime));
+                hiveCellDetections.add(new HiveCellDetection((AprilTagClusterDetection) detection, turretToCameraTransformation, robotToTurretTransformationAtZeroAngle, acquisitionTime, telemetry));
             }
         }
         if (hiveCellDetections.isEmpty()){
+            hivePositions.clear();
             return;
         }
 

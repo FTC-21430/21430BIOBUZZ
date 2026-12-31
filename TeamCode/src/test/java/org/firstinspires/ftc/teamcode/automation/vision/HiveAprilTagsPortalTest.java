@@ -47,8 +47,8 @@ public class HiveAprilTagsPortalTest {
                         AprilTagCameraConfiguration.turretToCameraPosZ, 0),
                 new YawPitchRollAngles(AngleUnit.DEGREES, AprilTagCameraConfiguration.turretToCameraOrientationYaw,
                         AprilTagCameraConfiguration.turretToCameraOrientationPitch,
-                        AprilTagCameraConfiguration.turretToCameraOrientationRoll, 0));
-        c.turretCenterToRobot = new Pose3D(
+                        AprilTagCameraConfiguration.turretToCameraOrientationY, 0));
+        c.robotToTurret = new Pose3D(
                 new Position(DistanceUnit.INCH, AprilTagCameraConfiguration.robotToTurretPosX,
                         AprilTagCameraConfiguration.robotToTurretPosY,
                         AprilTagCameraConfiguration.robotToTurretPosZ, 0),
